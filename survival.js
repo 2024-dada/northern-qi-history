@@ -23,9 +23,11 @@
     const url = new URL(art[1], document.baseURI).href;
     if (mapArt.src !== url) mapArt.src = url;
     floorDirty = true;
+    needsRedraw = true;
   }
   let floorDirty = true;
-  mapArt.addEventListener('load', () => { floorDirty = true; });
+  let needsRedraw = true;
+  mapArt.addEventListener('load', () => { floorDirty = true; needsRedraw = true; });
   updateMapTheme();
   document.addEventListener('ui-theme-change', updateMapTheme);
   const fogCanvas = document.createElement('canvas');
@@ -129,6 +131,7 @@
   };
   const showOnly = selected => {
     for (const name of ['start', 'upgrade', 'pause', 'over']) overlay(name).hidden = name !== selected;
+    needsRedraw = true;
   };
 
   function loadRankings() {
@@ -447,11 +450,17 @@
 
   function buildFloor(scene = 'gate') {
     const f = floorCtx;
+    const fScale = Math.min(2, Math.max(1, dpr));
+    const fw = Math.round(W * fScale), fh = Math.round(H * fScale);
+    if (floorCanvas.width !== fw || floorCanvas.height !== fh) {
+      floorCanvas.width = fw;
+      floorCanvas.height = fh;
+    }
     let seed = 20261121;
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
     const [tr, tg, tb] = hexToRgb(mapTrim);
     const trim = a => `rgba(${tr},${tg},${tb},${a})`;
-    f.setTransform(1, 0, 0, 1, 0, 0);
+    f.setTransform(fScale, 0, 0, fScale, 0, 0);
     const base = f.createLinearGradient(0, 0, 0, H);
     base.addColorStop(0, mapTop);
     base.addColorStop(1, mapBottom);
@@ -1669,6 +1678,10 @@
   function frame(now) {
     const dt = Math.min(Math.max(0, (now - priorFrame) / 1000), .05);
     priorFrame = now;
+    if (document.hidden) {
+      requestAnimationFrame(frame);
+      return;
+    }
     if (mode === 'playing' && run) {
       engine.advance(run, moveVector(), dt);
       for (let i = impacts.length - 1; i >= 0; i--) {
@@ -1684,8 +1697,11 @@
         showOnly('upgrade');
         $('[data-game-action="pause"]').disabled = false;
       } else if (run.phase === 'over') endGame();
+      draw();
+    } else if (needsRedraw || floorDirty || shake > .05) {
+      needsRedraw = false;
+      draw();
     }
-    draw();
     requestAnimationFrame(frame);
   }
 
@@ -1819,10 +1835,22 @@
   stick.addEventListener('pointercancel', resetStick);
 
   function resizeCanvas() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    const uiCfg = window.QI_UI_SETTINGS?.get();
+    dpr = uiCfg?.dpr || Math.min(window.devicePixelRatio || 1, 2);
+    const nextW = Math.round(W * dpr), nextH = Math.round(H * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+      floorDirty = true;
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = uiCfg?.quality === 'saver' ? 'low' : 'high';
+    needsRedraw = true;
   }
+  document.addEventListener('ui-settings-change', () => {
+    updateMapTheme();
+    resizeCanvas();
+  });
   window.addEventListener('resize', resizeCanvas, {passive: true});
   resizeCanvas();
   loadRankings();

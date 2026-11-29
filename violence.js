@@ -203,7 +203,10 @@
       cup.style.opacity=String(wave(p,.06,.18,.68,.79));
     }
     parts['clock-line'].setAttribute('stroke-dashoffset',String(1-p));
-    parts.dust.forEach((dust,i)=>dust.setAttribute('transform',`translate(${Math.sin(p*6.28+i)*3} ${-p*8})`));
+    const quality=root.dataset.uiQuality;
+    if(quality!=='balanced'&&quality!=='saver'){
+      parts.dust.forEach((dust,i)=>dust.setAttribute('transform',`translate(${(Math.sin(p*6.28+i)*3).toFixed(1)} ${(-p*8).toFixed(1)})`));
+    }
     const cutting=['slash','behead'].includes(key);
     if(cutting){
       const inSweep=p>=.32&&p<=.56;
@@ -299,11 +302,12 @@
   playbackObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
   playbackObserver.observe(root,{attributes:true,attributeFilter:['class']});
 
+  document.addEventListener('ui-settings-change',scheduleFrame);
   function visibleScenes(){
-    if(paused||document.hidden||root.classList.contains('ui-settings-open')||root.classList.contains('ai-help-open'))return [];
+    if(paused||document.hidden||root.dataset.uiMotion==='off'||root.classList.contains('ui-settings-open')||root.classList.contains('ai-help-open'))return [];
     return tracked.filter(scene=>dialog.open
       ? scene.controls
-      : scene.card?.classList.contains('in-view'));
+      : !scene.card?.hidden && scene.card?.classList.contains('in-view'));
   }
   function scheduleFrame(){
     if(visibleScenes().length){
@@ -314,9 +318,14 @@
       previous=null;
     }
   }
+  let skipTick=false;
   function frame(now){
     nextFrame=null;
     const active=visibleScenes();
+    if(!dialog.open&&root.dataset.uiQuality==='saver'){
+      skipTick=!skipTick;
+      if(skipTick&&active.length){nextFrame=requestAnimationFrame(frame);return;}
+    }
     const dt=previous===null?0:Math.min(now-previous,50);
     previous=now;
     for(const scene of active){

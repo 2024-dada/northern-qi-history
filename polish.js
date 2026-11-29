@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   if (!('IntersectionObserver' in window)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const motionSetting = document.documentElement.dataset.uiMotion;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || motionSetting === 'off' || motionSetting === 'calm') return;
   const targets = [...document.querySelectorAll(
     '.has-sidebar :is(.visit-guide,.orientation,.case-preview,.chapter,.family-stories,.survival-launch,.sources)'
   )];
@@ -182,13 +183,34 @@
   }
 })();
 
-/* Hero painting: slight tilt and pan following the pointer. */
+/* Hero painting: slight tilt and pan following the pointer, plus Chapter 3 mural ink relation scene. */
 (() => {
   'use strict';
+  const brotherBox = document.querySelector('.has-sidebar .brother-scene');
+  if (brotherBox && window.RESEARCH?.sceneFigure) {
+    brotherBox.innerHTML = `<svg class="brother-ink-svg" viewBox="0 0 340 215" role="img" aria-hidden="true">
+      <defs>
+        <radialGradient id="bro-glow" cx="50%" cy="46%" r="54%">
+          <stop offset="0" stop-color="#d8ad6e" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#d8ad6e" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="170" cy="112" rx="150" ry="86" fill="url(#bro-glow)"/>
+      <path d="M26 178H314" stroke="#c9a46a" stroke-opacity=".28"/>
+      <g transform="translate(102 174) scale(.92)">${window.RESEARCH.sceneFigure(0, 0, 'ruler', 'none')}</g>
+      <g transform="translate(238 174) scale(.84)">${window.RESEARCH.sceneFigure(0, 0, 'victim', 'none')}</g>
+      <path d="M170 44V176" stroke="#b95745" stroke-width="1.6" stroke-dasharray="4 5"/>
+      <text x="102" y="198" text-anchor="middle" fill="#eadcc0" font-size="13" font-family="Noto Serif SC,Songti SC,serif">君 · 高纬</text>
+      <text x="238" y="198" text-anchor="middle" fill="#d9ccb2" font-size="13" font-family="Noto Serif SC,Songti SC,serif">弟 · 高俨</text>
+    </svg><small>人物关系示意</small>`;
+  }
+
   const fig = document.querySelector('.has-sidebar .court-hero');
   if (!fig || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover)').matches) return;
   let frame = 0;
   fig.addEventListener('pointermove', event => {
+    const rootData = document.documentElement.dataset;
+    if (rootData.uiMotion === 'off' || rootData.uiMotion === 'calm' || rootData.uiQuality === 'saver') return;
     const box = fig.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - .5, y = (event.clientY - box.top) / box.height - .5;
     cancelAnimationFrame(frame);

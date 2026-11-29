@@ -26,7 +26,7 @@ $html = [regex]::Replace($html, '<script src="(?:data|violence|dossier|event-rea
 
 $bootstrap = @'
 <script data-theme-bootstrap>
-(()=>{'use strict';const ids=['mural','paper','jade','blue','night','amber','frost','cyber','pets'];let selected='mural';try{const saved=localStorage.getItem('qi-ui-theme');if(ids.includes(saved))selected=saved;}catch{}document.documentElement.dataset.uiTheme=selected;})();
+(()=>{'use strict';const r=document.documentElement,ids=['mural','paper','jade','blue','night','amber','frost','cyber','pets'],qs=['ultra','high','balanced','saver'],ds=['concise','standard','immersive'],fs=['compact','normal','comfort','large'],st=['editorial','classic','modern'];let t='mural',q='high',bg='normal',tx='on',d='standard',f='normal',s='editorial',c='natural',a='dotted',m='full';try{const p=JSON.parse(localStorage.getItem('qi-ui-prefs-v1')||'null');if(p){if(ids.includes(p.theme))t=p.theme;if(qs.includes(p.quality))q=p.quality;if(['subtle','normal','vivid'].includes(p.bgIntensity))bg=p.bgIntensity;if(['on','off'].includes(p.texture))tx=p.texture;if(ds.includes(p.density))d=p.density;if(fs.includes(p.fontScale))f=p.fontScale;if(st.includes(p.fontStyle))s=p.fontStyle;if(['natural','high'].includes(p.contrast))c=p.contrast;if(['dotted','clean'].includes(p.annotations))a=p.annotations;if(['full','calm','off'].includes(p.motion))m=p.motion;}const saved=localStorage.getItem('qi-ui-theme');if(ids.includes(saved))t=saved;if(!p?.fontScale&&localStorage.getItem('qi-large-text')==='true')f='large';}catch{}r.dataset.uiTheme=t;r.dataset.uiQuality=q;r.dataset.uiBg=bg;r.dataset.uiTexture=tx;r.dataset.uiDensity=d;r.dataset.uiFontScale=f;r.dataset.uiFontStyle=s;r.dataset.uiContrast=c;r.dataset.uiAnnotations=a;r.dataset.uiMotion=m;if(f==='large')r.classList.add('reading-large');})();
 </script>
 '@
 $bootstrapPattern = '(?s)<script data-theme-bootstrap>.*?</script>[ \t]*\r?\n?'
@@ -49,7 +49,7 @@ $survivalHtml = [regex]::Replace($survivalHtml, '(survival(?:\.css|-game-data\.j
 foreach ($page in @('survival.html', 'lecture-stone.html', 'webpage/index.html')) {
   $pagePath = Join-Path $root $page
   $pageHtml = [IO.File]::ReadAllText($pagePath, [Text.Encoding]::UTF8)
-  $pageHtml = [regex]::Replace($pageHtml, '((?:theme(?:-landscapes)?\.css|theme\.js|surfaces\.css|polish\.css)\?v=)[^"#]+', ('${1}' + $Version))
+  $pageHtml = [regex]::Replace($pageHtml, '((?:theme(?:-landscapes)?\.css|theme\.js|surfaces\.css|polish\.css|ai-help\.(?:css|js))\?v=)[^"#]+', ('${1}' + $Version))
   [IO.File]::WriteAllText($pagePath, $pageHtml, [Text.UTF8Encoding]::new($false))
 }
 

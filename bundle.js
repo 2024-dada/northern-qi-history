@@ -247,7 +247,10 @@ window.RESEARCH = {
       cup.style.opacity=String(wave(p,.06,.18,.68,.79));
     }
     parts['clock-line'].setAttribute('stroke-dashoffset',String(1-p));
-    parts.dust.forEach((dust,i)=>dust.setAttribute('transform',`translate(${Math.sin(p*6.28+i)*3} ${-p*8})`));
+    const quality=root.dataset.uiQuality;
+    if(quality!=='balanced'&&quality!=='saver'){
+      parts.dust.forEach((dust,i)=>dust.setAttribute('transform',`translate(${(Math.sin(p*6.28+i)*3).toFixed(1)} ${(-p*8).toFixed(1)})`));
+    }
     const cutting=['slash','behead'].includes(key);
     if(cutting){
       const inSweep=p>=.32&&p<=.56;
@@ -343,11 +346,12 @@ window.RESEARCH = {
   playbackObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
   playbackObserver.observe(root,{attributes:true,attributeFilter:['class']});
 
+  document.addEventListener('ui-settings-change',scheduleFrame);
   function visibleScenes(){
-    if(paused||document.hidden||root.classList.contains('ui-settings-open')||root.classList.contains('ai-help-open'))return [];
+    if(paused||document.hidden||root.dataset.uiMotion==='off'||root.classList.contains('ui-settings-open')||root.classList.contains('ai-help-open'))return [];
     return tracked.filter(scene=>dialog.open
       ? scene.controls
-      : scene.card?.classList.contains('in-view'));
+      : !scene.card?.hidden && scene.card?.classList.contains('in-view'));
   }
   function scheduleFrame(){
     if(visibleScenes().length){
@@ -358,9 +362,14 @@ window.RESEARCH = {
       previous=null;
     }
   }
+  let skipTick=false;
   function frame(now){
     nextFrame=null;
     const active=visibleScenes();
+    if(!dialog.open&&root.dataset.uiQuality==='saver'){
+      skipTick=!skipTick;
+      if(skipTick&&active.length){nextFrame=requestAnimationFrame(frame);return;}
+    }
     const dt=previous===null?0:Math.min(now-previous,50);
     previous=now;
     for(const scene of active){
@@ -631,15 +640,16 @@ window.RESEARCH = {
   const links=(source)=>source.links.map(([label,url])=>`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`).join('');
   function readingMarkup(reading, compact = false) {
     if (!reading) return '';
-    return `<section class="event-reading${compact ? ' event-reading-compact' : ''}" aria-label="白话译述与对应古文">
-      <p class="event-reading-translation"><span class="event-reading-label">白话译述</span>${escape(reading.translation)}</p>
-      <div class="event-reading-excerpts">
-        <span class="event-reading-label">对应古文</span>
-        ${reading.excerpts.map(excerpt => `<figure class="event-reading-quote">
+    const quotes = reading.excerpts.map(excerpt => `<figure class="event-reading-quote">
           <blockquote lang="lzh">${escape(excerpt.text)}</blockquote>
           <figcaption>${excerpt.label ? escape(excerpt.label) + ' · ' : ''}<a href="${escape(excerpt.url)}" target="_blank" rel="noopener noreferrer">${escape(excerpt.title)} ↗</a></figcaption>
-        </figure>`).join('')}
-      </div>
+        </figure>`).join('');
+    const excerptsBlock = compact
+      ? `<details class="event-reading-excerpts-fold"><summary>展开对应古文与出处（${reading.excerpts.length} 段）</summary><div class="event-reading-excerpts">${quotes}</div></details>`
+      : `<div class="event-reading-excerpts"><span class="event-reading-label">对应古文</span>${quotes}</div>`;
+    return `<section class="event-reading${compact ? ' event-reading-compact' : ''}" aria-label="白话译述与对应古文">
+      <p class="event-reading-translation"><span class="event-reading-label">白话译述</span>${escape(reading.translation)}</p>
+      ${excerptsBlock}
     </section>`;
   }
   const memory={read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}},write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}};
@@ -737,7 +747,7 @@ window.RESEARCH = {
     if(key==='behead'){const slider=body.querySelector('[data-scene-progress]');if(slider){slider.value=String(progress*100);slider.dispatchEvent(new Event('input',{bubbles:true}));}}
     else{const motion=document.querySelector('#violence-motion');if(motion.getAttribute('aria-pressed')!=='true')motion.click();body.querySelector('.d-scorpion').getAnimations({subtree:true}).forEach(animation=>{animation.currentTime=progress*Number(animation.effect.getTiming().duration);});updateSceneNote(key,progress);}
   });
-  function eventDetail(id,visualKey=null,markRead=true){const e=data.events.find(x=>x.id===id);if(!e)return;if(!browsingIds?.includes(id)){const visible=[...document.querySelectorAll('#event-list [data-event]')].map(b=>b.dataset.event);browsingIds=visible.includes(id)?visible:data.events.map(e=>e.id);}activeEvent=id;if(markRead){readEvents.add(id);memory.write('qi-read-events',[...readEvents]);}parentEvent=null;const s=data.sources[e.source];const visual=data.visuals?.find(v=>v.key===visualKey&&v.event===id)||data.visuals?.find(v=>v.event===id);parentVisual=visual?.key;const dossier=e.dossier||data.dossierForEvent?.[id];const related=(data.relatedEvents?.[id]||[]).map(key=>data.events.find(x=>x.id===key)).filter(Boolean);const controls=(visual||dossier)?`<div class="scene-detail-controls">${['motion','speed','replay'].map(action=>`<button type="button" data-animation-action="${action}">${escape((document.querySelector('#violence-'+action)?.textContent||({motion:'播放／暂停',speed:'速度切换',replay:'重播'})[action]).replace('卡片',''))}</button>`).join('')}${visual?'<label class="scene-scrub-label">动作进度<input type="range" min="0" max="100" step="1" value="0" data-scene-progress aria-label="场景动作进度"><output data-scene-time>0%</output></label>':''}</div>`:'';const extra=dossier?`<section class="detail-visual"><p class="visual-label">${escape(dossier.status)}</p><p class="scene-relation-text">${escape(dossier.relation)}</p>${data.dossierArtwork(dossier,true)}${dossier.scene==='scorpion'?sceneNoteHTML(id,'scorpion'):''}${e.dossier?"":`<p>${escape(dossier.account)}</p>`}<p class="visual-boundary">${escape(dossier.boundary)}</p></section>`:'';const visualPanel=visual?`<section class="detail-visual" aria-label="暴力方式与史料边界"><p class="visual-label">${escape(visual.tag)} · ${escape(visual.status)}</p><p class="scene-relation-text">${escape(visual.subtitle)}</p>${data.visualArtwork(visual,"detail-"+visual.key)}${visual.key==='behead'?sceneNoteHTML(id,'behead'):''}<blockquote>${escape(visual.quote)}</blockquote><p class="visual-boundary">${escape(visual.boundary)}</p><p><strong>需要解释的问题：</strong>${escape(visual.question)}</p></section>`:"";show(`<h2 id="dialog-title">${escape(e.name)}</h2>${readingMarkup(data.eventReadings[e.id])}<p class="event-secondary-meta">${escape(e.id)} · ${escape(e.ruler)} · ${escape(e.year)} · ${escape(e.type)}</p><div class="event-actions"><a href="#event=${escape(e.id)}${visual?`&visual=${escape(visual.key)}`:""}" data-event-permalink>此事件的独立链接 ↗</a><button type="button" data-copy-event>复制链接</button><button type="button" data-save-event="${escape(e.id)}" aria-pressed="${saved.has(e.id)}">${saved.has(e.id)?'★ 已收藏':'☆ 收藏材料'}</button><button type="button" data-read-event="${escape(e.id)}">${readEvents.has(e.id)?'标为未读':'标为已读'}</button><span class="event-feedback" role="status" aria-live="polite"></span></div>${visual?'<div class="scene-workbench"><div class="scene-controls-panel">':''}${controls}${visual?'<div class="scene-inspection"><button type="button" data-scene-once>单次播放</button><button type="button" data-scene-nudge="-1" aria-label="动画进度后退百分之一">−1%</button><button type="button" data-scene-nudge="1" aria-label="动画进度前进百分之一">+1%</button><button type="button" data-expand-scene aria-pressed="false">放大画面 ⤢</button><span data-scene-state role="status" aria-live="polite">可拖动进度，逐步查看动作</span></div><div class="scene-jumps" role="group" aria-label="动画关键帧"><span>逐步看动作</span><button type="button" data-scene-jump="20">① 蓄势</button><button type="button" data-scene-jump="45">② 接触</button><button type="button" data-scene-jump="75">③ 后果</button></div>':""}${visual?'</div>':''}${visualPanel}${visual?'</div>':''}${extra}<h3>谁推动、谁下令、谁执行</h3><p>${escape(e.agency)}</p>${e.boundary?`<div class="source-state">${escape(e.status)}<br>${escape(e.boundary)}</div>`:''}<h3>为什么发生：原因分析（暂定）</h3><p class="analysis-note">以下是项目依据现有记载提出的解释。主要原因是目前较有依据的解释；促成因素是可能推动事件的条件，两者都需要进一步核验。</p><p><strong>主要原因（暂定）：</strong>${escape(e.primary)}</p><p><strong>促成因素或其他解释：</strong>${escape(e.secondary)}</p><div class="source-state">${escape(s.status)}<br>原因排序是本项目初析，未完成现代学术研究核验。</div><button class="related-source" data-event-source="${e.source}" data-parent-event="${e.id}">展开出处 [${s.number}] ↗</button><div class="dialog-links">${links(s)}</div>${related.length?`<h3>可继续比较的相关事件</h3>${related.map(x=>`<button class="related-source" data-event="${x.id}">${escape(x.name)} ↗</button>`).join(" ")}`:""}`);}
+  function eventDetail(id,visualKey=null,markRead=true){const e=data.events.find(x=>x.id===id);if(!e)return;if(!browsingIds?.includes(id)){browsingIds=currentFilteredIds.includes(id)?currentFilteredIds:data.events.map(e=>e.id);}activeEvent=id;if(markRead){readEvents.add(id);memory.write('qi-read-events',[...readEvents]);}parentEvent=null;const s=data.sources[e.source];const visual=data.visuals?.find(v=>v.key===visualKey&&v.event===id)||data.visuals?.find(v=>v.event===id);parentVisual=visual?.key;const dossier=e.dossier||data.dossierForEvent?.[id];const related=(data.relatedEvents?.[id]||[]).map(key=>data.events.find(x=>x.id===key)).filter(Boolean);const controls=(visual||dossier)?`<div class="scene-detail-controls">${['motion','speed','replay'].map(action=>`<button type="button" data-animation-action="${action}">${escape((document.querySelector('#violence-'+action)?.textContent||({motion:'播放／暂停',speed:'速度切换',replay:'重播'})[action]).replace('卡片',''))}</button>`).join('')}${visual?'<label class="scene-scrub-label">动作进度<input type="range" min="0" max="100" step="1" value="0" data-scene-progress aria-label="场景动作进度"><output data-scene-time>0%</output></label>':''}</div>`:'';const extra=dossier?`<section class="detail-visual"><p class="visual-label">${escape(dossier.status)}</p><p class="scene-relation-text">${escape(dossier.relation)}</p>${data.dossierArtwork(dossier,true)}${dossier.scene==='scorpion'?sceneNoteHTML(id,'scorpion'):''}${e.dossier?"":`<p>${escape(dossier.account)}</p>`}<p class="visual-boundary">${escape(dossier.boundary)}</p></section>`:'';const visualPanel=visual?`<section class="detail-visual" aria-label="暴力方式与史料边界"><p class="visual-label">${escape(visual.tag)} · ${escape(visual.status)}</p><p class="scene-relation-text">${escape(visual.subtitle)}</p>${data.visualArtwork(visual,"detail-"+visual.key)}${visual.key==='behead'?sceneNoteHTML(id,'behead'):''}<blockquote>${escape(visual.quote)}</blockquote><p class="visual-boundary">${escape(visual.boundary)}</p><p><strong>需要解释的问题：</strong>${escape(visual.question)}</p></section>`:"";show(`<h2 id="dialog-title">${escape(e.name)}</h2>${readingMarkup(data.eventReadings[e.id])}<p class="event-secondary-meta">${escape(e.id)} · ${escape(e.ruler)} · ${escape(e.year)} · ${escape(e.type)}</p><div class="event-actions"><a href="#event=${escape(e.id)}${visual?`&visual=${escape(visual.key)}`:""}" data-event-permalink>此事件的独立链接 ↗</a><button type="button" data-copy-event>复制链接</button><button type="button" data-save-event="${escape(e.id)}" aria-pressed="${saved.has(e.id)}">${saved.has(e.id)?'★ 已收藏':'☆ 收藏材料'}</button><button type="button" data-read-event="${escape(e.id)}">${readEvents.has(e.id)?'标为未读':'标为已读'}</button><span class="event-feedback" role="status" aria-live="polite"></span></div>${visual?'<div class="scene-workbench"><div class="scene-controls-panel">':''}${controls}${visual?'<div class="scene-inspection"><button type="button" data-scene-once>单次播放</button><button type="button" data-scene-nudge="-1" aria-label="动画进度后退百分之一">−1%</button><button type="button" data-scene-nudge="1" aria-label="动画进度前进百分之一">+1%</button><button type="button" data-expand-scene aria-pressed="false">放大画面 ⤢</button><span data-scene-state role="status" aria-live="polite">可拖动进度，逐步查看动作</span></div><div class="scene-jumps" role="group" aria-label="动画关键帧"><span>逐步看动作</span><button type="button" data-scene-jump="20">① 蓄势</button><button type="button" data-scene-jump="45">② 接触</button><button type="button" data-scene-jump="75">③ 后果</button></div>':""}${visual?'</div>':''}${visualPanel}${visual?'</div>':''}${extra}<h3>谁推动、谁下令、谁执行</h3><p>${escape(e.agency)}</p>${e.boundary?`<div class="source-state">${escape(e.status)}<br>${escape(e.boundary)}</div>`:''}<h3>为什么发生：原因分析（暂定）</h3><p class="analysis-note">以下是项目依据现有记载提出的解释。主要原因是目前较有依据的解释；促成因素是可能推动事件的条件，两者都需要进一步核验。</p><p><strong>主要原因（暂定）：</strong>${escape(e.primary)}</p><p><strong>促成因素或其他解释：</strong>${escape(e.secondary)}</p><div class="source-state">${escape(s.status)}<br>原因排序是本项目初析，未完成现代学术研究核验。</div><button class="related-source" data-event-source="${e.source}" data-parent-event="${e.id}">展开出处 [${s.number}] ↗</button><div class="dialog-links">${links(s)}</div>${related.length?`<h3>可继续比较的相关事件</h3>${related.map(x=>`<button class="related-source" data-event="${x.id}">${escape(x.name)} ↗</button>`).join(" ")}`:""}`);}
   function methodDetail(){activeEvent=null;parentEvent=null;show('<p class="eyebrow">关于史料</p><h2 id="dialog-title">怎样使用史料和分析原因</h2><p>本页先介绍四个案例，再汇总更多事件和比较材料。阅读时应依次区分事件经过、下令与执行关系、原因解释，以及尚待核实的问题。条目数量不是死亡人数，也不用于给人物的残暴程度排名。</p><h3>我们怎样区分材料</h3><ul><li>事件与记载分开：同一次死亡在多书出现，不重复计数。</li><li>分清谁推动、谁下令、谁亲自实施。事件发生在哪位皇帝的年号下，不代表就是这位皇帝下令。</li><li>原文、白话、史臣评价和项目解释分开。</li><li>字词、日期或叙述有分歧时，保留分歧，回到影印核字。</li></ul><h3>为什么多来源还要检查文本关系</h3><p>《四库全书总目》指出，今天传下来的《北齐书》有部分内容取自《北史》，用于补充缺失篇章。因此，两部书出现相似记载，可能是沿用同一段文字，不能直接算作两份独立证据。</p><div class="dialog-links"><a href="https://www.shidianguji.com/book/SK0000A/chapter/1kgsnkeqjizoo" target="_blank" rel="noopener noreferrer">识典 · 北齐书提要 ↗</a></div><h3>当前核验状态</h3><p>已做原典录文初对照；关键句影印核字、版本关系和现代学术解释仍待完成。示意图只帮助理解，不能充当历史现场证据。</p><div class="source-state">人物对话为史书所述，不标作现场逐字录音；宫阙、人物与位置图均为示意。</div>');}
   dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
@@ -771,6 +781,8 @@ window.RESEARCH = {
     const query=document.querySelector('#event-search').value.trim();if(query)url.searchParams.set('q',query);
     url.hash='explore';return url.href;
   }
+  let exploreExpanded=false, currentFilteredIds=data.events.map(e=>e.id);
+  const EXPLORE_FOLD_LIMIT=12;
   function renderEvents(){
     const words=normalize(document.querySelector('#event-search').value.trim()).split(/\s+/).filter(Boolean);
     searchWords=words;
@@ -779,14 +791,21 @@ window.RESEARCH = {
     if(view==='difference')events=events.filter(e=>classifications[e.id].disputed);
     if(view==='person')events.sort((a,b)=>['高澄','高洋','高湛','高纬','高绰','高演','胡太后'].indexOf(a.ruler.split('、')[0])-['高澄','高洋','高湛','高纬','高绰','高演','胡太后'].indexOf(b.ruler.split('、')[0]));
     if(view==='time')events.sort((a,b)=>(classifications[a.id].date??Infinity)-(classifications[b.id].date??Infinity));
+    currentFilteredIds=events.map(e=>e.id);
+    const isDefaultBrowse=filter==='全部'&&topic==='全部'&&view==='person'&&!words.length&&!onlySaved&&readStatus==='all';
+    const canFold=isDefaultBrowse&&events.length>EXPLORE_FOLD_LIMIT;
+    const shown=canFold&&!exploreExpanded?events.slice(0,EXPLORE_FOLD_LIMIT):events;
     let html='';
     if(view==='time'||view==='method'||view==='person'){
       const groups=new Map();
-      events.forEach(e=>{const c=classifications[e.id];const key=view==='time'?(c.date?`${c.date}年`:'具体年份待核'):view==='person'?e.ruler.split('、')[0]:c.method;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});
+      shown.forEach(e=>{const c=classifications[e.id];const key=view==='time'?(c.date?`${c.date}年`:'具体年份待核'):view==='person'?e.ruler.split('、')[0]:c.method;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});
       groups.forEach((items,key)=>{html+=`<h3 class="event-group-heading">${escape(key)}</h3>${items.map(eventRow).join('')}`;});
-    }else html=events.map(eventRow).join('');
+    }else html=shown.map(eventRow).join('');
+    if(canFold){
+      html+=`<div class="qi-progressive-more"><button type="button" data-toggle-explore-more>${exploreExpanded?'收起至精选前 '+EXPLORE_FOLD_LIMIT+' 条 ▴':`展开其余 ${events.length-EXPLORE_FOLD_LIMIT} 条史料与比较材料 ▾`}</button></div>`;
+    }
     document.querySelector('#event-list').innerHTML=html;
-    document.querySelector('#result-count').textContent=`显示 ${events.length} / ${data.events.length} 条材料`;
+    document.querySelector('#result-count').textContent=shown.length<events.length?`精选 ${shown.length} / 共 ${events.length} 条材料`:`显示 ${events.length} / ${data.events.length} 条材料`;
     document.querySelector('#view-note').textContent=viewNotes[view];
     document.querySelector('#empty-results').hidden=events.length>0;
     document.querySelector('#reading-count').textContent=`已读 ${readEvents.size} / ${data.events.length}`;
@@ -827,6 +846,8 @@ window.RESEARCH = {
   }
   document.querySelector('#reset-explore').addEventListener('click',()=>resetExplore());
   document.querySelector('#explore').addEventListener('click',event=>{
+    const toggleMore=event.target.closest('[data-toggle-explore-more]');
+    if(toggleMore){exploreExpanded=!exploreExpanded;renderEvents();return;}
     const clear=event.target.closest('[data-clear-explore]'),prompt=event.target.closest('[data-search-prompt]');
     if(prompt){resetExplore(prompt.dataset.searchPrompt);searchInput.focus();}
     if(!clear)return;
@@ -849,7 +870,38 @@ window.RESEARCH = {
   searchInput.value=(sharedFilters.get('q')||'').slice(0,300);
   renderEvents();
   const galleryCards=[...document.querySelectorAll('.violence-card')];
-  document.querySelectorAll('[data-gallery-ruler]').forEach(button=>button.addEventListener('click',()=>{const ruler=button.dataset.galleryRuler;document.querySelectorAll('[data-gallery-ruler]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;galleryCards.forEach(card=>{const event=data.events.find(e=>e.id===card.dataset.event);const show=ruler==='全部'||event?.ruler.includes(ruler);card.hidden=!show;if(show)count++;});document.querySelector('#gallery-count').textContent=`显示 ${count} / ${galleryCards.length} 个动画场景`;}));
+  const GALLERY_FOLD_LIMIT=6;
+  let galleryExpanded=false, currentGalleryRuler='全部';
+  const galleryMoreWrap=document.createElement('div');
+  galleryMoreWrap.className='qi-progressive-more';
+  galleryMoreWrap.innerHTML='<button type="button" id="gallery-more-btn"></button>';
+  document.querySelector('#violence-cards')?.after(galleryMoreWrap);
+  const galleryMoreBtn=galleryMoreWrap.querySelector('#gallery-more-btn');
+  function syncGallery(){
+    const canFold=currentGalleryRuler==='全部'&&galleryCards.length>GALLERY_FOLD_LIMIT;
+    let count=0;
+    galleryCards.forEach((card,index)=>{
+      const event=data.events.find(e=>e.id===card.dataset.event);
+      const match=currentGalleryRuler==='全部'||event?.ruler.includes(currentGalleryRuler);
+      const show=match&&(!canFold||galleryExpanded||index<GALLERY_FOLD_LIMIT);
+      card.hidden=!show;
+      if(match)count++;
+    });
+    galleryMoreWrap.hidden=!canFold;
+    if(canFold){
+      galleryMoreBtn.textContent=galleryExpanded?`收起至精选 ${GALLERY_FOLD_LIMIT} 个动画场景 ▴`:`展开其余 ${galleryCards.length-GALLERY_FOLD_LIMIT} 个事件动画场景 ▾`;
+      document.querySelector('#gallery-count').textContent=galleryExpanded?`${galleryCards.length} 个动画场景`:`精选 ${GALLERY_FOLD_LIMIT} / ${galleryCards.length} 个动画场景`;
+    }else{
+      document.querySelector('#gallery-count').textContent=`显示 ${count} / ${galleryCards.length} 个动画场景`;
+    }
+  }
+  galleryMoreBtn.addEventListener('click',()=>{galleryExpanded=!galleryExpanded;syncGallery();});
+  document.querySelectorAll('[data-gallery-ruler]').forEach(button=>button.addEventListener('click',()=>{
+    currentGalleryRuler=button.dataset.galleryRuler;
+    document.querySelectorAll('[data-gallery-ruler]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    syncGallery();
+  }));
+  syncGallery();
   document.querySelector('#source-list').innerHTML=Object.entries(data.sources).map(([key,s])=>`<li><button data-source="${key}">${escape(s.book)}</button><small>${escape(s.title)}</small></li>`).join('');
   document.querySelectorAll('[data-card-reading]').forEach(card => {
     const id = card.dataset.cardReading;
@@ -862,26 +914,36 @@ window.RESEARCH = {
   const pageProgress=document.querySelector('#page-progress'), backToTop=document.querySelector('.back-to-top');
   const readingProgress=document.querySelector('#reading-progress'), progressLabel=document.querySelector('#progress-label');
   const storedChapter=memory.read('qi-reading-chapter',null);
-  let activeChapter=-1, progressFrame=null;
+  let activeChapter=-1, progressFrame=null, layoutTimer=0;
+  let viewHeight=window.innerHeight, docScrollable=1, chapterTops=[], chapterEndBottom=0;
+  function measureLayout(){
+    viewHeight=window.innerHeight||1;
+    const y=window.scrollY;
+    docScrollable=Math.max(1,document.documentElement.scrollHeight-viewHeight);
+    chapterTops=chapters.map(ch=>ch.getBoundingClientRect().top+y);
+    const last=chapters.at(-1);
+    chapterEndBottom=last?last.getBoundingClientRect().bottom+y:0;
+  }
   function updateProgress(){
     progressFrame=null;
-    const height=window.innerHeight, y=window.scrollY, total=document.documentElement.scrollHeight-height;
-    const position=height*.35, bounds=chapters.map(chapter=>chapter.getBoundingClientRect());
+    if(!chapterTops.length)measureLayout();
+    const y=window.scrollY, trigger=y+viewHeight*.35;
     let active=0;
-    bounds.forEach((rect,index)=>{if(rect.top<=position)active=index;});
+    for(let i=0;i<chapterTops.length;i++){if(chapterTops[i]<=trigger)active=i;}
     const chapterId=chapters[active].id;
-    pageProgress.style.transform=`scaleX(${total>0?Math.max(0,Math.min(1,y/total)):0})`;
-    backToTop?.classList.toggle('visible',y>height);
+    pageProgress.style.transform=`scaleX(${Math.max(0,Math.min(1,y/docScrollable))})`;
+    backToTop?.classList.toggle('visible',y>viewHeight);
     if(activeChapter!==active){
       activeChapter=active;
       railLinks.forEach((link,i)=>{
         link.classList.toggle('active',i===active);
         if(i===active)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current');
       });
-      readingProgress.style.width=`${(active+1)/chapters.length*100}%`;
+      const ratio=(active+1)/chapters.length;
+      readingProgress.style.setProperty('--rail-scale',String(ratio));
       progressLabel.textContent=`第 ${active+1} / ${chapters.length} 节`;
     }
-    if(!dialog.open&&bounds[0].top<=position&&bounds.at(-1).bottom>0&&lastChapter!==chapterId){
+    if(!dialog.open&&chapterTops[0]<=trigger&&chapterEndBottom>y&&lastChapter!==chapterId){
       lastChapter=chapterId;
       memory.write('qi-reading-chapter',lastChapter);
     }
@@ -889,9 +951,14 @@ window.RESEARCH = {
   function scheduleProgress(){
     if(progressFrame===null)progressFrame=requestAnimationFrame(updateProgress);
   }
+  function scheduleRemeasure(){
+    clearTimeout(layoutTimer);
+    layoutTimer=setTimeout(()=>{measureLayout();scheduleProgress();},90);
+  }
   window.addEventListener('scroll',scheduleProgress,{passive:true});
-  window.addEventListener('resize',scheduleProgress);
-  new ResizeObserver(scheduleProgress).observe(document.querySelector('#top'));
+  window.addEventListener('resize',scheduleRemeasure,{passive:true});
+  new ResizeObserver(scheduleRemeasure).observe(document.querySelector('#top'));
+  measureLayout();
   updateProgress();
 
   // Stable event links and continuous browsing reuse the same evidence dialog.
@@ -938,7 +1005,6 @@ window.RESEARCH = {
     if(event.key==='['||event.key===']'){const buttons=body.querySelectorAll('.event-pagination button');const button=buttons[event.key==='['?0:1];if(button&&!button.disabled){event.preventDefault();button.click();}}
     if(event.key===','||event.key==='.'){const button=body.querySelector('[data-scene-nudge="'+(event.key===','?'-1':'1')+'"]');if(button){event.preventDefault();button.click();}}
   });
-  window.addEventListener('resize',updateProgress,{passive:true});
 
   function updateSavedCount(){document.querySelector('#saved-only').textContent=`只看收藏 · ${saved.size}`;}
   function updateRecordActions(){
@@ -1094,73 +1160,525 @@ window.RESEARCH = {
 /* ===== theme.js ===== */;
 (() => {
   'use strict';
-  const defaultTheme='mural';
-  const themes=[
-    {id:'mural',name:'赭红石青',description:'暖色矿物颜料，配赭红与暗金',colors:['#f5e9d2','#30241e','#8a352d']},
-    {id:'paper',name:'原版宣纸',description:'淡墨城楼、芦苇与素白纸纹',colors:['#f4eddf','#332b23','#8b4b38']},
-    {id:'jade',name:'青瓷竹影',description:'竹林临江，一叶小舟穿过晨雾',colors:['#e5f0e5','#183f32','#23664d']},
-    {id:'blue',name:'月白藏蓝',description:'青花远山、曲水与石桥',colors:['#eaf0fa','#223b58','#365f95']},
-    {id:'night',name:'墨夜阅读',description:'月下宫阙，靛蓝夜色与暖灯',colors:['#141d29','#f0ebdf','#ebbd84']},
-    {id:'amber',name:'金砂秋阙',description:'银杏映阙楼，暖绢与深茶色',colors:['#f1e5ce','#362a22','#875025']},
-    {id:'frost',name:'霜梅雪庭',description:'雪庭、胭脂梅与浅灰紫',colors:['#eee9f1','#332838','#803d59']},
-    {id:'cyber',name:'霓虹未来',description:'未来都市、冷蓝电路与品红霓虹',colors:['#101526','#edf7ff','#67e3ef']},
-    {id:'pets',name:'软爪日记',description:'卡通柯基和小猫，奶油底与蜜桃色',colors:['#fff0e7','#48312c','#8b4352']}
+
+  const THEMES = [
+    {id:'mural', group:'classic', name:'赭红石青', badge:'默认典藏', description:'北齐壁画矿物设色，赭红配石青暗金', colors:['#f5e9d2','#30241e','#8a352d']},
+    {id:'paper', group:'classic', name:'原版宣纸', badge:'水墨古籍', description:'淡墨城楼、寒江芦苇与手工素宣', colors:['#f4eddf','#332b23','#8b4b38']},
+    {id:'jade', group:'classic', name:'青瓷竹影', badge:'清雅护眼', description:'竹林临江，一叶扁舟穿行晨雾', colors:['#e5f0e5','#183f32','#23664d']},
+    {id:'blue', group:'classic', name:'月白藏蓝', badge:'青花山川', description:'钴蓝远山、曲水长河与古石桥', colors:['#eaf0fa','#223b58','#365f95']},
+    {id:'amber', group:'classic', name:'金砂秋阙', badge:'暖绢流金', description:'银杏映宫阙，暖绢底与深茶墨色', colors:['#f1e5ce','#362a22','#875025']},
+    {id:'frost', group:'classic', name:'霜梅雪庭', badge:'清冷雅致', description:'初雪庭院、胭脂寒梅与浅灰紫调', colors:['#eee9f1','#332838','#803d59']},
+    {id:'night', group:'special', name:'墨夜阅读', badge:'🌙 暗色护眼', description:'月下宫阙剪影，靛蓝夜色映暖灯', colors:['#141d29','#f0ebdf','#ebbd84']},
+    {id:'cyber', group:'special', name:'霓虹未来', badge:'⚡ 赛博朋克', description:'未来都市、冷蓝电路与品红赛博霓虹', colors:['#101526','#edf7ff','#67e3ef']},
+    {id:'pets', group:'special', name:'软爪日记', badge:'🐾 柯基与猫', description:'卡通柯基和小猫，奶油底与蜜桃暖调', colors:['#fff0e7','#48312c','#8b4352']}
   ];
-  const root=document.documentElement,key='qi-ui-theme';
-  let selected=defaultTheme;
-  try{const saved=localStorage.getItem(key);if(themes.some(t=>t.id===saved))selected=saved;}catch{}
-  root.dataset.uiTheme=selected;
-  function mount(){
-    const panel=document.createElement('dialog');panel.id='ui-settings';panel.className='ui-settings-dialog';panel.setAttribute('aria-labelledby','ui-settings-title');
-    panel.innerHTML=`<div class="ui-settings-heading"><h2 id="ui-settings-title">界面设置</h2><button type="button" class="ui-settings-close" aria-label="关闭界面设置">×</button></div>
-      <p class="ui-settings-intro">切换主题会同时换背景和界面配色。主站、人物故事、讲解石和游戏共用你的选择。</p>
-      <fieldset class="ui-theme-options"><legend>选择主题</legend>${themes.map(theme=>`
-        <label class="ui-theme-choice">
-          <input type="radio" name="qi-ui-theme" value="${theme.id}">
-          <span class="ui-theme-preview" data-theme-preview="${theme.id}" aria-hidden="true">
-            <span class="ui-theme-swatches">${theme.colors.map(color=>`<i style="background:${color}"></i>`).join('')}</span>
-          </span>
-          <span class="ui-theme-copy"><strong>${theme.name}</strong><small>${theme.description}</small></span>
-          <span class="ui-theme-selected" aria-hidden="true">✓</span>
-        </label>`).join('')}</fieldset>
-      <p class="ui-settings-note">设置保存在当前浏览器。</p>
-      <div class="ui-settings-footer"><button type="button" data-ui-reset>恢复默认主题</button><button type="button" data-ui-done>完成</button></div>
-      <p class="ui-settings-status" role="status" aria-live="polite"></p>`;
-    document.body.append(panel);
-    let opener=null;
-    const sync=()=>{panel.querySelectorAll('input[name="qi-ui-theme"]').forEach(input=>input.checked=input.value===selected);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',themes.find(t=>t.id===selected).colors[0]);};
-    const apply=(id,persist=true)=>{
-      if(!themes.some(theme=>theme.id===id))return;
-      selected=id;
-      // Cross-fade between themes where the browser supports view transitions.
-      const swap=()=>{root.dataset.uiTheme=id;};
-      const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if(persist&&!calm&&document.startViewTransition&&root.dataset.uiTheme!==id){try{document.startViewTransition(swap);}catch{swap();}}else swap();
-      sync();
-      document.dispatchEvent(new CustomEvent('ui-theme-change',{detail:{id}}));
-      let saved=true;if(persist){try{localStorage.setItem(key,id);}catch{saved=false;}}
-      panel.querySelector('.ui-settings-status').textContent=persist?(saved?'已应用并保存，下次打开将继续使用。':'已应用，但当前浏览器无法保存；刷新后可能恢复默认。'):'';
-    };
-    function notifyOpen(open){root.classList.toggle('ui-settings-open',open);document.dispatchEvent(new CustomEvent('ui-settings-toggle',{detail:{open}}));}
-    document.querySelectorAll('[data-ui-settings]').forEach(button=>{button.setAttribute('aria-haspopup','dialog');button.addEventListener('click',()=>{opener=button;sync();panel.showModal();notifyOpen(true);panel.querySelector('input:checked').focus();});});
-    panel.addEventListener('change',event=>{if(event.target.matches('input[name="qi-ui-theme"]'))apply(event.target.value);});
-    panel.querySelector('.ui-settings-close').addEventListener('click',()=>panel.close());
-    panel.querySelector('[data-ui-done]').addEventListener('click',()=>panel.close());
-    panel.querySelector('[data-ui-reset]').addEventListener('click',()=>apply(defaultTheme));
-    panel.addEventListener('close',()=>{notifyOpen(false);if(opener?.isConnected)opener.focus({preventScroll:true});});
-    panel.addEventListener('click',event=>{if(event.target!==panel)return;const r=panel.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)panel.close();});
-    document.addEventListener('keydown',event=>{if(panel.open)event.stopPropagation();},true);
-    window.addEventListener('storage',event=>{
-      if(event.key!==key&&event.key!==null)return;
-      try{if(event.storageArea!==localStorage)return;}catch{return;}
-      apply(themes.some(t=>t.id===event.newValue)?event.newValue:defaultTheme,false);
-    });
-    sync();
+
+  const QUALITY_TIERS = [
+    {id:'ultra', name:'极致典藏', tag:'原画超清 · 超采样', desc:'强制加载超宽原画卷轴、最高 2.75× 超采样画布抗锯齿、矢量几何精修、宣纸纤维与环境光晕全开。'},
+    {id:'high', name:'高清展陈', tag:'推荐默认 · 清晰丝滑', desc:'自适应高清画卷、最高 2.0× 视网膜画布、保留细腻纸纹与柔和分层光影，兼顾画质与高帧率。'},
+    {id:'balanced', name:'均衡流畅', tag:'轻快节能 · 稳定帧率', desc:'标准分辨率背景、1.35× 画布渲染、精简多层混合滤镜与粒子数量，适合轻薄本长时间浏览。'},
+    {id:'saver', name:'极速省电', tag:'零负重渲染 · 极致响应', desc:'关闭大图叠印、毛玻璃与微尘视差，采用 1.0× 原生像素直绘，任何设备均可满帧运行。'}
+  ];
+
+  const PRESETS = [
+    {id:'cyberpunk', icon:'⚡', name:'赛博霓虹 · 超清未来', desc:'霓虹未来 · 极致原画 · 浓墨显色 · 现代字体', patch:{theme:'cyber', quality:'ultra', bgIntensity:'vivid', texture:'off', fontStyle:'modern', contrast:'high', motion:'full'}},
+    {id:'corgipets', icon:'🐾', name:'柯基小猫 · 萌宠治愈', desc:'软爪日记 · 极致原画 · 浓墨显色 · 舒适字号', patch:{theme:'pets', quality:'ultra', bgIntensity:'vivid', texture:'on', fontScale:'comfort', fontStyle:'editorial', contrast:'natural', motion:'full'}},
+    {id:'museum', icon:'🏛️', name:'北齐壁画 · 典藏原画', desc:'赭红石青 · 极致原画 · 矿物宣纸 · 人文混排', patch:{theme:'mural', quality:'ultra', bgIntensity:'vivid', texture:'on', density:'standard', fontStyle:'editorial', contrast:'natural', motion:'full'}},
+    {id:'concise', icon:'📖', name:'纯净宣纸 · 极简读史', desc:'原版宣纸 · 凝练速览 · 宋刻书卷 · 洁净正文', patch:{theme:'paper', quality:'high', bgIntensity:'subtle', texture:'on', density:'concise', fontStyle:'classic', annotations:'clean', motion:'calm'}},
+    {id:'nightread', icon:'🌙', name:'月下宫阙 · 深夜护眼', desc:'墨夜阅读 · 舒适字号 · 沉浸书卷 · 克制微动', patch:{theme:'night', quality:'high', bgIntensity:'normal', fontScale:'comfort', density:'immersive', contrast:'natural', motion:'calm'}},
+    {id:'esports', icon:'🚀', name:'极速高刷 · 零负重省电', desc:'保留当前配色 · 极速渲染 · 满帧丝滑响应', patch:{quality:'saver', bgIntensity:'subtle', texture:'off', motion:'calm', contrast:'high'}}
+  ];
+
+  const DEFAULTS = Object.freeze({
+    theme: 'mural',
+    quality: 'high',
+    bgIntensity: 'normal',
+    texture: 'on',
+    density: 'standard',
+    fontScale: 'normal',
+    fontStyle: 'editorial',
+    contrast: 'natural',
+    annotations: 'dotted',
+    motion: 'full'
+  });
+
+  const VALID = {
+    theme: THEMES.map(t => t.id),
+    quality: QUALITY_TIERS.map(q => q.id),
+    bgIntensity: ['subtle', 'normal', 'vivid'],
+    texture: ['on', 'off'],
+    density: ['concise', 'standard', 'immersive'],
+    fontScale: ['compact', 'normal', 'comfort', 'large'],
+    fontStyle: ['editorial', 'classic', 'modern'],
+    contrast: ['natural', 'high'],
+    annotations: ['dotted', 'clean'],
+    motion: ['full', 'calm', 'off']
+  };
+
+  const PREFS_KEY = 'qi-ui-prefs-v1';
+  const THEME_KEY = 'qi-ui-theme';
+  const LARGE_KEY = 'qi-large-text';
+  const root = document.documentElement;
+
+  function loadState() {
+    const next = {...DEFAULTS};
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const [k, allowed] of Object.entries(VALID)) {
+          if (allowed.includes(raw[k])) next[k] = raw[k];
+        }
+      }
+      const legacyTheme = localStorage.getItem(THEME_KEY);
+      if (VALID.theme.includes(legacyTheme)) next.theme = legacyTheme;
+      const legacyLarge = JSON.parse(localStorage.getItem(LARGE_KEY) || 'null');
+      if (legacyLarge === true && (!raw || !raw.fontScale)) next.fontScale = 'large';
+    } catch { /* Private mode or blocked storage */ }
+    return next;
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+
+  let state = loadState();
+
+  function computeDpr() {
+    const native = window.devicePixelRatio || 1;
+    if (state.quality === 'ultra') return Math.max(1.75, Math.min(native * 1.25, 2.75));
+    if (state.quality === 'high') return Math.max(1.35, Math.min(native, 2.0));
+    if (state.quality === 'balanced') return Math.min(native, 1.35);
+    return 1;
+  }
+
+  function applyAttributes(prevTheme = null, animateTheme = false) {
+    const swap = () => {
+      root.dataset.uiTheme = state.theme;
+      root.dataset.uiQuality = state.quality;
+      root.dataset.uiBg = state.bgIntensity;
+      root.dataset.uiTexture = state.texture;
+      root.dataset.uiDensity = state.density;
+      root.dataset.uiFontScale = state.fontScale;
+      root.dataset.uiFontStyle = state.fontStyle;
+      root.dataset.uiContrast = state.contrast;
+      root.dataset.uiAnnotations = state.annotations;
+      root.dataset.uiMotion = state.motion;
+      root.classList.toggle('reading-large', state.fontScale === 'large');
+      root.classList.toggle('reading-comfort', state.fontScale === 'comfort');
+      root.classList.toggle('reading-compact', state.fontScale === 'compact');
+    };
+    const systemCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || state.motion !== 'full';
+    if (animateTheme && !systemCalm && document.startViewTransition && prevTheme && prevTheme !== state.theme) {
+      try { document.startViewTransition(swap); } catch { swap(); }
+    } else {
+      swap();
+    }
+    const themeMeta = THEMES.find(t => t.id === state.theme);
+    if (themeMeta) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeMeta.colors[0]);
+    }
+    document.querySelectorAll('[data-text-size]').forEach(btn => {
+      const isLarge = state.fontScale === 'large';
+      btn.setAttribute('aria-pressed', String(isLarge));
+      const label = btn.querySelector('[data-text-size-label]') || btn;
+      label.textContent = isLarge ? '标准字号' : '大字阅读';
+    });
+    document.querySelectorAll('[data-concise-toggle]').forEach(btn => {
+      const isConcise = state.density === 'concise';
+      btn.setAttribute('aria-pressed', String(isConcise));
+      const label = btn.querySelector('[data-concise-label]');
+      if (label) label.textContent = isConcise ? '简洁模式：开' : '简洁速览';
+    });
+    document.querySelectorAll('[data-quick-theme]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(state.theme === btn.dataset.quickTheme));
+    });
+  }
+
+  function persistState() {
+    let ok = true;
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state));
+      localStorage.setItem(THEME_KEY, state.theme);
+      localStorage.setItem(LARGE_KEY, JSON.stringify(state.fontScale === 'large'));
+    } catch { ok = false; }
+    return ok;
+  }
+
+  function emitChange(changedKeys = []) {
+    const detail = {...state, dpr: computeDpr(), particleScale: state.quality === 'ultra' ? 1.25 : state.quality === 'high' ? 1 : state.quality === 'balanced' ? 0.6 : 0.25, changedKeys};
+    if (changedKeys.includes('theme')) {
+      document.dispatchEvent(new CustomEvent('ui-theme-change', {detail: {id: state.theme}}));
+    }
+    document.dispatchEvent(new CustomEvent('ui-settings-change', {detail}));
+  }
+
+  function update(patch, {persist = true, animate = true} = {}) {
+    const prevTheme = state.theme;
+    const changed = [];
+    for (const [k, v] of Object.entries(patch || {})) {
+      if (VALID[k]?.includes(v) && state[k] !== v) {
+        state[k] = v;
+        changed.push(k);
+      }
+    }
+    applyAttributes(prevTheme, animate && changed.includes('theme'));
+    const saved = persist ? persistState() : true;
+    if (changed.length) emitChange(changed);
+    return {changed, saved};
+  }
+
+  applyAttributes();
+
+  window.QI_UI_SETTINGS = Object.freeze({
+    get: () => ({...state, dpr: computeDpr(), particleScale: state.quality === 'ultra' ? 1.25 : state.quality === 'high' ? 1 : state.quality === 'balanced' ? 0.6 : 0.25}),
+    set: (patch, opts) => update(patch, opts),
+    reset: () => update({...DEFAULTS}),
+    themes: THEMES,
+    qualities: QUALITY_TIERS
+  });
+
+  function qualitySummaryText() {
+    const q = QUALITY_TIERS.find(item => item.id === state.quality) || QUALITY_TIERS[1];
+    const t = THEMES.find(item => item.id === state.theme) || THEMES[0];
+    const dpr = computeDpr().toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
+    const densityMap = {concise:'凝练速览', standard:'均衡展陈', immersive:'沉浸书卷'};
+    return `${t.name} · ${q.name}（${dpr}× 渲染） · ${densityMap[state.density]}`;
+  }
+
+  function segGroup(name, legend, options) {
+    return `<fieldset class="ui-seg-field">
+      <legend>${legend}</legend>
+      <div class="ui-seg-row" role="radiogroup" aria-label="${legend}">
+        ${options.map(([val, label, hint]) => `
+          <label class="ui-seg-item">
+            <input type="radio" name="qi-pref-${name}" data-pref-key="${name}" value="${val}">
+            <span><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ''}</span>
+          </label>`).join('')}
+      </div>
+    </fieldset>`;
+  }
+
+  function renderThemeCard(theme) {
+    return `<label class="ui-theme-choice">
+      <input type="radio" name="qi-ui-theme" data-pref-key="theme" value="${theme.id}">
+      <span class="ui-theme-preview" data-theme-preview="${theme.id}" aria-hidden="true">
+        <span class="ui-theme-badge">${theme.badge}</span>
+        <span class="ui-theme-swatches">${theme.colors.map(color => `<i style="background:${color}"></i>`).join('')}</span>
+      </span>
+      <span class="ui-theme-copy">
+        <strong>${theme.name}</strong>
+        <small>${theme.description}</small>
+      </span>
+      <span class="ui-theme-selected" aria-hidden="true">✓</span>
+    </label>`;
+  }
+
+  function mount() {
+    applyAttributes();
+
+    const panel = document.createElement('dialog');
+    panel.id = 'ui-settings';
+    panel.className = 'ui-settings-dialog';
+    panel.setAttribute('aria-labelledby', 'ui-settings-title');
+
+    const classicThemes = THEMES.filter(t => t.group === 'classic').map(renderThemeCard).join('');
+    const specialThemes = THEMES.filter(t => t.group === 'special').map(renderThemeCard).join('');
+
+    panel.innerHTML = `
+      <div class="ui-settings-topbar">
+        <div class="ui-settings-heading">
+          <div>
+            <p class="ui-settings-kicker">展陈视觉 · 画质引擎 · 阅读偏好</p>
+            <h2 id="ui-settings-title">界面与画质设置</h2>
+          </div>
+          <button type="button" class="ui-settings-close" aria-label="关闭界面设置">×</button>
+        </div>
+        <p class="ui-settings-live-badge" data-ui-summary></p>
+        <div class="ui-settings-tabs" role="tablist" aria-label="设置分类">
+          <button type="button" role="tab" data-ui-tab="themes" aria-selected="true" class="is-active">主题画卷</button>
+          <button type="button" role="tab" data-ui-tab="quality" aria-selected="false">画质与流畅</button>
+          <button type="button" role="tab" data-ui-tab="reading" aria-selected="false">排版与简洁度</button>
+          <button type="button" role="tab" data-ui-tab="presets" aria-selected="false">一键预设</button>
+        </div>
+      </div>
+
+      <div class="ui-settings-body">
+        <section class="ui-tab-pane" data-ui-pane="themes" role="tabpanel">
+          <p class="ui-pane-lead">主站、人物故事、讲解石与《越过宫门》共用同一套画卷配色。</p>
+          <fieldset class="ui-theme-options">
+            <legend>特色挚爱与暗色风格（赛博朋克 · 柯基萌宠 · 墨夜护眼）</legend>
+            <div class="ui-theme-grid">${specialThemes}</div>
+          </fieldset>
+          <fieldset class="ui-theme-options ui-theme-options-sub">
+            <legend>古典矿物与水墨画卷（6 款）</legend>
+            <div class="ui-theme-grid">${classicThemes}</div>
+          </fieldset>
+          <div class="ui-inline-controls">
+            ${segGroup('bgIntensity', '背景画卷显色浓度', [
+              ['subtle', '清雅留白', '弱化底图更护眼'],
+              ['normal', '标准展陈', '画卷与纸色平衡'],
+              ['vivid', '浓墨重彩', '突显山水与宫阙细节']
+            ])}
+            ${segGroup('texture', '宣纸纤维与装裱肌理', [
+              ['on', '开启纸纹', '保留矿物宣纸质感'],
+              ['off', '纯净平滑', '无纹理纯色净面']
+            ])}
+          </div>
+        </section>
+
+        <section class="ui-tab-pane" data-ui-pane="quality" role="tabpanel" hidden>
+          <p class="ui-pane-lead">调节全站背景画卷精度、矢量插画抗锯齿、光影层次以及《越过宫门》画布超采样倍率。</p>
+          <fieldset class="ui-quality-options">
+            <legend>画质高度与渲染档位</legend>
+            <div class="ui-quality-grid">
+              ${QUALITY_TIERS.map(q => `
+                <label class="ui-quality-card">
+                  <input type="radio" name="qi-pref-quality" data-pref-key="quality" value="${q.id}">
+                  <span class="ui-quality-head">
+                    <strong>${q.name}</strong>
+                    <em>${q.tag}</em>
+                  </span>
+                  <small>${q.desc}</small>
+                </label>`).join('')}
+            </div>
+          </fieldset>
+          ${segGroup('motion', '界面动效与视差响应', [
+            ['full', '灵动展陈', '画卷微倾、转场与揭示'],
+            ['calm', '克制微动', '仅保留基础柔和过渡'],
+            ['off', '静态阅读', '关闭界面装饰性动画']
+          ])}
+        </section>
+
+        <section class="ui-tab-pane" data-ui-pane="reading" role="tabpanel" hidden>
+          <p class="ui-pane-lead">自定义信息呈现密度、正文字号与书刻字体，让长文与史料对照更轻松。</p>
+          ${segGroup('density', '浏览简洁度（信息密度）', [
+            ['concise', '凝练速览', '收起次要批注，紧凑清爽'],
+            ['standard', '均衡展陈', '标准章节节奏与留白'],
+            ['immersive', '沉浸书卷', '宽舒行距，专注正文精读']
+          ])}
+          ${segGroup('fontScale', '全站字号大小', [
+            ['compact', '紧凑 94%', '同屏容纳更多内容'],
+            ['normal', '标准 100%', '默认均衡字号'],
+            ['comfort', '舒适 108%', '长文阅读更省力'],
+            ['large', '大字 118%', '高可读放大版']
+          ])}
+          ${segGroup('fontStyle', '正文字体气质', [
+            ['editorial', '人文混排', '宋题黑文，层次分明'],
+            ['classic', '宋刻书卷', '全站典雅衬线古籍感'],
+            ['modern', '现代清晰', '全站利落无衬线体']
+          ])}
+          <div class="ui-inline-controls">
+            ${segGroup('contrast', '文字与边框对比度', [
+              ['natural', '温润纸墨', '柔和低眩光'],
+              ['high', '锐利增强', '加深墨色与栏线']
+            ])}
+            ${segGroup('annotations', '正文词条与人物标线', [
+              ['dotted', '显示标线', '虚线提示可点按释义'],
+              ['clean', '洁净正文', '隐藏下划线仍可点查']
+            ])}
+          </div>
+        </section>
+
+        <section class="ui-tab-pane" data-ui-pane="presets" role="tabpanel" hidden>
+          <p class="ui-pane-lead">一键切换针对不同场景调校好的组合方案，之后仍可单独微调任意选项。</p>
+          <div class="ui-preset-grid">
+            ${PRESETS.map(p => `
+              <button type="button" class="ui-preset-card" data-ui-preset="${p.id}">
+                <span class="ui-preset-icon" aria-hidden="true">${p.icon}</span>
+                <span>
+                  <strong>${p.name}</strong>
+                  <small>${p.desc}</small>
+                </span>
+              </button>`).join('')}
+          </div>
+          <div class="ui-Quick-tips">
+            <h3>快捷操作提示</h3>
+            <ul>
+              <li>按 <kbd>/</kbd> 快速聚焦史料搜索框；详情弹窗内按 <kbd>[</kbd> <kbd>]</kbd> 切换上下条材料。</li>
+              <li>电脑端可拖动左侧边栏右缘调整宽度，双击分隔线恢复默认宽度。</li>
+              <li>所有偏好自动保存在当前浏览器本地，跨页面即时同步。</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="ui-settings-footer">
+        <p class="ui-settings-status" role="status" aria-live="polite">设置自动保存在当前浏览器。</p>
+        <div class="ui-settings-actions">
+          <button type="button" data-ui-reset>恢复全部默认</button>
+          <button type="button" data-ui-done>完成</button>
+        </div>
+      </div>`;
+
+    document.body.append(panel);
+
+    let opener = null;
+    const statusEl = panel.querySelector('.ui-settings-status');
+    const summaryEl = panel.querySelector('[data-ui-summary]');
+
+    function switchTab(tabId) {
+      panel.querySelectorAll('[data-ui-tab]').forEach(btn => {
+        const active = btn.dataset.uiTab === tabId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      panel.querySelectorAll('[data-ui-pane]').forEach(pane => {
+        pane.hidden = pane.dataset.uiPane !== tabId;
+      });
+    }
+
+    function syncControls() {
+      panel.querySelectorAll('[data-pref-key]').forEach(input => {
+        const key = input.dataset.prefKey;
+        input.checked = state[key] === input.value;
+      });
+      summaryEl.textContent = qualitySummaryText();
+    }
+
+    function notifyOpen(open) {
+      root.classList.toggle('ui-settings-open', open);
+      document.dispatchEvent(new CustomEvent('ui-settings-toggle', {detail: {open}}));
+    }
+
+    function openDialog(trigger, initialTab = null) {
+      opener = trigger || document.activeElement;
+      if (initialTab) switchTab(initialTab);
+      syncControls();
+      if (!panel.open) {
+        panel.showModal();
+        notifyOpen(true);
+      }
+      const focusTarget = panel.querySelector('.ui-tab-pane:not([hidden]) input:checked') || panel.querySelector('.ui-settings-tabs .is-active');
+      focusTarget?.focus({preventScroll: true});
+    }
+
+    document.addEventListener('click', event => {
+      const trigger = event.target.closest?.('[data-ui-settings]');
+      if (trigger) {
+        event.preventDefault();
+        openDialog(trigger, trigger.dataset.uiSettingsTab || null);
+        return;
+      }
+      const quickThemeBtn = event.target.closest?.('[data-quick-theme]');
+      if (quickThemeBtn) {
+        event.preventDefault();
+        const targetId = quickThemeBtn.dataset.quickTheme;
+        const patch = {theme: targetId};
+        if ((targetId === 'cyber' || targetId === 'pets') && state.bgIntensity === 'subtle') {
+          patch.bgIntensity = 'normal';
+        }
+        update(patch);
+        syncControls();
+        return;
+      }
+      const conciseBtn = event.target.closest?.('[data-concise-toggle]');
+      if (conciseBtn) {
+        event.preventDefault();
+        const nextDensity = state.density === 'concise' ? 'standard' : 'concise';
+        update({density: nextDensity});
+        syncControls();
+        return;
+      }
+      const textBtn = event.target.closest?.('[data-text-size]');
+      if (textBtn) {
+        // Keep two-way sync with app.js large-text toggle
+        requestAnimationFrame(() => {
+          const isLarge = root.classList.contains('reading-large');
+          const targetScale = isLarge ? 'large' : 'normal';
+          if (state.fontScale !== targetScale) {
+            state.fontScale = targetScale;
+            root.dataset.uiFontScale = targetScale;
+            persistState();
+            syncControls();
+            emitChange(['fontScale']);
+          }
+        });
+      }
+    });
+
+    document.querySelectorAll('[data-ui-settings]').forEach(button => {
+      button.setAttribute('aria-haspopup', 'dialog');
+    });
+
+    panel.querySelector('.ui-settings-tabs').addEventListener('click', event => {
+      const tab = event.target.closest('[data-ui-tab]');
+      if (tab) switchTab(tab.dataset.uiTab);
+    });
+
+    panel.querySelector('.ui-settings-tabs').addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      const tabs = [...panel.querySelectorAll('[data-ui-tab]')];
+      const idx = tabs.findIndex(t => t.classList.contains('is-active'));
+      if (idx < 0) return;
+      event.preventDefault();
+      const next = tabs[(idx + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      switchTab(next.dataset.uiTab);
+      next.focus();
+    });
+
+    panel.addEventListener('change', event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.dataset.prefKey) return;
+      const {saved} = update({[input.dataset.prefKey]: input.value});
+      syncControls();
+      statusEl.textContent = saved
+        ? `已应用：${qualitySummaryText()}`
+        : '已应用当前窗口（浏览器限制了本地存储，刷新后恢复默认）。';
+    });
+
+    panel.addEventListener('click', event => {
+      const presetBtn = event.target.closest('[data-ui-preset]');
+      if (presetBtn) {
+        const preset = PRESETS.find(item => item.id === presetBtn.dataset.uiPreset);
+        if (!preset) return;
+        const {saved} = update(preset.patch);
+        syncControls();
+        statusEl.textContent = `已切换至「${preset.name}」预设${saved ? '并保存' : ''}。`;
+        return;
+      }
+      if (event.target === panel) {
+        const r = panel.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) {
+          panel.close();
+        }
+      }
+    });
+
+    panel.querySelector('.ui-settings-close').addEventListener('click', () => panel.close());
+    panel.querySelector('[data-ui-done]').addEventListener('click', () => panel.close());
+    panel.querySelector('[data-ui-reset]').addEventListener('click', () => {
+      const {saved} = update({...DEFAULTS});
+      syncControls();
+      statusEl.textContent = saved ? '已恢复全部默认展陈与画质设置。' : '已恢复默认设置。';
+    });
+
+    panel.addEventListener('close', () => {
+      notifyOpen(false);
+      if (opener?.isConnected) opener.focus({preventScroll: true});
+    });
+
+    document.addEventListener('keydown', event => {
+      if (panel.open) event.stopPropagation();
+    }, true);
+
+    window.addEventListener('storage', event => {
+      if (![null, PREFS_KEY, THEME_KEY, LARGE_KEY].includes(event.key)) return;
+      try { if (event.storageArea !== localStorage) return; } catch { return; }
+      const prevTheme = state.theme;
+      state = loadState();
+      applyAttributes(prevTheme, false);
+      syncControls();
+      emitChange(Object.keys(VALID));
+    });
+
+    syncControls();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount, {once: true});
+  } else {
+    mount();
+  }
 })();
 ;
-/* ===== ai-help.js ===== */(() => {
+/* ===== ai-help.js ===== */;
+(() => {
  'use strict';
  const standalone=document.body.hasAttribute('data-ai-standalone'),preset=new URLSearchParams(standalone?location.hash.slice(1):'');
  const directModuleURL=new URL('ai-direct.js?v=20261112bm25',document.currentScript?.src||location.href);
@@ -1220,7 +1738,7 @@ window.RESEARCH = {
   if(sources.length){const refs=document.createElement('div');refs.className='ai-help-sources';const title=document.createElement('p');title.textContent='检索命中的材料（不等于每条都被答案引用）';refs.append(title);for(const source of sources){if(source.chunk_id&&source.url){let url;try{url=new URL(source.url);if(url.protocol!=='https:')continue;}catch{continue;}const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='原典候选 ['+source.chunk_id+'] '+[source.book,source.juan,source.chapter,source.title].filter(Boolean).join(' · ');refs.append(a);continue;}if(!/^[ED]\d{2}$/.test(source.id))continue;const a=document.createElement('a');a.href=main+'#event='+encodeURIComponent(source.id);a.textContent='['+source.id+'] '+source.title;a.addEventListener('click',()=>panel.close());refs.append(a);}entry.append(refs);}
   log.append(entry);entry.scrollIntoView({block:'nearest'});
  }
- function addLauncher(target){if(!target||target.querySelector('[data-ai-help]'))return;for(const [value,label] of [['personal','自备API答疑'],['server','站长API答疑（需VPN）']]){const button=document.createElement('button');button.type='button';button.dataset.aiHelp='';button.dataset.aiMode=value;button.className='ai-help-launch';button.textContent=label;button.setAttribute('aria-haspopup','dialog');target.append(button);}}
+ function addLauncher(target){if(!target||target.querySelector('[data-ai-help]'))return;const inSidebar=target.matches?.('.site-header nav');const host=inSidebar?Object.assign(document.createElement('div'),{className:'sidebar-ai-row'}):target;for(const [value,label,shortLabel] of [['personal','自备API答疑','AI答疑·自备'],['server','站长API答疑（需VPN）','AI答疑·站长']]){const button=document.createElement('button');button.type='button';button.dataset.aiHelp='';button.dataset.aiMode=value;button.className='ai-help-launch';button.textContent=inSidebar?shortLabel:label;button.title=label;button.setAttribute('aria-haspopup','dialog');host.append(button);}if(inSidebar)target.append(host);}
  addLauncher(document.querySelector('.site-header nav')||document.querySelector('.companion-nav div'));
  const detail=document.querySelector('#dialog-body');if(detail){addLauncher(detail.querySelector('.event-actions'));new MutationObserver(()=>addLauncher(detail.querySelector('.event-actions'))).observe(detail,{childList:true});}
  addLauncher(document.querySelector('.story-keyboard-help'));
@@ -1378,17 +1896,29 @@ window.RESEARCH = {
 ;
 /* ===== sidebar.js ===== */;
 (()=>{'use strict';const body=document.body;if(!body.classList.contains('has-sidebar'))return;const toggle=document.querySelector('.sidebar-toggle'),panel=document.querySelector('#site-sidebar'),backdrop=document.querySelector('.sidebar-backdrop');const mobile=matchMedia('(max-width:1100px)');
-const menuItems = panel.querySelectorAll('nav > a, nav > button, nav > .music-control > [data-music-toggle]');
-menuItems.forEach((item, index) => {
+const nav=panel.querySelector('nav');
+const navLinks=[...nav.querySelectorAll(':scope > a')];
+navLinks.forEach((item, index) => {
   const badge = document.createElement('span');
   badge.className = 'sidebar-item-number';
   badge.setAttribute('aria-hidden', 'true');
-  badge.textContent = String(index + 1);
+  badge.textContent = String(index + 1).padStart(2, '0');
   item.prepend(badge);
 });
+const toolButtons=['[data-text-size]','[data-concise-toggle]','[data-ui-sfx]','[data-open-method]','[data-ui-settings]']
+  .map(sel=>nav.querySelector(sel)).filter(Boolean);
+if(toolButtons.length){
+  const dock=document.createElement('div');
+  dock.className='sidebar-tools-dock';
+  dock.setAttribute('role','group');
+  dock.setAttribute('aria-label','阅读与画质工具');
+  const musicBox=nav.querySelector('.music-control');
+  if(musicBox)musicBox.after(dock);else nav.append(dock);
+  toolButtons.forEach(btn=>dock.append(btn));
+}
 function setOpen(open,restore=false){body.classList.toggle('sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;if(mobile.matches)panel.inert=!open;else panel.inert=false;if(open)panel.querySelector('a')?.focus();else if(restore)toggle.focus();}
 toggle.addEventListener('click',()=>setOpen(!body.classList.contains('sidebar-open')));backdrop.addEventListener('click',()=>setOpen(false,true));document.addEventListener('keydown',e=>{if(!body.classList.contains('sidebar-open'))return;if(e.key==='Escape'){setOpen(false,true);return;}if(e.key==='Tab'&&mobile.matches){const list=[...panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled])')].filter(el=>el.getClientRects().length);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
-panel.addEventListener('click',e=>{if(e.target.closest('nav>a')&&mobile.matches)setOpen(false);if(e.target.closest('[data-ui-settings],[data-open-method],[data-ai-help]')&&mobile.matches)setOpen(false);});mobile.addEventListener('change',()=>setOpen(false));setOpen(false);
+panel.addEventListener('click',e=>{if(e.target.closest('nav>a')&&mobile.matches)setOpen(false);if(e.target.closest('[data-ui-settings],[data-open-method],[data-ai-help],[data-concise-toggle]')&&mobile.matches)setOpen(false);});mobile.addEventListener('change',()=>setOpen(false));setOpen(false);
 // Desktop resizing uses one width token shared by the panel, content and progress bar.
 const grip=document.createElement('div');grip.className='sidebar-resizer';grip.tabIndex=0;grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','vertical');grip.setAttribute('aria-label','调整侧边栏宽度');grip.title='拖动调整宽度；双击恢复默认；方向键微调';grip.setAttribute('aria-valuemin','220');grip.setAttribute('aria-valuemax','420');body.append(grip);
 let width=256,drag=null;function applyWidth(value,save=false){width=Math.min(420,Math.max(220,value));body.style.setProperty('--sidebar-width',width+'px');grip.setAttribute('aria-valuenow',String(width));grip.setAttribute('aria-valuetext',width+'像素');if(save)try{localStorage.setItem('qi-sidebar-width',String(width));}catch{}}
@@ -1400,7 +1930,7 @@ const links=[...panel.querySelectorAll('nav>a[href^="#"]')];
 if('IntersectionObserver'in window){
   const sections=links.map(link=>document.getElementById(link.hash.slice(1))).filter(Boolean);
   const visible=new Set();
-  let current=null, observer;
+  let current=null, observer, resizeTimer=0;
   function updateCurrent(entries){
     for(const entry of entries){
       if(entry.isIntersecting)visible.add(entry.target.id);
@@ -1425,7 +1955,7 @@ if('IntersectionObserver'in window){
     sections.forEach(section=>observer.observe(section));
   }
   watchSections();
-  window.addEventListener('resize',watchSections);
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(watchSections,150);},{passive:true});
 }
 })();
 ;
@@ -1449,7 +1979,7 @@ if('IntersectionObserver'in window){
   function render() {
     if (!toggle) return;
     toggle.setAttribute('aria-pressed', String(enabled));
-    if (label) label.textContent = enabled ? '交互音效：开' : '交互音效：关';
+    if (label) label.textContent = enabled ? '音效：开' : '音效：关';
   }
 
   function setup() {
@@ -1560,7 +2090,8 @@ if('IntersectionObserver'in window){
 (() => {
   'use strict';
   if (!('IntersectionObserver' in window)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const motionSetting = document.documentElement.dataset.uiMotion;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || motionSetting === 'off' || motionSetting === 'calm') return;
   const targets = [...document.querySelectorAll(
     '.has-sidebar :is(.visit-guide,.orientation,.case-preview,.chapter,.family-stories,.survival-launch,.sources)'
   )];
@@ -1740,13 +2271,34 @@ if('IntersectionObserver'in window){
   }
 })();
 
-/* Hero painting: slight tilt and pan following the pointer. */
+/* Hero painting: slight tilt and pan following the pointer, plus Chapter 3 mural ink relation scene. */
 (() => {
   'use strict';
+  const brotherBox = document.querySelector('.has-sidebar .brother-scene');
+  if (brotherBox && window.RESEARCH?.sceneFigure) {
+    brotherBox.innerHTML = `<svg class="brother-ink-svg" viewBox="0 0 340 215" role="img" aria-hidden="true">
+      <defs>
+        <radialGradient id="bro-glow" cx="50%" cy="46%" r="54%">
+          <stop offset="0" stop-color="#d8ad6e" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#d8ad6e" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="170" cy="112" rx="150" ry="86" fill="url(#bro-glow)"/>
+      <path d="M26 178H314" stroke="#c9a46a" stroke-opacity=".28"/>
+      <g transform="translate(102 174) scale(.92)">${window.RESEARCH.sceneFigure(0, 0, 'ruler', 'none')}</g>
+      <g transform="translate(238 174) scale(.84)">${window.RESEARCH.sceneFigure(0, 0, 'victim', 'none')}</g>
+      <path d="M170 44V176" stroke="#b95745" stroke-width="1.6" stroke-dasharray="4 5"/>
+      <text x="102" y="198" text-anchor="middle" fill="#eadcc0" font-size="13" font-family="Noto Serif SC,Songti SC,serif">君 · 高纬</text>
+      <text x="238" y="198" text-anchor="middle" fill="#d9ccb2" font-size="13" font-family="Noto Serif SC,Songti SC,serif">弟 · 高俨</text>
+    </svg><small>人物关系示意</small>`;
+  }
+
   const fig = document.querySelector('.has-sidebar .court-hero');
   if (!fig || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover)').matches) return;
   let frame = 0;
   fig.addEventListener('pointermove', event => {
+    const rootData = document.documentElement.dataset;
+    if (rootData.uiMotion === 'off' || rootData.uiMotion === 'calm' || rootData.uiQuality === 'saver') return;
     const box = fig.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - .5, y = (event.clientY - box.top) / box.height - .5;
     cancelAnimationFrame(frame);
