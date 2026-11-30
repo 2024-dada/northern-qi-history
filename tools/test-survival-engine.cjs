@@ -203,4 +203,50 @@ ok(idleWins === 0, `idle never clears late emperor (${idleWins}/6)`);
   E.advance(r,{x:0,y:0},.016);
   ok(far.hp < 999, 'reach +36% connects');
 }
+// dash, perfect dodge, combo hitEvents, relics, and talent reroll
+{
+  const r = bare(31); r.player.x = 300; r.player.y = 300;
+  E.advance(r, {x: 1, y: 0, dash: true}, .02);
+  ok(Boolean(r.player.dash) && r.nextDashAt > r.elapsed && r.player.invulnerableUntil > r.elapsed, 'dash starts with i-frames and cooldown');
+  for (let i = 0; i < 14; i++) E.advance(r, {x: 0, y: 0}, .02);
+  ok(r.player.x > 395 && !r.player.dash, 'dash completes displacement');
+  const cdBefore = r.nextDashAt;
+  E.advance(r, {x: -1, y: 0, dash: true}, .02);
+  ok(!r.player.dash && r.nextDashAt === cdBefore, 'dash blocked while on cooldown');
+
+  // perfect dodge against imminent telegraph
+  const rp = bare(32); rp.player.x = 300; rp.player.y = 300;
+  rp.telegraphs.push({id: 't-test', kind: 'circle', x: 300, y: 300, radius: 50, damage: 12, label: '测试重击', startAt: 0, resolveAt: .25, done: false});
+  E.advance(rp, {x: 0, y: -1, dash: true}, .02);
+  ok(rp.perfectDodges === 1 && rp.player.perfectUntil > rp.elapsed && rp.bonusScore >= 30, 'imminent danger triggers perfect dodge');
+
+  // multi-hit events and combo streak
+  const rc = bare(33); rc.player.meleeWeapon = 'poleaxe'; rc.player.x = 300; rc.player.y = 300;
+  dummy(rc, 'soldier', 345, 290); dummy(rc, 'soldier', 350, 305); dummy(rc, 'soldier', 345, 320);
+  E.advance(rc, {x: 0, y: 0}, .02);
+  ok(rc.hitEvents.length === 3 && rc.combo === 3, 'aoe weapon records all hitEvents and builds combo');
+
+  // battlefield relics: war drum & supply chest
+  const rr = bare(34); rr.player.x = 300; rr.player.y = 300; rr.player.hp = 60; rr.nextRebellionAt = 8;
+  const foe = dummy(rr, 'soldier', 340, 300);
+  rr.relics = [
+    {x: 305, y: 300, kind: 'drum', label: '虎贲战鼓', radius: 22, collected: false},
+    {x: 420, y: 300, kind: 'chest', label: '军资铜匣', radius: 20, collected: false}
+  ];
+  E.advance(rr, {x: 0, y: 0}, .02);
+  ok(rr.relics[0].collected && rr.player.drumUntil > rr.elapsed && foe.stunUntil > rr.elapsed, 'war drum buffs player and stuns nearby enemies');
+  rr.player.x = 415;
+  E.advance(rr, {x: 0, y: 0}, .02);
+  ok(rr.relics[1].collected && rr.player.bowAmmo >= 5 && rr.player.hp > 60 && rr.nextRebellionAt < 5, 'supply chest restores hp, arrows, and rebellion cooldown');
+
+  // talent reroll (1 free per clear)
+  const rt = E.createRun('reroll', 35);
+  rt.emperor.hp = 1; rt.emperor.engaged = true; rt.player.meleeWeapon = 'sword';
+  rt.emperor.x = rt.player.x + 30; rt.emperor.y = rt.player.y; rt.enemies = []; rt.groups = []; rt.nextAttackAt = 0;
+  E.advance(rt, {x: 0, y: 0}, .02);
+  const firstIds = rt.upgradeChoices.map(c => c.id);
+  ok(rt.phase === 'upgrade' && rt.rerollsLeft === 1 && E.rerollUpgrades(rt), 'first reroll succeeds on upgrade screen');
+  ok(rt.rerollsLeft === 0 && rt.upgradeChoices.length === 3 && rt.upgradeChoices.every(c => !firstIds.includes(c.id)), 'reroll gives three distinct new choices');
+  ok(!E.rerollUpgrades(rt), 'second reroll blocked on same floor');
+}
 console.log('passed', pass);

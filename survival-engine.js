@@ -12,15 +12,15 @@
   // Each weapon owns one hit shape. The same shape is drawn on screen and used
   // for the hit test, so what the player sees is exactly what lands.
   const MELEE_WEAPONS = Object.freeze({
-    sword: {label: '宝剑', range: 52, damage: 18, cooldown: .5, shape: 'single', note: '出手最快，只打最近一人'},
-    longSword: {label: '长剑', range: 72, damage: 26, cooldown: .75, shape: 'fan', arc: 120 * DEG, note: '120° 扇面挥砍'},
-    poleaxe: {label: '长柄斧', range: 82, damage: 35, cooldown: 1.15, shape: 'fan', arc: 180 * DEG, note: '180° 半圆重劈'},
-    spear: {label: '长枪', range: 110, damage: 30, cooldown: .95, shape: 'line', width: 24, pierce: 2, note: '直线突刺，贯穿两人'},
-    dualBlades: {label: '双刀', range: 48, damage: 10, cooldown: .34, shape: 'twin', arc: 140 * DEG, note: '左右开弓，同时砍最近两人'},
-    mace: {label: '铁锏', range: 56, damage: 34, cooldown: 1.25, shape: 'fan', arc: 90 * DEG, stun: .6, breaker: true, note: '无视盾牌，砸晕 0.6 秒'},
-    halberd: {label: '戟', range: 96, damage: 27, cooldown: 1, shape: 'line', width: 40, pierce: 3, knockback: 26, note: '宽刃直刺，贯穿三人并击退'},
-    meteor: {label: '流星锤', range: 74, damage: 22, cooldown: 1.1, shape: 'circle', note: '360° 抡圈，周身一圈全中'},
-    crossbow: {label: '连弩', range: 220, damage: 16, cooldown: .85, shape: 'line', width: 12, pierce: 3, bolt: true, note: '远射弩矢，直线贯穿三人，不耗箭'}
+    sword: {label: '宝剑', range: 52, damage: 18, cooldown: .5, shape: 'single', note: '出手迅捷，精准刺击最近一人'},
+    longSword: {label: '长剑', range: 72, damage: 26, cooldown: .75, shape: 'fan', arc: 120 * DEG, note: '120° 扇面挥砍，攻守兼备'},
+    poleaxe: {label: '长柄斧', range: 82, damage: 35, cooldown: 1.15, shape: 'fan', arc: 180 * DEG, note: '180° 半圆重劈，横扫成群追兵'},
+    spear: {label: '长枪', range: 110, damage: 30, cooldown: .95, shape: 'line', width: 24, pierce: 2, note: '中距离直线突刺，贯穿两人'},
+    dualBlades: {label: '双刀', range: 56, damage: 13, cooldown: .32, shape: 'twin', arc: 140 * DEG, flankBonus: .25, note: '极速连斩两人，绕背与破绽伤害 +25%'},
+    mace: {label: '铁锏', range: 60, damage: 36, cooldown: 1.16, shape: 'fan', arc: 90 * DEG, stun: .72, breaker: true, note: '无视盾牌减伤，重击砸晕 0.7 秒'},
+    halberd: {label: '戟', range: 96, damage: 29, cooldown: .95, shape: 'line', width: 40, pierce: 3, knockback: 26, note: '宽刃横推直刺，贯穿三人并击退'},
+    meteor: {label: '流星锤', range: 76, damage: 25, cooldown: 1.02, shape: 'circle', knockback: 14, note: '360° 旋风重锤，震退周身一圈敌军'},
+    crossbow: {label: '连弩', range: 225, damage: 18, cooldown: .8, shape: 'line', width: 14, pierce: 3, bolt: true, note: '劲弩急射，直线贯穿三人且不耗箭'}
   });
   const MELEE_POOL_EARLY = ['sword', 'longSword', 'poleaxe', 'dualBlades', 'mace'];
   const MELEE_POOL_LATE = [...MELEE_POOL_EARLY, 'spear', 'halberd', 'meteor', 'crossbow'];
@@ -168,6 +168,7 @@
         if (!run.explored[index]) {
           run.explored[index] = 1;
           run.exploredDirty = true;
+          if (run.newlyExplored) run.newlyExplored.push(index);
         }
       }
     }
@@ -357,6 +358,7 @@
     run.player.invulnerableUntil = Math.max(run.player.invulnerableUntil || 0, run.elapsed);
     run.weaponPickups = [];
     run.healingItems = [];
+    run.relics = [];
     run.stageElapsed = 0;
     spawnEnemyGroups(run);
 
@@ -386,7 +388,20 @@
     }
     if (!Number.isFinite(run.nextHealthSpawnAt)) run.nextHealthSpawnAt = run.elapsed + 5;
 
+    const relicAvoid = [
+      ...pickupAvoid,
+      ...run.weaponPickups.map(item => ({...item, minimum: 86})),
+      ...run.healingItems.map(item => ({...item, minimum: 86}))
+    ];
+    const relicRng = run.auxRandom || random;
+    const drumPos = position(relicRng, relicAvoid);
+    run.relics.push({...drumPos, kind: 'drum', label: '虎贲战鼓', radius: 22, collected: false});
+    const chestPos = position(relicRng, [...relicAvoid, {...drumPos, minimum: 210}]);
+    run.relics.push({...chestPos, kind: 'chest', label: '军资铜匣', radius: 20, collected: false});
+
     run.explored = new Uint8Array(Math.ceil(WORLD.width / FOG.cellSize) * Math.ceil(WORLD.height / FOG.cellSize));
+    run.newlyExplored = [];
+    run.exploredReset = true;
     markExplored(run);
     run.phase = 'playing';
     const notes = {
@@ -401,22 +416,25 @@
 
   function createRun(name, seed) {
     const run = {
-      name, seed: seed >>> 0, random: randomFor(seed),
-      elapsed: 0, stageElapsed: 0, layer: 1, level: 1, score: 0,
+      name, seed: seed >>> 0, random: randomFor(seed), auxRandom: randomFor((seed >>> 0) ^ 0x9E3779B9),
+      elapsed: 0, stageElapsed: 0, layer: 1, level: 1, score: 0, bonusScore: 0,
       bossKills: 0, marshalKills: 0, generalKills: 0, enemyKills: 0,
+      combo: 0, maxCombo: 0, comboUntil: 0, perfectDodges: 0, rerollsLeft: 0,
+      nextDashAt: 0, dashCooldownDuration: 2.8,
       upgrades: {speed: 0, dodge: 0},
       talents: Object.fromEntries(Object.values(TALENT_CARDS).flat().map(({id}) => [id, 0])),
       reviveCharges: 0, nextRebellionAt: 0, nextMutinyAt: Infinity, meleeHits: 0,
-      upgradeChoices: [], nextAttackAt: 0, combatCues: [], projectileEffects: [], telegraphs: [], bursts: [],
+      upgradeChoices: [], nextAttackAt: 0, combatCues: [], projectileEffects: [], telegraphs: [], bursts: [], hitEvents: [],
       enemySequence: 1, groupSequence: 1, telegraphSequence: 1, lastHitAt: -Infinity, lastContactAt: -Infinity, flashUntil: 0,
       player: {
         x: WORLD.width / 2, y: WORLD.height / 2, radius: 16, hp: 100, maxHp: 100,
         speed: 128, dodge: 0, hasWeapon: false, meleeWeapon: null, bowAmmo: 0,
         facing: -Math.PI / 2, swingStartedAt: null, swingResolved: false,
-        invulnerableUntil: 0, regenRemainder: 0
+        invulnerableUntil: 0, regenRemainder: 0, perfectUntil: 0, drumUntil: 0
       },
       hazards: [], emperor: null, marshal: null,
-      enemies: [], groups: [], weaponPickups: [], healingItems: [], explored: new Uint8Array(0), exploredDirty: true,
+      enemies: [], groups: [], weaponPickups: [], healingItems: [], relics: [],
+      explored: new Uint8Array(0), exploredDirty: true, newlyExplored: [], exploredReset: true,
       phase: 'playing', message: ''
     };
     spawnLayer(run);
@@ -542,12 +560,22 @@
   function damageTarget(run, target, amount, now, weapon, source = null, gear = null) {
     if (!target.alive || target.hiddenUntil > now) return 0;
     let scaled = amount;
+    const opened = isOpen(target, now);
+    let flank = false;
     if (source && (!target.friendly || target.type === 'emperor')) {
-      if (isOpen(target, now)) scaled *= 1.25 + .35 * (source === run.player ? run.talents.counter : 0);
+      const from = Math.atan2(source.y - target.y, source.x - target.x);
+      if (gear?.flankBonus && (opened || angleGap(from, target.facing) > 105 * DEG)) {
+        flank = true;
+        scaled *= 1 + gear.flankBonus;
+      }
+      if (source === run.player) {
+        if (now < (run.player.perfectUntil || 0)) scaled *= 1.3;
+        if (now < (run.player.drumUntil || 0)) scaled *= 1.18;
+      }
+      if (opened) scaled *= 1.25 + .35 * (source === run.player ? run.talents.counter : 0);
       else if (target.type === 'emperor' && now < target.wardUntil) scaled = 0;
       else if (target.type === 'emperor' && target.engaged) scaled *= run.layer >= 5 ? .5 : .8;
       else if (target.type === 'shield' && !target.friendly && !gear?.breaker) {
-        const from = Math.atan2(source.y - target.y, source.x - target.x);
         if (angleGap(from, target.facing) <= 60 * DEG) {
           scaled *= .45;
           target.blockedAt = now;
@@ -558,9 +586,37 @@
     const dealt = Math.min(Math.ceil(scaled), target.hp);
     target.hp = Math.max(0, target.hp - dealt);
     target.hitUntil = now + .2;
+    target.lastHitAngle = source ? Math.atan2(target.y - source.y, target.x - source.x) : target.facing;
     const delay = weapon === 'bow' ? ARROW_TRAVEL : 0;
     combatCue(run, 'impact', weapon, target, delay);
     run.hitText = {x: target.x, y: target.y, value: `−${dealt}`, start: now + delay, until: now + delay + .72};
+    if (run.hitEvents) {
+      const warded = dealt === 0 && target.type === 'emperor' && now < target.wardUntil;
+      const shieldBreak = Boolean(gear?.breaker && target.type === 'shield' && !target.friendly);
+      const crit = Boolean((opened || flank || (source === run.player && now < (run.player.perfectUntil || 0))) && !target.friendly && dealt > 0);
+      const jitter = ((run.hitEvents.length % 5) - 2) * 5;
+      run.hitEvents.push({
+        x: target.x + jitter, y: target.y, value: dealt,
+        text: warded ? '护体' : shieldBreak ? `破盾 −${dealt}` : `−${dealt}`,
+        kind: warded ? 'ward' : shieldBreak ? 'break' : target.blockedAt === now ? 'block' : crit ? 'crit' : target.friendly ? 'ally' : 'hit',
+        weapon, kill: target.hp <= 0, start: now + delay, until: now + delay + (crit || shieldBreak ? .92 : .74)
+      });
+    }
+    if (source === run.player && !target.friendly && dealt > 0) {
+      const prevBucket = Math.floor((now <= (run.comboUntil || 0) ? run.combo : 0) / 10);
+      if (now > (run.comboUntil || 0)) run.combo = 0;
+      run.combo = (run.combo || 0) + (target.hp <= 0 ? 2 : 1);
+      run.comboUntil = now + 4.5;
+      if (run.combo > (run.maxCombo || 0)) run.maxCombo = run.combo;
+      if (target.hp <= 0 && run.combo >= 4) run.bonusScore = (run.bonusScore || 0) + Math.min(24, Math.floor(run.combo * 2));
+      const nextBucket = Math.floor(run.combo / 10);
+      if (nextBucket > prevBucket && nextBucket >= 1) {
+        burst(run, run.player.x, run.player.y, 68, 'combo');
+        combatCue(run, 'combo', weapon, run.player);
+        run.bonusScore = (run.bonusScore || 0) + 25;
+        run.hitEvents?.push({x: run.player.x, y: run.player.y - 16, text: `${nextBucket * 10} 连斩破阵！`, kind: 'combo', start: now, until: now + 1.05});
+      }
+    }
     if (target.type === 'emperor') {
       if (!target.friendly && !target.engaged) engageEmperor(run, now);
       if (target.hp > 0) {
@@ -628,9 +684,13 @@
     if (now < run.player.invulnerableUntil || now - run.lastHitAt < .38) return false;
     run.lastHitAt = now;
     if (run.player.dodge && run.random() < run.player.dodge) {
+      run.hitEvents?.push({x: run.player.x, y: run.player.y - 8, text: '闪避', kind: 'dodge', start: now, until: now + .75});
+      combatCue(run, 'dodge', 'guard', run.player);
       run.message = `闪避成功：${reason}。`;
       return false;
     }
+    run.combo = 0;
+    run.comboUntil = 0;
     run.player.hp = Math.max(0, run.player.hp - amount);
     run.flashUntil = now + .24;
     run.message = `${reason}，体力减少 ${amount}。`;
@@ -742,11 +802,11 @@
   }
 
   /* ---------- player attacks ---------- */
-  function createTalentChoices(run) {
+  function createTalentChoices(run, excludeIds = []) {
     const selected = [];
     while (selected.length < 3) {
       const availableByRarity = Object.fromEntries(Object.entries(TALENT_CARDS).map(([rarity, cards]) => [
-        rarity, cards.filter(card => !selected.some(item => item.id === card.id))
+        rarity, cards.filter(card => !selected.some(item => item.id === card.id) && !excludeIds.includes(card.id))
       ]));
       const availableRarities = RARITY_ORDER.filter(rarity => availableByRarity[rarity].length);
       if (!availableRarities.length) break;
@@ -767,9 +827,21 @@
     if (run.emperor.alive) return false;
     run.score = scoreOf(run);
     run.phase = 'upgrade';
+    run.rerollsLeft = 1;
     run.upgradeChoices = createTalentChoices(run);
     const legend = run.upgradeChoices.some(card => card.rarity === 'legendary');
-    run.message = `第 ${run.layer} 层皇帝已击败。${legend ? '出现了传说天赋！' : ''}三选一，天赋可以无限叠加。`;
+    run.message = `第 ${run.layer} 层皇帝已击败。${legend ? '出现了传说天赋！' : ''}三选一（可免费换一批），天赋可以无限叠加。`;
+    return true;
+  }
+
+  function rerollUpgrades(run) {
+    if (run.phase !== 'upgrade' || (run.rerollsLeft || 0) <= 0) return false;
+    run.rerollsLeft--;
+    const previousIds = run.upgradeChoices.map(card => card.id);
+    const fresh = createTalentChoices(run, previousIds);
+    run.upgradeChoices = fresh.length === 3 ? fresh : createTalentChoices(run);
+    const legend = run.upgradeChoices.some(card => card.rarity === 'legendary');
+    run.message = `已换一批本层天赋。${legend ? '出现了传说天赋！' : '请选择一项继续闯关。'}`;
     return true;
   }
 
@@ -824,11 +896,13 @@
       const facing = Math.atan2(primary.y - run.player.y, primary.x - run.player.x);
       const shape = meleeShape(run.player, melee, facing, reach);
       const victims = meleeVictims(run, melee, shape, reachable, primary);
-      const haste = Math.max(.6, 1 - .08 * run.talents.swiftBlade);
+      const buffHaste = (now < (run.player.perfectUntil || 0) ? .72 : 1) * (now < (run.player.drumUntil || 0) ? .78 : 1);
+      const haste = Math.max(.42, (1 - .08 * run.talents.swiftBlade) * buffHaste);
       run.nextAttackAt = now + melee.cooldown * haste;
       Object.assign(run.player, {
         facing, swingFacing: facing, swingRange: melee.range * reach, swingWeapon: weaponId, swingShape: shape,
-        swingStartedAt: now, swingResolved: true, swingUntil: now + (weaponId === 'spear' ? .22 : .28)
+        swingStartedAt: now, swingResolved: true, swingUntil: now + (weaponId === 'spear' ? .22 : weaponId === 'dualBlades' ? .2 : .28),
+        swingIndex: ((run.player.swingIndex || 0) + 1) % 2
       });
       combatCue(run, 'swing', weaponId, run.player);
       const multiplier = 1 + damageBonus(run, weaponId) / 100;
@@ -867,7 +941,8 @@
       facing, swingFacing: facing, swingRange: closest.span, swingWeapon: 'bow', swingShape: null,
       swingStartedAt: now, swingResolved: true, swingUntil: now + .24
     });
-    run.nextAttackAt = now + .72;
+    const bowHaste = (now < (run.player.perfectUntil || 0) ? .75 : 1) * (now < (run.player.drumUntil || 0) ? .8 : 1);
+    run.nextAttackAt = now + .72 * bowHaste;
     combatCue(run, 'swing', 'bow', run.player);
     const volley = [{target, share: 1}];
     if (run.talents.arrowStorm > 0) {
@@ -1242,9 +1317,53 @@
     return true;
   }
 
-  function collectItems(run) {
+  function isDangerNearPlayer(run, now) {
+    for (const t of run.telegraphs) {
+      if (t.done || t.owner?.friendly) continue;
+      if (t.resolveAt - now <= .45 && inShape(t, run.player, run.player.radius + 18)) return true;
+    }
+    for (const enemy of run.enemies) {
+      if (!enemy.alive || enemy.friendly || enemy.swingStartedAt === null || enemy.swingResolved) continue;
+      if (distance(enemy, run.player) <= enemy.attackRange + run.player.radius + 18) return true;
+    }
+    if (run.emperor?.alive && run.emperor.swingStartedAt !== null && !run.emperor.swingResolved) {
+      if (distance(run.emperor, run.player) <= run.emperor.attackRange + run.player.radius + 20) return true;
+    }
+    return false;
+  }
+
+  function performDash(run, input, now = run.elapsed) {
+    if (run.phase !== 'playing' || now < (run.nextDashAt || 0) || run.player.dash) return false;
+    const cd = Math.max(1.65, 2.8 - .12 * (run.talents.swift || 0));
+    run.dashCooldownDuration = cd;
+    run.nextDashAt = now + cd;
+    const ix = Number(input?.x) || 0, iy = Number(input?.y) || 0;
+    const angle = Math.hypot(ix, iy) > .05 ? Math.atan2(iy, ix) : (run.player.facing || 0);
+    run.player.facing = angle;
+    const x0 = run.player.x, y0 = run.player.y;
+    const dist = 108;
+    const x1 = clamp(x0 + Math.cos(angle) * dist, WORLD.margin, WORLD.width - WORLD.margin);
+    const y1 = clamp(y0 + Math.sin(angle) * dist, WORLD.margin, WORLD.height - WORLD.margin);
+    const perfect = isDangerNearPlayer(run, now);
+    run.player.dash = {x0, y0, x1, y1, startedAt: now, until: now + .19, voluntary: true, perfect};
+    run.player.invulnerableUntil = Math.max(run.player.invulnerableUntil || 0, now + .27);
+    if (perfect) {
+      run.player.perfectUntil = now + 2.8;
+      run.perfectDodges = (run.perfectDodges || 0) + 1;
+      run.bonusScore = (run.bonusScore || 0) + 30;
+      burst(run, x0, y0, 58, 'perfectDodge');
+      combatCue(run, 'perfectDodge', run.player.meleeWeapon || 'guard', {x: x0, y: y0});
+      run.hitEvents?.push({x: x0, y: y0 - 12, text: '极限闪避！', kind: 'perfect', start: now, until: now + 1});
+      run.message = '极限闪避！看破敌招，2.8 秒内攻速与伤害暴涨，得分 +30。';
+    } else {
+      combatCue(run, 'playerDash', run.player.meleeWeapon || 'guard', {x: x0, y: y0});
+    }
+    return true;
+  }
+
+  function collectItems(run, now = run.elapsed) {
     for (const weapon of run.weaponPickups) {
-      if (weapon.collected || distance(run.player, weapon) >= 30) continue;
+      if (weapon.collected || distance(run.player, weapon) >= 32) continue;
       if (weapon.type === 'bow') {
         weapon.collected = true;
         run.player.bowAmmo += weapon.arrows;
@@ -1257,10 +1376,43 @@
       }
       run.player.hasWeapon = Boolean(run.player.meleeWeapon || run.player.bowAmmo);
     }
+    for (const relic of run.relics || []) {
+      if (relic.collected || distance(run.player, relic) >= (relic.radius || 20) + 14) continue;
+      relic.collected = true;
+      relic.collectedAt = now;
+      if (relic.kind === 'drum') {
+        run.player.drumUntil = now + 7;
+        run.bonusScore = (run.bonusScore || 0) + 35;
+        burst(run, relic.x, relic.y, 96, 'drum');
+        combatCue(run, 'drum', 'guard', relic);
+        const ring = {kind: 'circle', x: relic.x, y: relic.y, radius: 96};
+        for (const target of targetList(run)) {
+          if (target.type !== 'emperor' && inShape(ring, target, target.radius)) {
+            target.stunUntil = Math.max(target.stunUntil || 0, now + .85);
+            target.swingStartedAt = null;
+          }
+        }
+        run.hitEvents?.push({x: relic.x, y: relic.y - 12, text: '擂鼓战意！', kind: 'perfect', start: now, until: now + 1.1});
+        run.message = '擂响虎贲战鼓：震晕近身追兵，7 秒内移速、攻速与伤害大幅提升！';
+      } else {
+        const healAmount = 20 + 4 * (run.talents.herbal || 0);
+        const before = run.player.hp;
+        run.player.hp = Math.min(run.player.maxHp, run.player.hp + healAmount);
+        const gained = Math.ceil(run.player.hp - before);
+        run.player.bowAmmo += 6;
+        run.player.hasWeapon = true;
+        run.nextRebellionAt = Math.max(now, run.nextRebellionAt - 4);
+        run.bonusScore = (run.bonusScore || 0) + 30;
+        burst(run, relic.x, relic.y, 52, 'chest');
+        combatCue(run, 'chest', 'bow', relic);
+        run.hitEvents?.push({x: relic.x, y: relic.y - 12, text: `军资匣 · 箭+6${gained > 0 ? ` 体力+${gained}` : ''}`, kind: 'combo', start: now, until: now + 1.1});
+        run.message = '开启军资铜匣：获得 6 支箭、恢复体力，反叛军冷却缩短 4 秒。';
+      }
+    }
     run.swapCandidate = run.player.meleeWeapon ? nearestSwap(run) : null;
   }
 
-  const scoreOf = run => Math.floor(run.elapsed * 10) + run.bossKills * 300 + run.marshalKills * 220 + run.enemyKills * 35;
+  const scoreOf = run => Math.floor(run.elapsed * 10) + run.bossKills * 300 + run.marshalKills * 220 + run.enemyKills * 35 + (run.bonusScore || 0);
 
   function advance(run, input, deltaSeconds) {
     run.combatCues.length = 0;
@@ -1270,24 +1422,30 @@
     run.elapsed += dt;
     run.stageElapsed += dt;
     const now = run.elapsed;
+    if (now > (run.comboUntil || 0) && run.combo > 0) run.combo = 0;
     if (run.player.swingStartedAt !== null && now >= run.player.swingUntil) run.player.swingStartedAt = null;
+    if (input?.dash) performDash(run, input, now);
     const playerKnockedBack = stepDash(run.player, now);
     const moveX = playerKnockedBack ? 0 : clamp(Number(input?.x) || 0, -1, 1);
     const moveY = playerKnockedBack ? 0 : clamp(Number(input?.y) || 0, -1, 1);
     const magnitude = Math.hypot(moveX, moveY) || 1;
     if (Math.abs(moveX) + Math.abs(moveY) > .02) run.player.facing = Math.atan2(moveY, moveX);
-    run.player.x = clamp(run.player.x + moveX / magnitude * run.player.speed * dt, WORLD.margin, WORLD.width - WORLD.margin);
-    run.player.y = clamp(run.player.y + moveY / magnitude * run.player.speed * dt, WORLD.margin, WORLD.height - WORLD.margin);
+    const speedMult = (!run.player.hasWeapon ? 1.15 : 1)
+      * (now < (run.player.drumUntil || 0) ? 1.22 : 1)
+      * (run.combo >= 6 ? Math.min(1.12, 1 + run.combo * .008) : 1);
+    run.player.x = clamp(run.player.x + moveX / magnitude * run.player.speed * speedMult * dt, WORLD.margin, WORLD.width - WORLD.margin);
+    run.player.y = clamp(run.player.y + moveY / magnitude * run.player.speed * speedMult * dt, WORLD.margin, WORLD.height - WORLD.margin);
     markExplored(run);
 
-    collectItems(run);
+    collectItems(run, now);
     if (input?.swap) swapWeapon(run);
     if (input?.rebellion) summonRebellion(run);
     for (const item of run.healingItems) {
-      if (item.collected || run.player.hp >= run.player.maxHp || distance(run.player, item) >= 30) continue;
+      if (item.collected || run.player.hp >= run.player.maxHp || distance(run.player, item) >= 32) continue;
       item.collected = true;
       const before = run.player.hp;
-      run.player.hp = Math.min(run.player.maxHp, run.player.hp + 32 + 10 * run.talents.herbal);
+      const bonusCapHeal = Math.floor(Math.max(0, run.player.maxHp - 100) * .16);
+      run.player.hp = Math.min(run.player.maxHp, run.player.hp + 32 + 10 * run.talents.herbal + bonusCapHeal);
       run.message = `拾取回血药：体力恢复 ${Math.ceil(run.player.hp - before)} 点。`;
     }
     if (run.talents.regeneration > 0 && run.player.hp > 0 && run.player.hp < run.player.maxHp) {
@@ -1333,6 +1491,7 @@
     if (run.enemies.length > 60) pruneDead(run);
     run.projectileEffects = run.projectileEffects.filter(effect => effect.until > now);
     run.bursts = run.bursts.filter(effect => effect.until > now);
+    if (run.hitEvents?.length > 24) run.hitEvents = run.hitEvents.filter(event => event.until > now);
     run.score = scoreOf(run);
   }
 
@@ -1356,6 +1515,9 @@
     if (run.phase !== 'upgrade') return false;
     const choice = run.upgradeChoices.find(card => card.id === choiceId);
     if (!choice || !Object.hasOwn(run.talents, choiceId)) return false;
+    if (run.player.hp < run.player.maxHp) {
+      run.player.hp = Math.min(run.player.maxHp, run.player.hp + Math.ceil((run.player.maxHp - run.player.hp) * .2));
+    }
     applyTalent(run, choice);
     run.level++;
     run.player.maxHp += 12;
@@ -1367,6 +1529,6 @@
 
   return Object.freeze({
     WORLD, FOG, MELEE_WEAPONS, MELEE_POOL_LATE, ENEMY_TYPES, TALENT_CARDS, SCENES, SWAP_RADIUS, BOW_RANGE,
-    createRun, advance, chooseUpgrade, summonRebellion, hazardState, damageBonus, inShape, isOpen
+    createRun, advance, chooseUpgrade, rerollUpgrades, performDash, summonRebellion, hazardState, damageBonus, inShape, isOpen
   });
 });

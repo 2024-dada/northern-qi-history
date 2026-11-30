@@ -337,3 +337,53 @@ html[data-ui-theme] .survival-upgrades .talent-legendary { --rarity: #c08a24; bo
   font-variant-numeric:tabular-nums;
 }
 .survival-hud .survival-skill:disabled { opacity:.65; }
+.survival-hud .survival-dash-btn {
+  border-color: rgb(166 226 208 / 65%);
+  color: #dff7ef;
+}
+.survival-upgrade-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.survival-reroll-btn {
+  width: auto !important;
+  min-width: 210px;
+  margin-top: 0 !important;
+  padding-inline: 18px;
+  font-size: 13.5px;
+}
+.survival-reroll-btn:disabled {
+  opacity: .48;
+  cursor: default;
+}
+.survival-touch-dash {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .survival-touch-dash {
+    position: absolute;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: 54px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 1.5px solid rgb(232 208 148 / 80%);
+    background: radial-gradient(circle at 35% 30%, rgb(68 112 96 / 88%), rgb(28 48 42 / 92%));
+    color: #f9f0d8;
+    font: 700 15px/1.1 "Microsoft YaHei", sans-serif;
+    box-shadow: 0 8px 20px -6px #000c, inset 0 1px 2px rgb(255 255 255 / 28%);
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .survival-touch-dash:active:not(:disabled) {
+    transform: scale(.94);
+  }
+  .survival-touch-dash:disabled {
+    opacity: .45;
+    filter: grayscale(.35);
+  }
+}

@@ -13,6 +13,11 @@
     longSword: {air: 1180, length: .18, knock: 185, ring: 1160, tail: .25},
     poleaxe: {air: 580, length: .23, knock: 89, ring: 540, tail: .27},
     spear: {air: 1500, length: .12, knock: 160, ring: 980, tail: .18},
+    dualBlades: {air: 2380, length: .085, knock: 330, ring: 1980, tail: .12},
+    mace: {air: 460, length: .22, knock: 74, ring: 420, tail: .28},
+    halberd: {air: 860, length: .19, knock: 118, ring: 760, tail: .24},
+    meteor: {air: 720, length: .24, knock: 96, ring: 640, tail: .26},
+    crossbow: {air: 2650, length: .075, knock: 310, ring: 1240, tail: .11},
     bow: {air: 2280, length: .09, knock: 234, ring: 780, tail: .10},
     guard: {air: 950, length: .14, knock: 135, ring: 820, tail: .16}
   };
@@ -235,19 +240,33 @@
     const sound = options[weapon] || options.guard;
     if (kind === 'warn') { tone(880, 820, .05, .045 * gain, at); return; }
     if (kind === 'block') { tone(210, 150, .07, .2 * gain, at); pulse('bandpass', 700, 300, .06, .08 * gain, at); return; }
-    if (kind === 'dash') { pulse('bandpass', 900, 400, .2, .12 * gain, at); return; }
+    if (kind === 'dash' || kind === 'playerDash') { pulse('bandpass', 1280, 460, .15, .13 * gain, at); tone(320, 180, .1, .06 * gain, at); return; }
+    if (kind === 'dodge') { pulse('bandpass', 1650, 720, .1, .09 * gain, at); return; }
+    if (kind === 'perfectDodge') {
+      pulse('bandpass', 1800, 620, .18, .15 * gain, at);
+      voice(D * 4, .32, .085 * gain, at, {type: 'triangle', send: .6});
+      voice(D * 6, .38, .065 * gain, at + .045, {send: .7});
+      return;
+    }
+    if (kind === 'combo') {
+      [2, 3, 5].forEach((n, i) => voice(D * 2 * pent[n], .32, .055 * gain, at + i * .045, {type: 'triangle', send: .55}));
+      return;
+    }
+    if (kind === 'drum') { event('drum'); return; }
+    if (kind === 'chest') { event('pickup'); return; }
     if (kind === 'thunder') { pulse('lowpass', 260, 120, .35, .3 * gain, at); tone(90, 50, .3, .22 * gain, at); return; }
     if (kind === 'phoenix') { event('revive'); return; }
     if (kind === 'phase' || kind === 'engage') { event('drum'); return; }
     if (kind === 'summon') { tone(300, 240, .18, .07 * gain, at); return; }
     if (kind === 'swing') {
       pulse('bandpass', sound.air, sound.air * .43, sound.length, .17 * gain, at);
-      if (weapon === 'bow') tone(560, 210, .07, .11 * gain, at);
+      if (weapon === 'dualBlades') pulse('bandpass', sound.air * 1.16, sound.air * .55, sound.length * .9, .13 * gain, at + .055);
+      if (weapon === 'bow' || weapon === 'crossbow') tone(weapon === 'crossbow' ? 760 : 560, 230, .065, .12 * gain, at);
     } else {
       if (weapon !== 'guard') duckMusic(at);
-      pulse('bandpass', sound.ring, sound.ring * .52, sound.tail, .14 * gain, at);
-      tone(sound.knock, sound.knock * .64, Math.min(.12, sound.tail), .30 * gain, at);
-      if (weapon !== 'bow') tone(sound.ring, sound.ring * .83, sound.tail, .055 * gain, at + .006);
+      pulse('bandpass', sound.ring, sound.ring * .52, sound.tail, .15 * gain, at);
+      tone(sound.knock, sound.knock * .62, Math.min(.13, sound.tail), .32 * gain, at);
+      if (weapon !== 'bow') tone(sound.ring, sound.ring * .83, sound.tail, .06 * gain, at + .006);
     }
   }
 
