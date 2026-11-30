@@ -204,6 +204,17 @@ html.is-game-fullscreen .survival-touch { bottom: max(42px, calc(env(safe-area-i
 .survival-keys kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border: 1px solid currentColor; border-bottom-width: 3px; border-radius: 5px; font: 700 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; opacity: .85; }
 .survival-keys-sep { opacity: .45; }
 .survival-start-form { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: end; }
+.survival-diff-picker { margin: 10px 0 10px; padding: 9px 11px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 6px; background: color-mix(in srgb, currentColor 4%, transparent); }
+.survival-diff-label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; opacity: .78; margin-bottom: 6px; }
+.survival-diff-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.survival-diff-pill { padding: 7px 8px; border-radius: 5px; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); background: transparent; color: inherit; font: 700 13px/1.2 "Microsoft YaHei", sans-serif; cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.survival-diff-pill em { font-style: normal; font-size: 11px; opacity: .82; margin-left: 2px; }
+.survival-diff-pill.is-active { border-color: #b54334; background: linear-gradient(160deg, #9d382b, #732319); color: #fff6e6; box-shadow: 0 4px 12px -4px rgb(157 56 43 / 55%); }
+.survival-diff-pill[data-difficulty="nightmare"].is-active { border-color: #d89b3c; background: linear-gradient(160deg, #541818, #2b0f12); color: #ffd98e; }
+.survival-diff-note { display: block; margin-top: 6px; font-size: 12px; opacity: .82; line-height: 1.5; }
+.rank-diff-badge { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 700; color: #fff6e6; background: #96372a; vertical-align: 1px; }
+.rank-diff-badge.is-nightmare { background: #3b1416; color: #ffd782; border: 1px solid rgb(216 155 60 / 55%); }
+@media (max-width: 520px) { .survival-diff-pills { grid-template-columns: 1fr; } }
 .survival-start-form label { grid-column: 1 / -1; }
 .survival-start-form .survival-primary { width: auto; min-width: 128px; margin-top: 0; min-height: 42px; }
 .survival-rules { margin-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: 10px; }

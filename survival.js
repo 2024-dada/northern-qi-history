@@ -149,22 +149,49 @@
     renderRankings();
   }
 
+  const diffButtons = Array.from(document.querySelectorAll('[data-difficulty]'));
+  const diffNoteEl = $('[data-difficulty-note]');
+  let selectedDifficulty = 'standard';
+  try {
+    const savedDiff = localStorage.getItem('qi-survival-diff');
+    if (savedDiff && engine.DIFFICULTIES?.[savedDiff]) selectedDifficulty = savedDiff;
+  } catch {}
+  function setDifficulty(next) {
+    if (!engine.DIFFICULTIES?.[next]) return;
+    selectedDifficulty = next;
+    try { localStorage.setItem('qi-survival-diff', next); } catch {}
+    for (const btn of diffButtons) {
+      const on = btn.dataset.difficulty === next;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    }
+    if (diffNoteEl) diffNoteEl.textContent = engine.DIFFICULTIES[next].note;
+  }
+  setDifficulty(selectedDifficulty);
+
   function renderRankings() {
     const list = $('[data-local-rankings]');
     if (!rankRows.length) {
       list.innerHTML = '<li class="survival-empty-rank">还没有记录。完成一局后会显示前十名。</li>';
       return;
     }
-    list.innerHTML = rankRows.slice(0, 10).map((row, index) => `<li>
+    list.innerHTML = rankRows.slice(0, 10).map((row, index) => {
+      const diff = engine.DIFFICULTIES?.[row.difficulty];
+      const badge = diff && diff.id !== 'standard'
+        ? `<i class="rank-diff-badge ${diff.id === 'nightmare' ? 'is-nightmare' : ''}">${escapeHtml(diff.badge)}</i>`
+        : '';
+      return `<li>
       <span class="rank-number">${String(index + 1).padStart(2, '0')}</span>
-      <span class="rank-name" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}<small class="rank-meta"> · ${formatTime(row.elapsed)} · ${row.layer}层</small></span>
+      <span class="rank-name" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}${badge}<small class="rank-meta"> · ${formatTime(row.elapsed)} · ${row.layer}层</small></span>
       <span class="rank-score">${row.score.toLocaleString('zh-CN')}</span>
-    </li>`).join('');
+    </li>`;
+    }).join('');
   }
 
   function saveRun() {
     const row = {
       name: run.name,
+      difficulty: run.difficulty || 'standard',
       score: run.score,
       elapsed: run.elapsed,
       layer: run.layer,
@@ -237,7 +264,7 @@
   let lastDashHud = '';
 
   function updateSkillSlot() {
-    const count = run ? 3 + Math.floor((run.layer - 1) / 5) : 3;
+    const count = run ? 2 + Math.floor((run.layer - 1) / 4) : 2;
     const remaining = run ? Math.max(0, Math.ceil(run.nextRebellionAt - run.elapsed)) : 0;
     const disabled = mode !== 'playing' || run?.phase !== 'playing' || remaining > 0;
     const key = `${count}|${remaining}|${disabled}`;
@@ -350,7 +377,7 @@
     nameInput.setCustomValidity('');
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-      run = engine.createRun(name, seed);
+      run = engine.createRun(name, seed, selectedDifficulty);
     } catch (error) {
       setLive(error.message || '游戏数据未能加载，请刷新页面后重试。');
       return;
@@ -387,21 +414,22 @@
     $('[data-game-action="pause"]').disabled = true;
     saveRun();
     $('[data-final-score]').textContent = run.score.toLocaleString('zh-CN');
+    const diffLabel = engine.DIFFICULTIES?.[run.difficulty]?.label || '严酷宫禁';
     const extra = (run.maxCombo >= 5 ? ` · 最高 ${run.maxCombo} 连斩` : '') + (run.perfectDodges ? ` · 极限闪避 ${run.perfectDodges} 次` : '');
-    $('[data-final-summary]').textContent = `存活 ${formatTime(run.elapsed)} · 到达第 ${run.layer} 层 · 击退追兵与将领 ${run.enemyKills} 名（其中将领 ${run.generalKills} 名）· 击败大将军 ${run.marshalKills} 名、皇帝 ${run.bossKills} 位${extra}。`;
+    $('[data-final-summary]').textContent = `${diffLabel} · 存活 ${formatTime(run.elapsed)} · 到达第 ${run.layer} 层 · 击退追兵与将领 ${run.enemyKills} 名（其中将领 ${run.generalKills} 名）· 击败大将军 ${run.marshalKills} 名、皇帝 ${run.bossKills} 位${extra}。`;
     showOnly('over');
     setLive(`本局结束，得分 ${run.score}。排行榜只保存到当前浏览器。`);
   }
 
   // Pause card: this run at a glance plus one play tip taken from the rules.
   const pauseTips = [
-    '看准敌军红线或挥砍将落的瞬间按空格疾闪，可触发「极限闪避」，短时间内攻速与伤害暴涨！',
-    '宫苑中的「虎贲战鼓」能震晕周围追兵并强化自身，「军资铜匣」可补充弓箭与体力。',
-    '宝剑、长剑、长柄斧的挥砍范围由小到大，被围住时长柄斧与流星锤最稳。',
-    '回血药每 5 秒随机刷新一个，地图上最多同时留 4 个。',
+    '必须在敌军红线或挥砍将落的毫厘瞬间按空格疾闪，才能触发「极限闪避」强化！',
+    '开启「虎贲战鼓」或「军资铜匣」会引来禁军伏兵围堵，血量过低时切勿贸然触碰。',
+    '第五层起大将军存活时，虎符会为皇帝减免四成伤害——先斩大将军再战皇帝更稳妥。',
+    '回血药每 9.5 秒才刷新一个，场上最多留 2 个，过关不自动回血。',
+    '弓手与枪兵会根据你的移动方向预判瞄准，看见红线亮起时记得变向或疾闪。',
     '每层过关选天赋时，都有 1 次免费「换一批（R）」的机会。',
-    '敌军也会攻击你的援军，召唤反叛军团能替你分走大量火力。',
-    '危险区有生效、预警、暂歇三种状态，看漆牌上的状态珠再进出。'
+    '危险区伤害极高，看漆牌上的状态珠再进出，切勿在实线红圈中恋战。'
   ];
   let tipIndex = Math.floor(Math.random() * pauseTips.length);
   function renderPauseCard() {
@@ -1475,11 +1503,12 @@
       ctx.fillRect(tx - 1, y - 5, 2, 18);
       ctx.beginPath(); ctx.moveTo(tx - 4, y - 7); ctx.lineTo(tx + 4, y - 7); ctx.lineTo(tx, y - 2); ctx.fill();
     }
-    const state = run.elapsed < boss.wardUntil ? '换阵护体' : engine.isOpen(boss, run.elapsed) ? '破绽' : '';
+    const marshalWarding = run.layer >= 5 && run.marshal?.alive && run.enemies.includes(run.marshal);
+    const state = run.elapsed < boss.wardUntil ? '换阵护体' : engine.isOpen(boss, run.elapsed) ? '破绽' : marshalWarding ? '虎符减伤（先斩大将军）' : '';
     const label = `皇帝 · ${boss.phaseName}${state ? ' · ' + state : ''}`;
     const labelScale = W / (canvas.clientWidth || W);
     ctx.font = `800 ${13 * labelScale}px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`;
-    const labelWidth = Math.min(ctx.measureText(label).width, 230 * labelScale) + 18 * labelScale;
+    const labelWidth = Math.min(ctx.measureText(label).width, 290 * labelScale) + 18 * labelScale;
     const labelHeight = 21 * labelScale;
     const labelTop = y + 13;
     roundRect(W / 2 - labelWidth / 2, labelTop, labelWidth, labelHeight, 4);
@@ -1926,6 +1955,10 @@
       ctx.save(); ctx.strokeStyle = 'rgba(248,220,145,.88)'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(boss.x, boss.y - 4, 38, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     } else if (engine.isOpen(boss, run.elapsed)) drawOpening(boss, time);
+    else if (run.layer >= 5 && run.marshal?.alive && run.enemies.includes(run.marshal)) {
+      ctx.save(); ctx.strokeStyle = 'rgba(235,175,85,.62)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(boss.x, boss.y - 2, 34, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    }
     if (!boss.engaged) drawHealthBar(boss, 78, '皇帝');
   }
 
@@ -2078,6 +2111,10 @@
     }
     const px = x0 + run.player.x / W * mw, py = y0 + run.player.y / H * mh;
     ctx.fillStyle = '#f5ead0'; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fill();
+    if (run.marshal?.alive && run.enemies.includes(run.marshal)) {
+      const mi = Math.floor(run.marshal.y / fog.cellSize) * cols + Math.floor(run.marshal.x / fog.cellSize);
+      if (run.explored[mi]) { ctx.fillStyle = '#e8a846'; ctx.beginPath(); ctx.arc(x0 + run.marshal.x / W * mw, y0 + run.marshal.y / H * mh, 2.7, 0, Math.PI * 2); ctx.fill(); }
+    }
     const boss = run.emperor;
     const bi = Math.floor(boss.y / fog.cellSize) * cols + Math.floor(boss.x / fog.cellSize);
     if (boss.alive && run.explored[bi]) { ctx.fillStyle = '#d24a35'; ctx.beginPath(); ctx.arc(x0 + boss.x / W * mw, y0 + boss.y / H * mh, 3, 0, Math.PI * 2); ctx.fill(); }
@@ -2278,6 +2315,8 @@
   }
 
   document.addEventListener('click', event => {
+    const diffPill = event.target.closest('[data-difficulty]');
+    if (diffPill) { setDifficulty(diffPill.dataset.difficulty); return; }
     const action = event.target.closest('[data-game-action]');
     if (action) handleAction(action.dataset.gameAction, action);
     const upgrade = event.target.closest('[data-game-upgrade]');

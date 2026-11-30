@@ -248,5 +248,38 @@ ok(idleWins === 0, `idle never clears late emperor (${idleWins}/6)`);
   ok(rt.phase === 'upgrade' && rt.rerollsLeft === 1 && E.rerollUpgrades(rt), 'first reroll succeeds on upgrade screen');
   ok(rt.rerollsLeft === 0 && rt.upgradeChoices.length === 3 && rt.upgradeChoices.every(c => !firstIds.includes(c.id)), 'reroll gives three distinct new choices');
   ok(!E.rerollUpgrades(rt), 'second reroll blocked on same floor');
+
+  // difficulty scaling, nightmare zero start heals, marshal tiger-tally ward, and timed rebellion
+  const dStd = E.createRun('std', 77, 'standard');
+  const dHard = E.createRun('hrd', 77, 'hard');
+  const dNight = E.createRun('nm', 77, 'nightmare');
+  ok(dHard.emperor.maxHp > dStd.emperor.maxHp && dNight.emperor.maxHp > dHard.emperor.maxHp, 'difficulty scales boss health');
+  ok(dStd.healingItems.length === 1 && dNight.healingItems.length === 0, 'nightmare starts with zero healing gourds');
+  dStd.bossKills = 1; dNight.bossKills = 1;
+  E.advance(dStd, {x: 0, y: 0}, .02); E.advance(dNight, {x: 0, y: 0}, .02);
+  ok(dNight.score > Math.floor(dStd.score * 1.6), 'nightmare applies 1.75x score multiplier');
+
+  // marshal tiger-tally ward on layer 5+
+  const mw = E.createRun('ward', 88, 'standard');
+  while (mw.layer < 5) { mw.emperor.alive = false; mw.phase = 'upgrade'; mw.upgradeChoices = [{id: 'swift'}]; E.chooseUpgrade(mw, 'swift'); }
+  mw.emperor.engaged = true; mw.emperor.wardUntil = 0; mw.emperor.openUntil = 0;
+  mw.player.meleeWeapon = 'sword'; mw.player.x = mw.emperor.x - 32; mw.player.y = mw.emperor.y;
+  for (const e of mw.enemies) if (e !== mw.marshal) e.alive = false;
+  mw.marshal.x = 980; mw.marshal.y = 80;
+  const hp0 = mw.emperor.hp; mw.nextAttackAt = 0;
+  E.advance(mw, {x: 0, y: 0}, .016);
+  const dmgWithMarshal = hp0 - mw.emperor.hp;
+  mw.marshal.alive = false; mw.emperor.wardUntil = 0; mw.emperor.openUntil = 0;
+  const hp1 = mw.emperor.hp; mw.nextAttackAt = 0;
+  E.advance(mw, {x: 0, y: 0}, .016);
+  const dmgWithoutMarshal = hp1 - mw.emperor.hp;
+  ok(dmgWithMarshal > 0 && dmgWithoutMarshal > dmgWithMarshal, `marshal tiger-tally reduces boss damage (${dmgWithMarshal} vs ${dmgWithoutMarshal})`);
+
+  // timed rebellion allies expire after 12s
+  const rb = bare(99); rb.nextRebellionAt = 0;
+  ok(E.summonRebellion(rb), 'summon rebellion fires when ready');
+  ok(rb.enemies.some(e => e.friendly && e.alive && e.expiresAt > rb.elapsed), 'rebel allies have finite lifespan');
+  for (let i = 0; i < 280; i++) E.advance(rb, {x: 0, y: 0}, .05);
+  ok(!rb.enemies.some(e => e.friendly && e.alive), 'rebel allies expire after duration');
 }
 console.log('passed', pass);
