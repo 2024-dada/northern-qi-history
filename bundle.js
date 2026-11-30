@@ -1162,15 +1162,15 @@ window.RESEARCH = {
   'use strict';
 
   const THEMES = [
-    {id:'mural', group:'classic', name:'赭红石青', badge:'默认典藏', description:'北齐壁画矿物设色，赭红配石青暗金', colors:['#f5e9d2','#30241e','#8a352d']},
-    {id:'paper', group:'classic', name:'原版宣纸', badge:'水墨古籍', description:'淡墨城楼、寒江芦苇与手工素宣', colors:['#f4eddf','#332b23','#8b4b38']},
-    {id:'jade', group:'classic', name:'青瓷竹影', badge:'清雅护眼', description:'竹林临江，一叶扁舟穿行晨雾', colors:['#e5f0e5','#183f32','#23664d']},
-    {id:'blue', group:'classic', name:'月白藏蓝', badge:'青花山川', description:'钴蓝远山、曲水长河与古石桥', colors:['#eaf0fa','#223b58','#365f95']},
-    {id:'amber', group:'classic', name:'金砂秋阙', badge:'暖绢流金', description:'银杏映宫阙，暖绢底与深茶墨色', colors:['#f1e5ce','#362a22','#875025']},
-    {id:'frost', group:'classic', name:'霜梅雪庭', badge:'清冷雅致', description:'初雪庭院、胭脂寒梅与浅灰紫调', colors:['#eee9f1','#332838','#803d59']},
-    {id:'night', group:'special', name:'墨夜阅读', badge:'🌙 暗色护眼', description:'月下宫阙剪影，靛蓝夜色映暖灯', colors:['#141d29','#f0ebdf','#ebbd84']},
-    {id:'cyber', group:'special', name:'霓虹未来', badge:'⚡ 赛博朋克', description:'未来都市、冷蓝电路与品红赛博霓虹', colors:['#101526','#edf7ff','#67e3ef']},
-    {id:'pets', group:'special', name:'软爪日记', badge:'🐾 柯基与猫', description:'卡通柯基和小猫，奶油底与蜜桃暖调', colors:['#fff0e7','#48312c','#8b4352']}
+    {id:'mural', name:'赭红石青', description:'暖色矿物颜料，配赭红与暗金', colors:['#f5e9d2','#30241e','#8a352d']},
+    {id:'paper', name:'原版宣纸', description:'淡墨城楼、芦苇与素白纸纹', colors:['#f4eddf','#332b23','#8b4b38']},
+    {id:'jade', name:'青瓷竹影', description:'竹林临江，一叶小舟穿过晨雾', colors:['#e5f0e5','#183f32','#23664d']},
+    {id:'blue', name:'月白藏蓝', description:'青花远山、曲水与石桥', colors:['#eaf0fa','#223b58','#365f95']},
+    {id:'night', name:'墨夜阅读', description:'月下宫阙，靛蓝夜色与暖灯', colors:['#141d29','#f0ebdf','#ebbd84']},
+    {id:'amber', name:'金砂秋阙', description:'银杏映阙楼，暖绢与深茶色', colors:['#f1e5ce','#362a22','#875025']},
+    {id:'frost', name:'霜梅雪庭', description:'雪庭、胭脂梅与浅灰紫', colors:['#eee9f1','#332838','#803d59']},
+    {id:'cyber', name:'霓虹未来', description:'未来都市、冷蓝电路与品红霓虹', colors:['#101526','#edf7ff','#67e3ef']},
+    {id:'pets', name:'软爪日记', description:'卡通柯基和小猫，奶油底与蜜桃色', colors:['#fff0e7','#48312c','#8b4352']}
   ];
 
   const QUALITY_TIERS = [
@@ -1181,12 +1181,10 @@ window.RESEARCH = {
   ];
 
   const PRESETS = [
-    {id:'cyberpunk', icon:'⚡', name:'赛博霓虹 · 超清未来', desc:'霓虹未来 · 极致原画 · 浓墨显色 · 现代字体', patch:{theme:'cyber', quality:'ultra', bgIntensity:'vivid', texture:'off', fontStyle:'modern', contrast:'high', motion:'full'}},
-    {id:'corgipets', icon:'🐾', name:'柯基小猫 · 萌宠治愈', desc:'软爪日记 · 极致原画 · 浓墨显色 · 舒适字号', patch:{theme:'pets', quality:'ultra', bgIntensity:'vivid', texture:'on', fontScale:'comfort', fontStyle:'editorial', contrast:'natural', motion:'full'}},
-    {id:'museum', icon:'🏛️', name:'北齐壁画 · 典藏原画', desc:'赭红石青 · 极致原画 · 矿物宣纸 · 人文混排', patch:{theme:'mural', quality:'ultra', bgIntensity:'vivid', texture:'on', density:'standard', fontStyle:'editorial', contrast:'natural', motion:'full'}},
-    {id:'concise', icon:'📖', name:'纯净宣纸 · 极简读史', desc:'原版宣纸 · 凝练速览 · 宋刻书卷 · 洁净正文', patch:{theme:'paper', quality:'high', bgIntensity:'subtle', texture:'on', density:'concise', fontStyle:'classic', annotations:'clean', motion:'calm'}},
-    {id:'nightread', icon:'🌙', name:'月下宫阙 · 深夜护眼', desc:'墨夜阅读 · 舒适字号 · 沉浸书卷 · 克制微动', patch:{theme:'night', quality:'high', bgIntensity:'normal', fontScale:'comfort', density:'immersive', contrast:'natural', motion:'calm'}},
-    {id:'esports', icon:'🚀', name:'极速高刷 · 零负重省电', desc:'保留当前配色 · 极速渲染 · 满帧丝滑响应', patch:{quality:'saver', bgIntensity:'subtle', texture:'off', motion:'calm', contrast:'high'}}
+    {id:'ultra-art', icon:'✦', name:'原画超清模式', desc:'保留当前主题 · 极致原画超采样 · 浓墨画卷显色', patch:{quality:'ultra', bgIntensity:'vivid', texture:'on', density:'standard', contrast:'natural', motion:'full'}},
+    {id:'concise', icon:'▤', name:'极简速览模式', desc:'保留当前主题 · 凝练速览布局 · 隐藏次要导览与标线', patch:{quality:'high', bgIntensity:'subtle', density:'concise', annotations:'clean', motion:'calm'}},
+    {id:'comfort', icon:'📖', name:'沉浸精读模式', desc:'保留当前主题 · 舒适放大字号 · 宋刻书卷衬线排版', patch:{quality:'high', bgIntensity:'normal', fontScale:'comfort', density:'immersive', fontStyle:'classic', motion:'calm'}},
+    {id:'esports', icon:'⚡', name:'极速满帧模式', desc:'保留当前主题 · 零负重省电渲染 · 锐利高对比', patch:{quality:'saver', bgIntensity:'subtle', texture:'off', motion:'calm', contrast:'high'}}
   ];
 
   const DEFAULTS = Object.freeze({
@@ -1358,7 +1356,6 @@ window.RESEARCH = {
     return `<label class="ui-theme-choice">
       <input type="radio" name="qi-ui-theme" data-pref-key="theme" value="${theme.id}">
       <span class="ui-theme-preview" data-theme-preview="${theme.id}" aria-hidden="true">
-        <span class="ui-theme-badge">${theme.badge}</span>
         <span class="ui-theme-swatches">${theme.colors.map(color => `<i style="background:${color}"></i>`).join('')}</span>
       </span>
       <span class="ui-theme-copy">
@@ -1377,8 +1374,7 @@ window.RESEARCH = {
     panel.className = 'ui-settings-dialog';
     panel.setAttribute('aria-labelledby', 'ui-settings-title');
 
-    const classicThemes = THEMES.filter(t => t.group === 'classic').map(renderThemeCard).join('');
-    const specialThemes = THEMES.filter(t => t.group === 'special').map(renderThemeCard).join('');
+    const allThemeCards = THEMES.map(renderThemeCard).join('');
 
     panel.innerHTML = `
       <div class="ui-settings-topbar">
@@ -1400,14 +1396,10 @@ window.RESEARCH = {
 
       <div class="ui-settings-body">
         <section class="ui-tab-pane" data-ui-pane="themes" role="tabpanel">
-          <p class="ui-pane-lead">主站、人物故事、讲解石与《越过宫门》共用同一套画卷配色。</p>
+          <p class="ui-pane-lead">切换主题会同时换背景和界面配色。主站、人物故事、讲解石与《越过宫门》共用你的选择。</p>
           <fieldset class="ui-theme-options">
-            <legend>特色挚爱与暗色风格（赛博朋克 · 柯基萌宠 · 墨夜护眼）</legend>
-            <div class="ui-theme-grid">${specialThemes}</div>
-          </fieldset>
-          <fieldset class="ui-theme-options ui-theme-options-sub">
-            <legend>古典矿物与水墨画卷（6 款）</legend>
-            <div class="ui-theme-grid">${classicThemes}</div>
+            <legend>选择主题（共 9 款）</legend>
+            <div class="ui-theme-grid">${allThemeCards}</div>
           </fieldset>
           <div class="ui-inline-controls">
             ${segGroup('bgIntensity', '背景画卷显色浓度', [
@@ -1553,18 +1545,6 @@ window.RESEARCH = {
       if (trigger) {
         event.preventDefault();
         openDialog(trigger, trigger.dataset.uiSettingsTab || null);
-        return;
-      }
-      const quickThemeBtn = event.target.closest?.('[data-quick-theme]');
-      if (quickThemeBtn) {
-        event.preventDefault();
-        const targetId = quickThemeBtn.dataset.quickTheme;
-        const patch = {theme: targetId};
-        if ((targetId === 'cyber' || targetId === 'pets') && state.bgIntensity === 'subtle') {
-          patch.bgIntensity = 'normal';
-        }
-        update(patch);
-        syncControls();
         return;
       }
       const conciseBtn = event.target.closest?.('[data-concise-toggle]');
