@@ -4,8 +4,8 @@
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$cssOrder = @('styles.css', 'animation.css', 'violence.css', 'dossier.css', 'theme.css', 'ai-help.css', 'music.css', 'sidebar.css', 'surfaces.css', 'survival-portal.css', 'theme-landscapes.css', 'polish.css')
-$jsOrder = @('data.js', 'violence.js', 'dossier.js', 'event-readings.js', 'app.js', 'animation.js', 'theme.js', 'ai-help.js', 'music.js', 'sidebar.js', 'ui-sound.js', 'polish.js')
+$cssOrder = @('styles.css', 'animation.css', 'violence.css', 'dossier.css', 'theme.css', 'ai-help.css', 'music.css', 'sidebar.css', 'surfaces.css', 'survival-portal.css', 'theme-landscapes.css', 'polish.css', 'stage-bg.css')
+$jsOrder = @('data.js', 'violence.js', 'dossier.js', 'event-readings.js', 'app.js', 'animation.js', 'theme.js', 'stage-bg.js', 'ai-help.js', 'music.js', 'sidebar.js', 'ui-sound.js', 'polish.js')
 
 $css = foreach ($file in $cssOrder) {
   "/* ===== $file ===== */"
@@ -49,7 +49,7 @@ $survivalHtml = [regex]::Replace($survivalHtml, '(survival(?:\.css|-game-data\.j
 foreach ($page in @('survival.html', 'lecture-stone.html', 'webpage/index.html')) {
   $pagePath = Join-Path $root $page
   $pageHtml = [IO.File]::ReadAllText($pagePath, [Text.Encoding]::UTF8)
-  $pageHtml = [regex]::Replace($pageHtml, '((?:theme(?:-landscapes)?\.css|theme\.js|surfaces\.css|polish\.css|ai-help\.(?:css|js))\?v=)[^"#]+', ('${1}' + $Version))
+  $pageHtml = [regex]::Replace($pageHtml, '((?:theme(?:-landscapes)?\.css|theme\.js|surfaces\.css|polish\.css|stage-bg\.(?:css|js)|ai-help\.(?:css|js))\?v=)[^"#]+', ('${1}' + $Version))
   [IO.File]::WriteAllText($pagePath, $pageHtml, [Text.UTF8Encoding]::new($false))
 }
 

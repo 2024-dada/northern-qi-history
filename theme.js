@@ -2,7 +2,7 @@
   'use strict';
 
   const THEMES = [
-    {id:'mural', name:'赭红石青', description:'暖色矿物颜料，配赭红与暗金', colors:['#f5e9d2','#30241e','#8a352d']},
+    {id:'mural', name:'赭红石青', description:'邺城崇台宫阙、青绿远山与炉烟流金', colors:['#f5e9d2','#30241e','#8a352d']},
     {id:'paper', name:'原版宣纸', description:'淡墨城楼、芦苇与素白纸纹', colors:['#f4eddf','#332b23','#8b4b38']},
     {id:'jade', name:'青瓷竹影', description:'竹林临江，一叶小舟穿过晨雾', colors:['#e5f0e5','#183f32','#23664d']},
     {id:'blue', name:'月白藏蓝', description:'青花远山、曲水与石桥', colors:['#eaf0fa','#223b58','#365f95']},
@@ -122,6 +122,12 @@
       btn.setAttribute('aria-pressed', String(isConcise));
       const label = btn.querySelector('[data-concise-label]');
       if (label) label.textContent = isConcise ? '简洁模式：开' : '简洁速览';
+    });
+    document.querySelectorAll('[data-vivid-toggle]').forEach(btn => {
+      const isVivid = state.bgIntensity === 'vivid';
+      btn.setAttribute('aria-pressed', String(isVivid));
+      const label = btn.querySelector('[data-vivid-label]');
+      if (label) label.textContent = isVivid ? '全景意境：浓' : '全景意境';
     });
     document.querySelectorAll('[data-quick-theme]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(state.theme === btn.dataset.quickTheme));
@@ -392,6 +398,17 @@
         event.preventDefault();
         const nextDensity = state.density === 'concise' ? 'standard' : 'concise';
         update({density: nextDensity});
+        syncControls();
+        return;
+      }
+      const vividBtn = event.target.closest?.('[data-vivid-toggle]');
+      if (vividBtn) {
+        event.preventDefault();
+        const nextBg = state.bgIntensity === 'vivid' ? 'normal' : 'vivid';
+        const patch = {bgIntensity: nextBg};
+        if (nextBg === 'vivid' && state.quality === 'saver') patch.quality = 'high';
+        if (nextBg === 'vivid' && state.motion === 'off') patch.motion = 'full';
+        update(patch);
         syncControls();
         return;
       }

@@ -1202,7 +1202,7 @@ html[data-ui-theme] #detail-dialog .dialog-close:hover { background:color-mix(in
 /* ---------- B. Multi-Tier Visual Quality, Background Intensity & Typography Preferences ---------- */
 @media screen {
   /* 1. Ultra Quality: Force 2K wide handscrolls, crisp geometric SVG anti-aliasing & specular museum sheen */
-  :root[data-ui-quality=ultra][data-ui-theme=mural] { --ui-landscape: url("assets/mineral-paper-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=mural] { --ui-landscape: url("assets/theme-ye-palace-wide.webp"); }
   :root[data-ui-quality=ultra][data-ui-theme=paper] { --ui-landscape: url("assets/theme-ink-watchtower-wide.webp"); }
   :root[data-ui-quality=ultra][data-ui-theme=jade] { --ui-landscape: url("assets/theme-bamboo-river-wide.webp"); }
   :root[data-ui-quality=ultra][data-ui-theme=blue] { --ui-landscape: url("assets/theme-cobalt-ridges-wide.webp"); }

@@ -1007,7 +1007,7 @@ html[data-ui-theme=mural] body.has-sidebar {
 /* ===== theme-landscapes.css ===== */
 /* A landscape, reading sheet and accent system for each exhibit theme. */
 :root[data-ui-theme] {
-  --ui-landscape: url("assets/mineral-paper.webp");
+  --ui-landscape: url("assets/theme-ye-palace.webp");
   --ui-edge: #b17a3c;
   --ui-secondary: #27606a;
   --ui-radius: 5px;
@@ -1233,10 +1233,7 @@ html[data-ui-theme=mural] body.has-sidebar {
     background-position:right center;
   }
   .ui-theme-preview[data-theme-preview=mural] {
-    background-image:radial-gradient(ellipse at 100% 0%,#c89a4866,transparent 60%),
-      radial-gradient(ellipse at 0% 100%,#24566240,transparent 62%),url("assets/mineral-paper.webp");
-    background-blend-mode:normal,normal,multiply;
-    background-color:#eedcba;
+    background-image:url("assets/theme-ye-palace-thumb.webp");
   }
   .ui-theme-preview[data-theme-preview=paper] { background-image:url("assets/theme-ink-watchtower-thumb.webp"); }
   .ui-theme-preview[data-theme-preview=jade] { background-image:url("assets/theme-bamboo-river-thumb.webp"); }
@@ -1475,7 +1472,7 @@ html[data-ui-theme=mural] body.has-sidebar {
 
 /* Wide artwork is reserved for large viewports and high-density screens. */
 @media screen and (min-width:1660px), screen and (min-width:960px) and (min-resolution:1.5dppx) {
-  :root[data-ui-theme=mural] { --ui-landscape:url("assets/mineral-paper-wide.webp"); }
+  :root[data-ui-theme=mural] { --ui-landscape:url("assets/theme-ye-palace-wide.webp"); }
   :root[data-ui-theme=paper] { --ui-landscape:url("assets/theme-ink-watchtower-wide.webp"); }
   :root[data-ui-theme=jade] { --ui-landscape:url("assets/theme-bamboo-river-wide.webp"); }
   :root[data-ui-theme=blue] { --ui-landscape:url("assets/theme-cobalt-ridges-wide.webp"); }
@@ -2785,7 +2782,7 @@ html[data-ui-theme] #detail-dialog .dialog-close:hover { background:color-mix(in
 /* ---------- B. Multi-Tier Visual Quality, Background Intensity & Typography Preferences ---------- */
 @media screen {
   /* 1. Ultra Quality: Force 2K wide handscrolls, crisp geometric SVG anti-aliasing & specular museum sheen */
-  :root[data-ui-quality=ultra][data-ui-theme=mural] { --ui-landscape: url("assets/mineral-paper-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=mural] { --ui-landscape: url("assets/theme-ye-palace-wide.webp"); }
   :root[data-ui-quality=ultra][data-ui-theme=paper] { --ui-landscape: url("assets/theme-ink-watchtower-wide.webp"); }
   :root[data-ui-quality=ultra][data-ui-theme=jade] { --ui-landscape: url("assets/theme-bamboo-river-wide.webp"); }
   :root[data-ui-quality=ultra][data-ui-theme=blue] { --ui-landscape: url("assets/theme-cobalt-ridges-wide.webp"); }
@@ -3396,5 +3393,330 @@ html[data-ui-theme] #detail-dialog .dialog-close:hover { background:color-mix(in
     opacity: .62;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cpath d='M6 10H42M78 10H114' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='3 4'/%3E%3Cellipse cx='60' cy='13' rx='5.2' ry='4.2'/%3E%3Ccircle cx='52.5' cy='7.5' r='2.1'/%3E%3Ccircle cx='57.3' cy='5.2' r='2.2'/%3E%3Ccircle cx='62.7' cy='5.2' r='2.2'/%3E%3Ccircle cx='67.5' cy='7.5' r='2.1'/%3E%3C/svg%3E") center / contain no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cpath d='M6 10H42M78 10H114' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='3 4'/%3E%3Cellipse cx='60' cy='13' rx='5.2' ry='4.2'/%3E%3Ccircle cx='52.5' cy='7.5' r='2.1'/%3E%3Ccircle cx='57.3' cy='5.2' r='2.2'/%3E%3Ccircle cx='62.7' cy='5.2' r='2.2'/%3E%3Ccircle cx='67.5' cy='7.5' r='2.1'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* ===== stage-bg.css ===== */
+/* ===== Dynamic Scenic Stage Styles (stage-bg.css) =====
+ * Multi-layer panoramic scroll, volumetric rays, drifting clouds, and silk-mounted translucency.
+ */
+@media screen {
+  /* Suppress legacy static body::before duplicate paint once dynamic scenic stage is mounted */
+  body:has(> .qi-scenic-stage)::before {
+    display: none !important;
+  }
+
+  .qi-scenic-stage {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    background-color: var(--ui-bg, #efe2c8);
+    --qi-scroll-y: 0px;
+    --qi-ptr-x: 0px;
+    --qi-ptr-y: 0px;
+    --qi-ray-a: rgba(238, 188, 108, 0.14);
+    --qi-ray-b: rgba(196, 92, 62, 0.08);
+  }
+
+  html[data-ui-quality=saver] .qi-scenic-stage {
+    display: none !important;
+  }
+
+  /* 1. Panoramic Scroll Artwork Layer */
+  .qi-stage-art {
+    position: absolute;
+    inset: -5.5%;
+    background-image: var(--ui-landscape);
+    background-size: cover;
+    background-position: right 46%;
+    background-repeat: no-repeat;
+    transform: translate3d(var(--qi-ptr-x), calc(var(--qi-scroll-y) + var(--qi-ptr-y)), 0) scale(1.05);
+    transition: transform .35s cubic-bezier(.2, .7, .2, 1), filter .45s ease;
+    filter: saturate(1.08) contrast(1.03);
+    will-change: transform;
+  }
+
+  html[data-ui-theme=mural] .qi-stage-art {
+    background-position: right 48%;
+    filter: saturate(1.12) contrast(1.04);
+  }
+  html[data-ui-theme=cyber] .qi-stage-art {
+    background-position: center center;
+    filter: brightness(.84) saturate(1.24) contrast(1.08);
+  }
+  html[data-ui-theme=night] .qi-stage-art {
+    filter: brightness(.88) saturate(1.14) contrast(1.05);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-ui-quality=ultra], [data-ui-quality=high])[data-ui-motion=full] .qi-stage-art {
+      animation: qi-stage-breathe 68s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes qi-stage-breathe {
+    0% {
+      transform: translate3d(var(--qi-ptr-x), calc(var(--qi-scroll-y) + var(--qi-ptr-y)), 0) scale(1.04);
+    }
+    100% {
+      transform: translate3d(calc(var(--qi-ptr-x) - 1.4%), calc(var(--qi-scroll-y) + var(--qi-ptr-y) - 1.0%), 0) scale(1.095);
+    }
+  }
+
+  /* 2. Volumetric Sunbeams / Moonlight Rays (丁达尔光束) */
+  .qi-stage-rays {
+    position: absolute;
+    inset: -20%;
+    background:
+      conic-gradient(from 208deg at 84% 8%,
+        transparent 0deg,
+        var(--qi-ray-a) 14deg,
+        transparent 31deg,
+        var(--qi-ray-b) 46deg,
+        transparent 66deg),
+      radial-gradient(62% 52% at 82% 18%, var(--qi-ray-a), transparent 72%);
+    mix-blend-mode: screen;
+    opacity: .88;
+    transform-origin: 84% 8%;
+  }
+  html:is([data-ui-theme=paper], [data-ui-theme=blue], [data-ui-theme=frost]) .qi-stage-rays {
+    mix-blend-mode: soft-light;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-ui-quality=ultra], [data-ui-quality=high]):not([data-ui-motion=off]) .qi-stage-rays {
+      animation: qi-rays-sway 34s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes qi-rays-sway {
+    from { transform: rotate(-2.5deg) scale(1); opacity: .72; }
+    to { transform: rotate(2.8deg) scale(1.05); opacity: .96; }
+  }
+
+  /* 3. Subtle Horizon Palace / Watchtower Silhouette Depth */
+  .qi-stage-silhouette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: min(44vh, 420px);
+    color: color-mix(in srgb, var(--ui-ink, #30241e) 42%, var(--ui-accent, #8a352d));
+    opacity: .22;
+    transform: translate3d(calc(var(--qi-ptr-x) * 0.45), calc(var(--qi-scroll-y) * 0.35), 0);
+  }
+  .qi-scenic-stage[data-silhouette=none] .qi-stage-silhouette,
+  html[data-ui-theme=mural] .qi-stage-silhouette {
+    /* mural now has full hand-painted palace scroll; keep silhouette ultra-subtle horizon shadow only on night/amber/paper */
+    opacity: 0;
+  }
+  .qi-scenic-stage[data-silhouette=palace-dark] .qi-stage-silhouette {
+    opacity: .34;
+    color: #090e18;
+  }
+  .qi-scenic-stage[data-silhouette=watchtower] .qi-stage-silhouette {
+    opacity: .14;
+  }
+  .qi-stage-palace-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .qi-palace-windows {
+      animation: qi-window-flicker 5.6s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes qi-window-flicker {
+    0%, 100% { opacity: .62; }
+    48% { opacity: .92; }
+    72% { opacity: .74; }
+  }
+
+  /* 4. Dual-Depth Rolling Silk Clouds & River Mist (流云烟霭) */
+  .qi-stage-mist {
+    position: absolute;
+    inset: -8% -32%;
+    pointer-events: none;
+    background:
+      radial-gradient(36% 15% at 28% 76%, color-mix(in srgb, var(--ui-bg) 72%, #fff8ea) 0%, transparent 74%),
+      radial-gradient(42% 18% at 68% 82%, color-mix(in srgb, var(--ui-bg) 65%, #f5dfb8) 0%, transparent 76%),
+      radial-gradient(32% 12% at 84% 58%, color-mix(in srgb, var(--ui-bg) 48%, transparent) 0%, transparent 72%);
+    opacity: .62;
+  }
+  .qi-stage-mist-b {
+    inset: -6% -36%;
+    opacity: .46;
+    background:
+      radial-gradient(38% 14% at 46% 86%, color-mix(in srgb, var(--ui-bg) 68%, #fff) 0%, transparent 75%),
+      radial-gradient(28% 11% at 78% 66%, color-mix(in srgb, var(--ui-accent) 12%, var(--ui-bg)) 0%, transparent 72%);
+  }
+  html[data-ui-theme=cyber] .qi-stage-mist {
+    background:
+      radial-gradient(38% 16% at 26% 78%, rgba(103, 227, 239, 0.16), transparent 72%),
+      radial-gradient(40% 18% at 74% 72%, rgba(250, 118, 188, 0.15), transparent 74%);
+    opacity: .72;
+  }
+  html[data-ui-theme=night] .qi-stage-mist {
+    background:
+      radial-gradient(40% 16% at 32% 80%, rgba(22, 34, 56, 0.58), transparent 74%),
+      radial-gradient(36% 14% at 76% 72%, rgba(235, 189, 132, 0.12), transparent 72%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-ui-quality=ultra], [data-ui-quality=high]):not([data-ui-motion=off]) .qi-stage-mist-a {
+      animation: qi-mist-drift 54s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    html:is([data-ui-quality=ultra], [data-ui-quality=high]):not([data-ui-motion=off]) .qi-stage-mist-b {
+      animation: qi-mist-drift 76s ease-in-out infinite alternate-reverse;
+      will-change: transform;
+    }
+  }
+  @keyframes qi-mist-drift {
+    from { transform: translate3d(-6.5%, 0, 0); }
+    to { transform: translate3d(6.5%, -1.2%, 0); }
+  }
+
+  /* 5. Real-Time Atmospheric Canvas */
+  .qi-stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 6. Asymmetric Exhibition Vignette + Paper Grain Overlay */
+  .qi-stage-vignette {
+    position: absolute;
+    inset: 0;
+    background-image:
+      var(--paper-grain, none),
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 76%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 42%, transparent) 42%,
+        color-mix(in srgb, var(--ui-bg) 10%, transparent) 74%,
+        color-mix(in srgb, var(--ui-bg) 22%, transparent) 100%),
+      radial-gradient(125% 110% at 62% 46%, transparent 58%, color-mix(in srgb, var(--ui-bg) 46%, #00000018) 100%);
+    background-size: var(--qi-grain-size, 512px), 100% 100%, 100% 100%;
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-blend-mode: multiply, normal, normal;
+  }
+  html:is([data-ui-theme=night], [data-ui-theme=cyber]) .qi-stage-vignette {
+    background-image:
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 78%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 44%, transparent) 44%,
+        color-mix(in srgb, var(--ui-bg) 12%, transparent) 76%,
+        color-mix(in srgb, var(--ui-bg) 28%, transparent) 100%),
+      radial-gradient(130% 115% at 62% 45%, transparent 56%, rgba(4, 7, 15, 0.58) 100%);
+    background-size: 100% 100%, 100% 100%;
+    background-blend-mode: normal, normal;
+  }
+
+  /* Intensity Control: subtle / normal / vivid */
+  html[data-ui-bg=subtle] .qi-stage-art {
+    opacity: .42;
+    filter: saturate(.92);
+  }
+  html[data-ui-bg=subtle] .qi-stage-vignette {
+    background-image:
+      var(--paper-grain, none),
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 94%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 82%, transparent) 65%,
+        color-mix(in srgb, var(--ui-bg) 76%, transparent) 100%);
+  }
+  html[data-ui-bg=vivid] .qi-stage-art {
+    filter: saturate(1.18) contrast(1.06);
+  }
+  html[data-ui-bg=vivid] .qi-stage-vignette {
+    background-image:
+      var(--paper-grain, none),
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 58%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 24%, transparent) 42%,
+        transparent 74%,
+        color-mix(in srgb, var(--ui-bg) 14%, transparent) 100%);
+  }
+
+  /* 7. Silk-Scroll Translucent Reading Surfaces: let the living panorama breathe behind & around cards */
+  html[data-ui-theme]:where(:not([data-ui-quality=saver])):where(:not([data-ui-bg=subtle])) .has-sidebar .hero {
+    background: linear-gradient(92deg,
+      color-mix(in srgb, var(--ui-surface) 86%, transparent) 0%,
+      color-mix(in srgb, var(--ui-surface) 64%, transparent) 46%,
+      color-mix(in srgb, var(--ui-surface) 14%, transparent) 88%,
+      transparent 100%) !important;
+    border-radius: calc(var(--ui-radius, 6px) + 4px);
+    padding-inline: clamp(20px, 3.2vw, 42px);
+    box-shadow: 0 20px 48px -32px rgba(24, 16, 8, 0.28);
+  }
+
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .royal-dossier, .violence-gallery,
+    .visit-guide, .family-stories, .case-preview, .glossary
+  ),
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .qi-companion :is(.hero, .tl-hero, .tl-index-wrap, .legend, .story-card),
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .lecture-page main {
+    background-color: color-mix(in srgb, var(--ui-surface) 87%, transparent) !important;
+    background-image:
+      radial-gradient(120% 70% at 100% 0%, #c89a481c, transparent 60%),
+      radial-gradient(90% 60% at 0% 100%, #2456620e, transparent 62%),
+      var(--paper-grain) !important;
+    background-size: 100% 100%, 100% 100%, var(--qi-grain-size) !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
+    background-blend-mode: normal, normal, multiply !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 250, 240, 0.52),
+      0 18px 42px -24px rgba(38, 24, 12, 0.30) !important;
+  }
+
+  html[data-ui-theme]:where(:not([data-ui-theme=mural])):where(:not([data-ui-quality=saver])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .royal-dossier, .violence-gallery,
+    .visit-guide, .family-stories, .case-preview, .glossary
+  ),
+  html[data-ui-theme]:where(:not([data-ui-theme=mural])):where(:not([data-ui-quality=saver])) .lecture-page main {
+    background-image: none !important;
+    background-color: color-mix(in srgb, var(--ui-surface) 86%, transparent) !important;
+  }
+
+  html:is([data-ui-quality=ultra], [data-ui-quality=high]):where(:not([data-ui-bg=subtle])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .visit-guide, .case-preview, .glossary, .site-header
+  ),
+  html:is([data-ui-quality=ultra], [data-ui-quality=high]) .lecture-page main {
+    backdrop-filter: blur(8px) saturate(1.06);
+    -webkit-backdrop-filter: blur(8px) saturate(1.06);
+  }
+
+  html[data-ui-bg=vivid]:where(:not([data-ui-quality=saver])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .visit-guide, .case-preview, .glossary
+  ) {
+    background-color: color-mix(in srgb, var(--ui-surface) 79%, transparent) !important;
+  }
+
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .has-sidebar .site-header {
+    background-color: color-mix(in srgb, var(--ui-surface) 88%, transparent) !important;
+    background-image:
+      linear-gradient(180deg, rgba(255, 250, 240, 0.65), rgba(239, 227, 205, 0.55)),
+      var(--paper-grain) !important;
+  }
+
+  @media (max-width: 760px) {
+    .qi-stage-art {
+      background-position: 74% top;
+    }
+    .qi-stage-vignette {
+      background-image:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--ui-bg) 45%, transparent) 0%,
+          color-mix(in srgb, var(--ui-bg) 78%, transparent) 55%,
+          color-mix(in srgb, var(--ui-bg) 88%, transparent) 100%);
+    }
+  }
+}
+
+@media print {
+  .qi-scenic-stage {
+    display: none !important;
   }
 }
