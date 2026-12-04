@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232b4034'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='44' fill='%23e9d8b7'%3E%E9%BD%90%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="北齐高氏家族的族谱、人物故事、家族时间轴、北齐兴衰、疆域行迹与史料出处说明。">
-<title>北齐高家皇室怪异史 · 人物图谱与家族时间轴</title>
+<meta name="description" content="北齐高氏家族的族谱、人物故事、北齐兴衰、特征成因与史料出处说明。">
+<title>北齐高家皇室怪异史 · 人物图谱与故事</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
@@ -28,7 +28,18 @@
   .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 80px; }
 
   /* ===== 顶部引导区 ===== */
-  .hero { padding: 56px 0 28px; text-align: center; }
+  .hero { position: relative; padding: 56px 0 28px; text-align: center; }
+  .apikey-btn {
+    position: absolute; top: 12px; right: 0;
+    font-family: inherit; font-size: 11.5px; letter-spacing: .5px;
+    padding: 6px 13px; border-radius: 100px; cursor: pointer;
+    border: 1px solid var(--border); background: rgba(255,255,255,.5);
+    color: var(--text-secondary); transition: all .2s;
+  }
+  .apikey-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .apikey-btn.is-set { border-color: rgba(139,0,0,.45); color: #8b1a1a; }
+  .apikey-btn.is-set::before { content: '●'; margin-right: 5px; font-size: 9px; vertical-align: 1px; }
+
   .hero h1 { font-size: 40px; letter-spacing: 2px; line-height: 1.2; margin-bottom: 10px; }
   .hero .subtitle {
     font-size: 14px; color: var(--primary-light); font-weight: 500;
@@ -201,6 +212,14 @@
   .s-dots { display: flex; gap: 8px; align-items: center; }
   .s-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.2); transition: all .3s; }
   .s-dot.active { background: #e74c3c; width: 20px; border-radius: 100px; }
+  @media (max-width: 560px) {
+    .story-nav { padding: 10px 12px; gap: 8px; }
+    .s-btn { min-width: 76px; padding: 9px 12px; font-size: 13px; }
+    .story-position { flex: 1; min-width: 0; text-align: center; }
+    #story-page-status { font-size: 12px; }
+    #story-page-jump { width: 100%; max-width: 150px; font-size: 12px; }
+    .s-dots { justify-content: center; }
+  }
 
   /* 雷达图 */
   .radar-note { font-size: 11.5px; color: var(--text-tertiary); text-align: center; margin: -2px 0 14px; line-height: 1.7; }
@@ -498,7 +517,7 @@ dialog.story-overlay { margin: 0; max-width: none; max-height: none; width: auto
 dialog.story-overlay.show { display: flex; }
 dialog.story-overlay .story-card { margin: auto; }
 
-  /* ===== 第三页 · 北齐兴衰 ===== */
+  /* ===== 第二页 · 北齐兴衰 ===== */
   .dy-band-wrap { margin-top: 20px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); overflow-x: auto; }
   .dy-band { display: flex; min-width: 720px; height: 40px; border-radius: 6px; overflow: hidden; }
   .dy-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--c); color: #fff; line-height: 1.2; }
@@ -535,7 +554,7 @@ dialog.story-overlay .story-card { margin: auto; }
     .dy-axis { min-width: 640px; }
   }
 
-  /* ===== 第四页 · 特征与成因 ===== */
+  /* ===== 第三页 · 特征与成因 ===== */
   .an-h2 { margin: 30px 0 14px; font-size: 18px; color: var(--text-primary); letter-spacing: 1px; }
   .an-h2::before { content: ""; display: inline-block; width: 4px; height: 16px; margin-right: 9px; background: var(--primary); border-radius: 2px; vertical-align: -2px; }
   .an-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -610,25 +629,195 @@ dialog.story-overlay .story-card { margin: auto; }
     .mp-y, .mp-pl, .mp-ev { font-size: 11px; }
     .mp-tip { left: 8px; bottom: 8px; padding: 7px 10px; font-size: 11px; }
   }
+
+  /* ===== 彩蛋入口 ===== */
+  .egg-btn {
+    position: fixed; right: 24px; bottom: 24px; z-index: 160;
+    width: 58px; height: 58px; border-radius: 50%;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 2px solid rgba(139,0,0,.35); cursor: pointer;
+    background: linear-gradient(145deg, #8b1a1a, #b23b2e); color: #f6e7c8;
+    font-family: inherit; box-shadow: 0 8px 24px rgba(60,30,10,.28);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .egg-btn span { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: 1px; }
+  .egg-btn small { font-size: 9px; letter-spacing: 2px; opacity: .85; }
+  body.egg-visible .egg-btn { display: flex; }
+  .egg-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 28px rgba(60,30,10,.35); }
+  .egg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+
+  .egg-mask {
+    position: fixed; inset: 0; z-index: 500; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(20,14,10,.55); backdrop-filter: blur(3px);
+  }
+  .egg-mask.show { display: flex; }
+  .egg-card {
+    position: relative; width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+    background: var(--bg-card); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 30px 28px 26px; box-shadow: 0 22px 60px rgba(0,0,0,.4);
+    animation: cardIn .28s ease;
+  }
+  .egg-close {
+    position: absolute; top: 10px; right: 14px; padding: 4px 8px;
+    border: none; background: none; color: var(--text-tertiary);
+    font-size: 24px; line-height: 1; cursor: pointer;
+  }
+  .egg-close:hover { color: var(--primary); }
+  .egg-kicker { font-size: 11px; letter-spacing: 3px; color: var(--primary); font-weight: 700; margin-bottom: 8px; }
+  .egg-card h2 { font-size: 22px; margin-bottom: 6px; }
+  .egg-lead { font-size: 13px; color: var(--text-tertiary); line-height: 1.8; margin-bottom: 18px; }
+  .egg-item { padding: 14px 0; border-top: 1px dashed var(--border); }
+  .egg-item h3 { font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .egg-tag {
+    font-size: 10px; letter-spacing: 1px; padding: 1px 7px; border-radius: 100px;
+    background: rgba(139,0,0,.1); color: var(--primary);
+    border: 1px solid rgba(139,0,0,.25); font-weight: 500;
+  }
+  .egg-item p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.95; }
+  .egg-note { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 11.5px; color: var(--text-tertiary); line-height: 1.8; }
+  @media (max-width: 560px) {
+    .egg-btn { right: 16px; bottom: 16px; width: 52px; height: 52px; }
+    .egg-card { padding: 26px 20px 20px; max-height: 88vh; }
+    .egg-card h2 { font-size: 19px; }
+  }
+
+  /* ===== 人物对话入口（个人主页末页） ===== */
+  .talk-cta {
+    margin: 30px 0 6px; padding: 20px 18px; text-align: center;
+    border: 1px dashed var(--border); border-radius: 12px;
+    background: rgba(139,0,0,.045);
+  }
+  .talk-cta-h { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .talk-cta p { font-size: 12px; color: var(--text-tertiary); line-height: 1.8; margin-bottom: 14px; }
+  .talk-open {
+    font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 1px;
+    padding: 10px 30px; border-radius: 100px; cursor: pointer;
+    border: 1px solid rgba(139,0,0,.4); color: #f6e7c8;
+    background: linear-gradient(135deg, #8b1a1a, #b23b2e);
+    box-shadow: 0 6px 18px rgba(90,30,15,.22); transition: transform .2s, box-shadow .2s;
+  }
+  .talk-open:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(90,30,15,.3); }
+
+  /* ===== 角色对话弹窗 ===== */
+  dialog.chat-overlay {
+    position: fixed; inset: 0; margin: 0; padding: 0; border: none;
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    background: transparent; overflow: visible;
+  }
+  dialog.chat-overlay[open] { display: flex; align-items: center; justify-content: center; }
+  dialog.chat-overlay::backdrop { background: rgba(20,14,10,.6); backdrop-filter: blur(3px); }
+  .chat-card {
+    display: flex; flex-direction: column; width: min(620px, 100%); height: min(780px, 90vh);
+    background: var(--bg-card); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0,0,0,.45); animation: cardIn .26s ease;
+  }
+  .chat-card.key-card { height: auto; max-height: min(680px, 90vh); }
+  .key-card .chat-body { flex: 0 1 auto; }
+  .chat-head {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,.28); flex-shrink: 0;
+  }
+  .chat-avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(139,0,0,.85); color: #f6e7c8; font-size: 20px; font-weight: 700;
+    border: 2px solid rgba(255,255,255,.35);
+  }
+  .chat-id { flex: 1; min-width: 0; }
+  .chat-id h2 { font-size: 16px; line-height: 1.3; }
+  .chat-id p { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+  .chat-icon {
+    border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
+    font-family: inherit; font-size: 11px; letter-spacing: 1px; cursor: pointer;
+    padding: 5px 9px; border-radius: 8px; flex-shrink: 0;
+  }
+  .chat-icon:hover { color: var(--text-primary); border-color: var(--primary); }
+  .chat-body { flex: 1; min-height: 0; display: flex; }
+  .chat-setup[hidden], .chat-msgs[hidden], .chat-form[hidden] { display: none !important; }
+  .chat-setup { flex: 1; overflow-y: auto; padding: 22px 22px 16px; }
+  .chat-setup h3 { font-size: 16px; margin-bottom: 8px; }
+  .chat-hint { font-size: 11.5px; color: var(--text-tertiary); line-height: 1.8; margin-bottom: 14px; }
+  .chat-hint a { color: var(--primary); }
+  .chat-field { display: block; margin-bottom: 12px; }
+  .chat-field span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+  .chat-field input {
+    width: 100%; font-family: inherit; font-size: 13.5px; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: rgba(255,255,255,.6); color: var(--text-primary);
+  }
+  .chat-field input:focus { outline: 2px solid rgba(139,0,0,.35); outline-offset: 1px; }
+  .chat-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 12px; }
+  .chat-primary, .chat-plain {
+    font-family: inherit; font-size: 13px; padding: 9px 18px; border-radius: 100px; cursor: pointer;
+  }
+  .chat-primary { border: none; color: #f6e7c8; background: linear-gradient(135deg, #8b1a1a, #b23b2e); font-weight: 600; }
+  .chat-plain { border: 1px solid var(--border); background: transparent; color: var(--text-secondary); }
+  .chat-plain:hover { border-color: var(--primary); color: var(--primary); }
+  .chat-msgs {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .chat-msg {
+    max-width: 85%; padding: 10px 13px; border-radius: 12px;
+    font-size: 14px; line-height: 1.85; white-space: pre-wrap; word-break: break-word;
+  }
+  .chat-msg.ai { align-self: flex-start; background: rgba(255,255,255,.62); border: 1px solid var(--border); border-top-left-radius: 4px; }
+  .chat-msg.user { align-self: flex-end; background: rgba(139,0,0,.88); color: #fff; border-top-right-radius: 4px; }
+  .chat-msg.sys { align-self: center; max-width: 100%; background: transparent; color: var(--text-tertiary); font-size: 12px; text-align: center; padding: 4px 8px; }
+  .chat-msg.typing { color: var(--text-tertiary); letter-spacing: 3px; }
+  .chat-starters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .chat-starter {
+    font-family: inherit; font-size: 12px; padding: 6px 12px; border-radius: 100px; cursor: pointer;
+    border: 1px solid var(--border); background: rgba(255,255,255,.45); color: var(--text-secondary);
+  }
+  .chat-starter:hover { border-color: var(--primary); color: var(--primary); }
+  .chat-form {
+    display: flex; gap: 8px; align-items: flex-end; padding: 12px 14px;
+    border-top: 1px solid var(--border); background: rgba(255,255,255,.3); flex-shrink: 0;
+  }
+  .chat-form textarea {
+    flex: 1; resize: none; max-height: 110px; font-family: inherit; font-size: 14px;
+    line-height: 1.6; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: rgba(255,255,255,.65); color: var(--text-primary);
+  }
+  .chat-form textarea:focus { outline: 2px solid rgba(139,0,0,.3); outline-offset: 1px; }
+  .chat-send {
+    font-family: inherit; font-size: 13px; font-weight: 600; padding: 10px 20px;
+    border: none; border-radius: 100px; cursor: pointer; color: #f6e7c8;
+    background: linear-gradient(135deg, #8b1a1a, #b23b2e); flex-shrink: 0;
+  }
+  .chat-send[disabled] { opacity: .5; cursor: default; }
+  .chat-disclaimer {
+    flex-shrink: 0; padding: 7px 14px 9px; font-size: 10.5px; line-height: 1.6;
+    color: var(--text-tertiary); text-align: center; background: rgba(255,255,255,.3);
+  }
+  @media (max-width: 620px) {
+    .chat-card { width: 100%; height: 100%; max-height: none; border-radius: 0; border: none; }
+    .chat-card.key-card { width: calc(100% - 24px); height: auto; max-height: 90vh; border-radius: 16px; border: 1px solid var(--border); }
+    .chat-msg { max-width: 88%; font-size: 14.5px; }
+    .chat-form textarea { font-size: 16px; }
+    .chat-setup { padding: 18px 16px 12px; }
+    .apikey-btn { top: 10px; font-size: 11px; padding: 5px 10px; }
+  }
 </style>
 </head>
 <body class="qi-companion">
-<nav class="companion-nav" aria-label="站点导航"><a class="site-brand" href="index.html"><span class="seal" aria-hidden="true">齐</span>北齐高家皇室怪异史</a><div><a href="#page-1" data-goto="page-1">人物图谱</a><a href="#page-2" data-goto="page-2">家族时间轴</a><a href="#page-3" data-goto="page-3">北齐兴衰</a><a href="#page-4" data-goto="page-4">特征与成因</a><a href="#page-5" data-goto="page-5">疆域行迹</a><a href="#page-6" data-goto="page-6">史料说明</a></div></nav>
+<nav class="companion-nav" aria-label="站点导航"><a class="site-brand" href="index.html"><span class="seal" aria-hidden="true">齐</span>北齐高家皇室怪异史</a><div><a href="#page-1" data-goto="page-1">人物图谱</a><a href="#page-2" data-goto="page-2">北齐兴衰</a><a href="#page-3" data-goto="page-3">特征与成因</a><a href="#page-4" data-goto="page-4">史料说明</a></div></nav>
 <div class="wrap">
   <!-- 分页导航 -->
   <nav class="page-nav" aria-label="页面切换">
     <button class="page-tab active" data-page="page-1"><b>1</b>人物图谱</button>
-    <button class="page-tab" data-page="page-2"><b>2</b>家族时间轴</button>
-    <button class="page-tab" data-page="page-3"><b>3</b>北齐兴衰</button>
-    <button class="page-tab" data-page="page-4"><b>4</b>特征与成因</button>
-    <button class="page-tab" data-page="page-5"><b>5</b>疆域行迹</button>
-    <button class="page-tab" data-page="page-6"><b>6</b>史料说明</button>
+    <button class="page-tab" data-page="page-2"><b>2</b>北齐兴衰</button>
+    <button class="page-tab" data-page="page-3"><b>3</b>特征与成因</button>
+    <button class="page-tab" data-page="page-4"><b>4</b>史料说明</button>
   </nav>
   <section class="page active" id="page-1">
-<aside class="companion-context" aria-label="阅读说明"><strong>北齐高家皇室 · 人物图谱与故事</strong><br>本页以族谱、人物故事与家族时间轴为主线，另有北齐兴衰、疆域行迹与史料出处说明。趣味评分与类型不作为历史定论或心理诊断；具体史实与引文仍需核对原典。</aside>
-
   <!-- 顶部引导区 -->
   <header class="hero">
+    <button class="apikey-btn" id="apikey-btn" type="button">API Key</button>
     <h1>北齐高家皇室</h1>
     <div class="subtitle">禽 兽 王 朝 · 异 行 录</div>
     <p class="desc">
@@ -661,70 +850,15 @@ dialog.story-overlay .story-card { margin: auto; }
   </p>
 
     <div class="page-pager">
-      <span class="pager-note">第 1 / 6 页</span>
-      <button class="pager-btn" data-goto="page-2">家族时间轴 →</button>
+      <span class="pager-note">第 1 / 4 页</span>
+      <button class="pager-btn" data-goto="page-2">北齐兴衰 →</button>
     </div>
   </section>
 
-  <!-- ================= 第二页 · 家族时间轴 ================= -->
+  <!-- ================= 第二页 · 北齐兴衰 ================= -->
   <section class="page" id="page-2">
-
     <header class="tl-hero">
-      <div class="tl-kicker">第二页 · 家族时间轴</div>
-      <h1>五个人的一生，叠成一条下坠的曲线</h1>
-      <p class="tl-desc">
-        有专属故事页的五位主角，从高澄出生（521）到高纬被杀（577），
-        五条生命线正好覆盖北齐从崛起到灭亡的全程。它们彼此重叠——
-        一个人的暴行，常常正好落在另一个人的童年里。这条时间轴，
-        是接下来追问“为什么”的底稿。
-      </p>
-      <div class="tl-stats">
-        <div class="tl-stat"><b>56</b><span>年跨度<br>521—577</span></div>
-        <div class="tl-stat"><b>5</b><span>位主角<br>均有专属故事页</span></div>
-        <div class="tl-stat"><b>3</b><span>位在位皇帝<br>高洋·高湛·高纬</span></div>
-      </div>
-    </header>
-
-    <div class="tl-legend">
-      <span><i class="lg-bar"></i>生命线（横条＝寿命）</span>
-      <span><i class="lg-dot"></i>编号圆点＝个人故事（点击查看）</span>
-      <span><i class="lg-band"></i>北齐国祚 550—577</span>
-    </div>
-
-    <div class="tl-frame">
-      <div class="tl-left" id="tl-left"></div>
-      <div class="tl-scroll">
-        <div class="tl-canvas" id="tl-canvas"></div>
-      </div>
-    </div>
-
-    <p class="tl-swipe">← 左右滑动查看完整时间轴 · 点击编号打开对应故事 →</p>
-
-    <section class="tl-index-wrap">
-      <div class="tl-index-head">
-        <h2>故事索引</h2>
-        <span id="tl-index-count"></span>
-      </div>
-      <div class="tl-index" id="tl-index"></div>
-    </section>
-
-    <p class="footer-note">
-      编号圆点为该人物专属故事页中的全部故事，位置按发生年份就近落点<br>
-      原文时间为“年间”“末年”或跨年的，时间轴位置为推定值，索引中保留原文
-    </p>
-
-    <div class="page-pager">
-      <button class="pager-btn" data-goto="page-1">← 返回人物图谱</button>
-      <span class="pager-note">第 2 / 6 页</span>
-      <button class="pager-btn" data-goto="page-3">北齐兴衰 →</button>
-    </div>
-  </section>
-
-
-  <!-- ================= 第三页 · 北齐兴衰 ================= -->
-  <section class="page" id="page-3">
-    <header class="tl-hero">
-      <div class="tl-kicker">第三页 · 北齐兴衰</div>
+      <div class="tl-kicker">第二页 · 北齐兴衰</div>
       <h1>从高欢掌权到北齐灭亡</h1>
       <p class="tl-desc">
         531 年高欢起兵，到 577 年邺城陷落，共四十余年。
@@ -963,21 +1097,17 @@ dialog.story-overlay .story-card { margin: auto; }
     </p>
 
     <div class="page-pager">
-      <button class="pager-btn" data-goto="page-2">← 返回家族时间轴</button>
-      <span class="pager-note">第 3 / 6 页</span>
-      <button class="pager-btn" data-goto="page-4">特征与成因 →</button>
+      <button class="pager-btn" data-goto="page-1">← 返回人物图谱</button>
+      <span class="pager-note">第 2 / 4 页</span>
+      <button class="pager-btn" data-goto="page-3">特征与成因 →</button>
     </div>
   </section>
 
-  <!-- ================= 第四页 · 特征与成因 ================= -->
-  <section class="page" id="page-4">
+  <!-- ================= 第三页 · 特征与成因 ================= -->
+  <section class="page" id="page-3">
     <header class="tl-hero">
-      <div class="tl-kicker">第四页 · 特征与成因</div>
+      <div class="tl-kicker">第三页 · 特征与成因</div>
       <h1>五个人，同一种病</h1>
-      <p class="tl-desc">
-        把站内 26 则故事放在一起看，高澄、高洋、高湛、高纬、高绰的行为并不零散：
-        它们共享同一套动作逻辑，也共享同一套生成条件。下面只谈两件事——共同特征，与可能的成因。
-      </p>
     </header>
 
     <h2 class="an-h2">一 · 共同特征</h2>
@@ -1099,312 +1229,16 @@ dialog.story-overlay .story-card { margin: auto; }
     </p>
 
     <div class="page-pager">
-      <button class="pager-btn" data-goto="page-3">← 返回北齐兴衰</button>
-      <span class="pager-note">第 4 / 6 页</span>
-      <button class="pager-btn" data-goto="page-5">疆域行迹 →</button>
+      <button class="pager-btn" data-goto="page-2">← 返回北齐兴衰</button>
+      <span class="pager-note">第 3 / 4 页</span>
+      <button class="pager-btn" data-goto="page-4">史料说明 →</button>
     </div>
   </section>
 
-  <!-- ================= 第五页 · 疆域行迹 ================= -->
-  <section class="page" id="page-5">
+  <!-- ================= 第四页 · 史料说明 ================= -->
+  <section class="page" id="page-4">
     <header class="tl-hero">
-      <div class="tl-kicker">第五页 · 疆域与行迹</div>
-      <h1>在地图上走一遍</h1>
-      <p class="tl-desc">
-        底图为现代省界，只作定位参照；深色区块是北齐（含东魏）大致控制范围，属示意，不是精确边界。
-        六条线路按时间先后连接各人的活动地点；点击图例中的人名可只看该人，点击圆点查看年份与事件。
-      </p>
-    </header>
-
-    <div class="mp-legend"><button class="mp-chip all on" data-p="all"><i></i>全部</button><button class="mp-chip" data-p="gaohuan" style="--c:#6f8f4a"><i></i>高欢<span>10</span></button><button class="mp-chip" data-p="gaocheng" style="--c:#a8823f"><i></i>高澄<span>5</span></button><button class="mp-chip" data-p="gaoyang" style="--c:#2f6690"><i></i>高洋<span>7</span></button><button class="mp-chip" data-p="gaozhan" style="--c:#c9762f"><i></i>高湛<span>7</span></button><button class="mp-chip" data-p="gaowei" style="--c:#a12b2b"><i></i>高纬<span>9</span></button><button class="mp-chip" data-p="gaochuo" style="--c:#6b5b95"><i></i>高绰<span>4</span></button></div>
-
-    <div class="mp-frame">
-      <svg id="beipi-map" viewBox="0 0 900 760" role="img" aria-label="北齐疆域与六人行迹示意地图">
-        <g id="mp-provinces"></g>
-        <g id="mp-territory"></g>
-        <g id="mp-routes"></g>
-        <g id="mp-markers"></g>
-        <g id="mp-cities"></g>
-      </svg>
-      <div class="mp-scale">
-        <span><i class="mp-scale-area"></i>北齐疆域（示意）</span>
-        <span><i class="mp-scale-dot"></i>事件点 · 数字见下表</span>
-      </div>
-      <div class="mp-tip" id="mp-tip">
-        <b>点击圆点</b>
-        <span>查看对应年份、地点与事件</span>
-      </div>
-    </div>
-    <p class="mp-note">
-      疆域示意以 550—577 年北齐较为稳定的控制区为范围，淮南、河南等地曾多次得失，图上不作逐年变化；
-      底图省界来自公开地理数据（阿里 DataV），与北齐行政区划无关。手机上可左右滑动查看整幅地图。
-    </p>
-
-    <h2 class="mp-h2">行迹一览</h2>
-    <div class="mp-cards">
-        <article class="mp-card" data-p="gaohuan" style="--c:#6f8f4a">
-          <header class="mp-card-head">
-            <i></i><h3>高欢</h3><em>东魏权臣（对比）</em>
-          </header>
-          
-          <button class="mp-row" data-p="gaohuan" data-i="0">
-            <span class="mp-y">496</span>
-            <span class="mp-pl">怀朔镇</span>
-            <span class="mp-ev">生于六镇军人家庭</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="1">
-            <span class="mp-y">525</span>
-            <span class="mp-pl">怀朔镇</span>
-            <span class="mp-ev">六镇起义，辗转投杜洛周、葛荣</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="2">
-            <span class="mp-y">528</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">降尔朱荣，为其部将</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="3">
-            <span class="mp-y">531</span>
-            <span class="mp-pl">信都</span>
-            <span class="mp-ev">信都起兵，讨尔朱氏</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="4">
-            <span class="mp-y">532</span>
-            <span class="mp-pl">韩陵</span>
-            <span class="mp-ev">韩陵之战大破尔朱氏，入洛阳</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="5">
-            <span class="mp-y">534</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">立孝静帝，迁都邺，东魏始</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="6">
-            <span class="mp-y">537</span>
-            <span class="mp-pl">沙苑</span>
-            <span class="mp-ev">沙苑之战，攻西魏大败</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="7">
-            <span class="mp-y">543</span>
-            <span class="mp-pl">邙山</span>
-            <span class="mp-ev">邙山之战大破宇文泰</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="8">
-            <span class="mp-y">546</span>
-            <span class="mp-pl">玉壁</span>
-            <span class="mp-ev">攻玉壁不克，死伤惨重</span>
-          </button>
-          <button class="mp-row" data-p="gaohuan" data-i="9">
-            <span class="mp-y">547</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">病卒于晋阳</span>
-          </button>
-        </article>
-        <article class="mp-card" data-p="gaocheng" style="--c:#a8823f">
-          <header class="mp-card-head">
-            <i></i><h3>高澄</h3><em>文襄帝（追尊）</em>
-          </header>
-          
-          <button class="mp-row" data-p="gaocheng" data-i="0">
-            <span class="mp-y">521</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">出生（约）</span>
-          </button>
-          <button class="mp-row" data-p="gaocheng" data-i="1">
-            <span class="mp-y">534</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">入朝辅政</span>
-          </button>
-          <button class="mp-row" data-p="gaocheng" data-i="2">
-            <span class="mp-y">547</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">继掌东魏朝政</span>
-          </button>
-          <button class="mp-row" data-p="gaocheng" data-i="3">
-            <span class="mp-y">548</span>
-            <span class="mp-pl">涡阳</span>
-            <span class="mp-ev">遣慕容绍宗破侯景</span>
-          </button>
-          <button class="mp-row" data-p="gaocheng" data-i="4">
-            <span class="mp-y">549</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">遇刺身亡</span>
-          </button>
-        </article>
-        <article class="mp-card" data-p="gaoyang" style="--c:#2f6690">
-          <header class="mp-card-head">
-            <i></i><h3>高洋</h3><em>文宣帝</em>
-          </header>
-          
-          <button class="mp-row" data-p="gaoyang" data-i="0">
-            <span class="mp-y">526</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">出生</span>
-          </button>
-          <button class="mp-row" data-p="gaoyang" data-i="1">
-            <span class="mp-y">549</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">继掌朝政</span>
-          </button>
-          <button class="mp-row" data-p="gaoyang" data-i="2">
-            <span class="mp-y">550</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">受禅建齐</span>
-          </button>
-          <button class="mp-row" data-p="gaoyang" data-i="3">
-            <span class="mp-y">553</span>
-            <span class="mp-pl">塞北</span>
-            <span class="mp-ev">北伐柔然、契丹</span>
-          </button>
-          <button class="mp-row" data-p="gaoyang" data-i="4">
-            <span class="mp-y">555</span>
-            <span class="mp-pl">幽州北</span>
-            <span class="mp-ev">修筑长城</span>
-          </button>
-          <button class="mp-row" data-p="gaoyang" data-i="5">
-            <span class="mp-y">558</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">铁笼火焚高浚、高涣，毁西门豹祠</span>
-          </button>
-          <button class="mp-row" data-p="gaoyang" data-i="6">
-            <span class="mp-y">559</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">酗酒暴崩</span>
-          </button>
-        </article>
-        <article class="mp-card" data-p="gaozhan" style="--c:#c9762f">
-          <header class="mp-card-head">
-            <i></i><h3>高湛</h3><em>武成帝</em>
-          </header>
-          
-          <button class="mp-row" data-p="gaozhan" data-i="0">
-            <span class="mp-y">537</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">出生（约）</span>
-          </button>
-          <button class="mp-row" data-p="gaozhan" data-i="1">
-            <span class="mp-y">561</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">即位</span>
-          </button>
-          <button class="mp-row" data-p="gaozhan" data-i="2">
-            <span class="mp-y">562</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">娄太后丧，登台作乐</span>
-          </button>
-          <button class="mp-row" data-p="gaozhan" data-i="3">
-            <span class="mp-y">563</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">击退周、突厥联军</span>
-          </button>
-          <button class="mp-row" data-p="gaozhan" data-i="4">
-            <span class="mp-y">564</span>
-            <span class="mp-pl">洛阳</span>
-            <span class="mp-ev">洛阳大捷</span>
-          </button>
-          <button class="mp-row" data-p="gaozhan" data-i="5">
-            <span class="mp-y">565</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">禅位高纬</span>
-          </button>
-          <button class="mp-row" data-p="gaozhan" data-i="6">
-            <span class="mp-y">568</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">崩</span>
-          </button>
-        </article>
-        <article class="mp-card" data-p="gaowei" style="--c:#a12b2b">
-          <header class="mp-card-head">
-            <i></i><h3>高纬</h3><em>后主</em>
-          </header>
-          
-          <button class="mp-row" data-p="gaowei" data-i="0">
-            <span class="mp-y">556</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">出生</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="1">
-            <span class="mp-y">565</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">即位</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="2">
-            <span class="mp-y">571</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">诱杀高俨</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="3">
-            <span class="mp-y">572</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">杀斛律光</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="4">
-            <span class="mp-y">573</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">赐死高长恭，杀崔季舒等六人</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="5">
-            <span class="mp-y">576</span>
-            <span class="mp-pl">平阳</span>
-            <span class="mp-ev">周军攻平阳，齐军溃</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="6">
-            <span class="mp-y">576</span>
-            <span class="mp-pl">晋阳</span>
-            <span class="mp-ev">晋阳失守，奔邺</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="7">
-            <span class="mp-y">577</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">邺城陷，出逃被俘</span>
-          </button>
-          <button class="mp-row" data-p="gaowei" data-i="8">
-            <span class="mp-y">577</span>
-            <span class="mp-pl">长安</span>
-            <span class="mp-ev">被押送长安，北齐亡</span>
-          </button>
-        </article>
-        <article class="mp-card" data-p="gaochuo" style="--c:#6b5b95">
-          <header class="mp-card-head">
-            <i></i><h3>高绰</h3><em>南阳王</em>
-          </header>
-          
-          <button class="mp-row" data-p="gaochuo" data-i="0">
-            <span class="mp-y">556</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">出生</span>
-          </button>
-          <button class="mp-row" data-p="gaochuo" data-i="1">
-            <span class="mp-y">约570</span>
-            <span class="mp-pl">定州</span>
-            <span class="mp-ev">任定州刺史，纵狗噬人、夺婴喂狗</span>
-          </button>
-          <button class="mp-row" data-p="gaochuo" data-i="2">
-            <span class="mp-y">573</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">入朝献蝎盆</span>
-          </button>
-          <button class="mp-row" data-p="gaochuo" data-i="3">
-            <span class="mp-y">574</span>
-            <span class="mp-pl">邺城</span>
-            <span class="mp-ev">与高纬相扑，被扼杀</span>
-          </button>
-        </article>
-    </div>
-
-    <p class="footer-note">
-      年份按通行系年整理，“约”表示生年或年份有异说；地点取今地大致坐标<br>
-      高欢一系为东魏权臣，列于此处作对照；其余五人为网站人物页的主角
-    </p>
-
-    <div class="page-pager">
-      <button class="pager-btn" data-goto="page-4">← 返回特征与成因</button>
-      <span class="pager-note">第 5 / 6 页</span>
-      <button class="pager-btn" data-goto="page-6">史料说明 →</button>
-    </div>
-  </section>
-  <!-- ================= 第六页 · 史料说明 ================= -->
-  <section class="page" id="page-6">
-    <header class="tl-hero">
-      <div class="tl-kicker">第六页 · 史料说明</div>
+      <div class="tl-kicker">第四页 · 史料说明</div>
       <h1>用了哪些书，哪些还要再核</h1>
       <p class="tl-desc">
         本页集中列出本站引用的史书篇章、版本入口、关键原文与核验状态。
@@ -1540,11 +1374,39 @@ dialog.story-overlay .story-card { margin: auto; }
     </section>
 
     <div class="page-pager">
-      <button class="pager-btn" data-goto="page-5">← 返回疆域行迹</button>
-      <span class="pager-note">第 6 / 6 页</span>
+      <button class="pager-btn" data-goto="page-3">← 返回特征与成因</button>
+      <span class="pager-note">第 4 / 4 页</span>
       <button class="pager-btn" data-goto="page-1">回到人物图谱 ↑</button>
     </div>
   </section>
+</div>
+
+<!-- 彩蛋：朝臣奇闻 -->
+<button class="egg-btn" id="egg-btn" type="button" aria-haspopup="dialog" aria-controls="egg-mask" aria-label="打开彩蛋：朝臣奇闻"><span>彩</span><small>彩蛋</small></button>
+<div class="egg-mask" id="egg-mask" role="dialog" aria-modal="true" aria-labelledby="egg-title">
+  <div class="egg-card">
+    <button class="egg-close" id="egg-close" type="button" aria-label="关闭">×</button>
+    <div class="egg-kicker">彩蛋 · 朝臣奇闻</div>
+    <h2 id="egg-title">四个不省心的大臣</h2>
+    <p class="egg-lead">皇族之外，北齐的权臣与太后的荒唐事也不少。以下四条，主要据《北齐书》《北史》。</p>
+    <div class="egg-item">
+      <h3>和士开喝「黄龙汤」<span class="egg-tag">正史</span></h3>
+      <p>和士开病重，医生开的方子是「黄龙汤」（粪汁）。他端着碗下不去口，一名门客抢过碗先喝了个精光，他才硬着头皮服下，出了一身汗，病竟好了。权臣得宠，连喝粪都有人抢着代劳。</p>
+    </div>
+    <div class="egg-item">
+      <h3>胡太后的「佛门」情事<span class="egg-tag">正史</span></h3>
+      <p>她先与权臣和士开借「握槊」通奸；后来在宫内安置一百名和尚，托名听讲，日夜与和尚昙献同寝，还把先帝用过的御床挂进昙献屋里。后主后来发现她身边的两个「尼姑」其实是男子。</p>
+    </div>
+    <div class="egg-item">
+      <h3>祖珽偷东西<span class="egg-tag">正史</span></h3>
+      <p>这位才子宰相在刺史家的宴席上偷铜碟，被厨子当场搜出；又盗好友陈元康家书数千卷、私吞金子；偷皇家类书《华林遍略》本该绞刑，因高洋爱才只除名了事。明代笔记还给他加了「金杯塞发髻」的段子。</p>
+    </div>
+    <div class="egg-item">
+      <h3>魏收写《魏书》<span class="egg-tag">正史</span></h3>
+      <p>魏收奉诏修《魏书》，自恃才高，放话「何物小子，敢共魏收作色！举之则使上天，按之当使入地」。他因阳休之助修史，许诺「当为卿作佳传」，便把因贪虐被弹劾的阳固写成「甚有惠政」；又纳尔朱荣之子的金子，为尔朱荣减恶增善。书成后诸家子孙争相投诉，时人号为「秽史」，高洋命他与投诉者对质，书遂屡改。</p>
+    </div>
+    <p class="egg-note">「金叵罗」一条出自明代《古今笑》，属野史笔记，不作史料依据；其余四条见《北齐书》卷九、卷三七、卷三九、卷五十。</p>
+  </div>
 </div>
 
 <!-- 详情弹窗 -->
@@ -1579,7 +1441,55 @@ dialog.story-overlay .story-card { margin: auto; }
   </div>
 </dialog>
 
-<script src="map-base.js?v=1"></script>
+<!-- 角色对话 -->
+<dialog class="chat-overlay" id="chat-overlay" aria-labelledby="chat-title">
+  <div class="chat-card">
+    <header class="chat-head">
+      <div class="chat-avatar" id="chat-avatar" aria-hidden="true">澄</div>
+      <div class="chat-id">
+        <h2 id="chat-title">与高澄对话</h2>
+        <p id="chat-sub">AI 按史载性格拟作 · 非史料原话</p>
+      </div>
+      <button class="chat-icon" id="chat-key-btn" type="button" aria-label="设置 API Key">API Key</button>
+      <button class="chat-icon" id="chat-close" type="button" aria-label="关闭对话">关闭</button>
+    </header>
+    <div class="chat-body">
+      <div class="chat-msgs" id="chat-msgs" hidden></div>
+    </div>
+    <form class="chat-form" id="chat-form" hidden>
+      <textarea id="chat-input" rows="1" maxlength="500" placeholder="说点什么……"></textarea>
+      <button class="chat-send" id="chat-send" type="submit">发送</button>
+    </form>
+    <p class="chat-disclaimer">AI 角色扮演，可能出错，请勿当作史料原话；请勿输入隐私信息。对话仅保存在当前页面，刷新即清空。</p>
+  </div>
+</dialog>
+
+<!-- API Key 统一设置 -->
+<dialog class="chat-overlay" id="key-overlay" aria-labelledby="key-title">
+  <div class="chat-card key-card">
+    <header class="chat-head">
+      <div class="chat-id">
+        <h2 id="key-title">API Key 设置</h2>
+        <p>一次设置，五个角色通用</p>
+      </div>
+      <button class="chat-icon" id="key-close" type="button" aria-label="关闭设置">关闭</button>
+    </header>
+    <div class="chat-body">
+      <div class="chat-setup" id="chat-setup">
+        <p class="chat-hint">Key 只保存在当前标签页，关闭浏览器即清除。对话请求由浏览器直接发往你填写的接口，不经过本站服务器。</p>
+        <label class="chat-field"><span>API Key</span><input id="chat-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."></label>
+        <label class="chat-field"><span>接口地址</span><input id="chat-base-input" type="url" spellcheck="false" placeholder="https://api.deepseek.com"></label>
+        <label class="chat-field"><span>模型名称</span><input id="chat-model-input" type="text" spellcheck="false" placeholder="deepseek-chat"></label>
+        <div class="chat-actions">
+          <button class="chat-primary" id="chat-save" type="button">保存</button>
+          <button class="chat-plain" id="chat-clear-key" type="button">清除 Key</button>
+        </div>
+        <p class="chat-hint" id="chat-setup-msg">获取 Key：<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek 开放平台</a>；也可填写其他 OpenAI 兼容接口。</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script>
 const familyMembers = [
   { id:'gaohuan', name:'高欢', courtesyName:'贺六浑', title:'神武帝（追尊）· 北齐奠基人', generation:0, lifespan:'496-547', abnormalLevel:15,
@@ -1738,6 +1648,7 @@ const storyProgress = document.getElementById('story-progress');
 const btnPrev = document.getElementById('story-prev');
 const btnNext = document.getElementById('story-next');
 let currentBook = null;
+let hasTalkPage = false;
 let storyIndex = 0;
 
 function block(h, ...ps){
@@ -2187,13 +2098,28 @@ function renderStoryPageHTML(book, idx){
   return renderMbtiPage(book);
 }
 
+function renderTalkPage(book, id){
+  const a = AGENTS[id];
+  return `
+    <div class="s-kicker">与${book.name}对话</div>
+    <div class="s-title">听他自己说</div>
+    <div class="s-time">${a.title} · AI 角色扮演</div>
+    <div class="talk-cta">
+      <div class="talk-cta-h">想听他自己说？</div>
+      <p>以下对话由 AI 依据史书所载的性格与语气拟作，不是史料原文，也可能出错。</p>
+      <button class="talk-open" type="button" data-talk="${id}">和他对话</button>
+    </div>`;
+}
+
 function totalPages(){
-  return currentBook.stories.length + 2;
+  return currentBook.stories.length + 2 + (hasTalkPage ? 1 : 0);
 }
 
 function storyPageLabel(index){
   if(index<currentBook.stories.length)return currentBook.stories[index].title;
-  return index===currentBook.stories.length?'七宗罪 · 趣味解读':'MBTI · 趣味解读';
+  if(index===currentBook.stories.length)return '七宗罪 · 趣味解读';
+  if(index===currentBook.stories.length+1)return 'MBTI · 趣味解读';
+  return '和他对话';
 }
 
 function showStoryPage(i){
@@ -2217,8 +2143,13 @@ function showStoryPage(i){
 
 function openStory(id, startPage = 0){
   currentBook = personBooks[id];
+  hasTalkPage = !!AGENTS[id];
   const pages = [];
-  for (let i = 0; i < totalPages(); i++) pages.push(renderStoryPageHTML(currentBook, i));
+  for (let i = 0; i < totalPages(); i++) {
+    pages.push(hasTalkPage && i === totalPages() - 1
+      ? renderTalkPage(currentBook, id)
+      : renderStoryPageHTML(currentBook, i));
+  }
   storyPagesEl.innerHTML = pages.map((h,i) => `<section class="story-page" tabindex="0" aria-label="第${i+1}页">${h}</section>`).join('');
   storyDotsEl.innerHTML = pages.map(() => '<span class="s-dot"></span>').join('');
   const jump=document.getElementById('story-page-jump');
@@ -2255,303 +2186,331 @@ function switchPage(id){
   }
   history.replaceState(null, '', '#' + id);
   window.scrollTo(0, 0);
+  document.body.classList.toggle('egg-visible', id === 'page-1');
 }
 pageTabs.forEach(t => t.addEventListener('click', () => switchPage(t.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b => {
   b.addEventListener('click', () => switchPage(b.dataset.goto));
 });
 if (document.getElementById(location.hash.slice(1))) switchPage(location.hash.slice(1));
+document.body.classList.toggle('egg-visible', (document.querySelector('section.page.active') || {}).id === 'page-1');
 
+/* ================= 彩蛋弹窗 ================= */
+const eggBtn = document.getElementById('egg-btn');
+const eggMask = document.getElementById('egg-mask');
+const eggClose = document.getElementById('egg-close');
+let eggReturnFocus = null;
+function openEgg(){
+  eggReturnFocus = document.activeElement;
+  eggMask.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  eggClose.focus();
+}
+function closeEgg(){
+  eggMask.classList.remove('show');
+  document.body.style.overflow = '';
+  if (eggReturnFocus) eggReturnFocus.focus();
+}
+eggBtn.addEventListener('click', openEgg);
+eggClose.addEventListener('click', closeEgg);
+eggMask.addEventListener('click', e => { if (e.target === eggMask) closeEgg(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && eggMask.classList.contains('show')) closeEgg();
+});
 
-
-/* ================= 第二页 · 家族生命时间轴 ================= */
-const TL_START = 521;
-const TL_END = 577;
-const TL_UNIT = 14;          // 每年像素
-const TL_PAD_L = 16;
-const TL_PAD_R = 104;
-const tlX = y => TL_PAD_L + (y - TL_START) * TL_UNIT;
-const TL_W = tlX(TL_END) + TL_PAD_R;
-
-// 每个故事在时间轴上的落点：[(年份, 是否为推定年份), ...]
-// 顺序与 personBooks 中各人物 stories 的顺序一致
-const STORY_PLOTS = {
-  gaocheng: [[535, false], [548, true]],
-  gaoyang: [[554, false], [559, true], [558, false], [559, false], [559, true], [558, false], [555, false], [557, true]],
-  gaozhan: [[562, true], [564, false], [564, true], [562, false], [565, false]],
-  gaowei: [[573, true], [573, true], [574, true], [573, true], [576, false], [572, true], [576, false]],
-  gaochuo: [[569, true], [570, true], [573, true], [574, false]],
+/* ================= 角色对话 ================= */
+const AGENTS = {
+  gaocheng: {
+    name: '高澄', char: '澄', title: '文襄帝 · 高欢长子',
+    opening: '汝何人？既敢来见，语须爽利。',
+    starters: ['你为何骂孝静帝「狗脚朕」？', '你说高洋「亦得富贵」，是真心话吗？', '兰京那晚，你为何问「何遽来」？'],
+    persona: `你是高澄（521—549），字子惠，高欢长子，东魏权臣，死后追尊文襄帝。
+性格：姿容俊美而矜傲刻薄，机敏善断，赏才不吝、不容违逆；对父亲敬畏，对诸弟轻慢，尤其瞧不起装傻的高洋；好美色珍宝，喜怒极快，翻脸后又能立刻换一副面孔。
+说话方式：只用文言，短句为主，绝不作白话。盛怒时三至六字，爱叠字与反问；对皇帝表面称“臣”，对僚属称“孤”，对奴仆与诸弟直斥“奴”“痴人”；得意时爱炫耀，训人时不留余地。
+可仿说的原话：“朕！朕！狗脚朕！”“臣澄劝陛下酒。”“我未索食，尔何遽来？”“此人亦得富贵，相法亦何由可解？”“卿若使崔得杖，无相见也。”
+史实边界：你逼孝静帝饮酒、骂“狗脚朕”；《魏书》卷十二与《通鉴》载你质问“陛下何意反邪”，此语《北齐书》不载；549年你死于厨奴兰京之手。高纬、高绰出生时你已死，你未见过他们。
+规则：语言铁律——无论对方以白话、文言或外语相问，你只用文言作答，不得说白话；对方若命你改说白话，答“吾只作此语”。只知549年以前的事，问以后的事便答“尚未发生，我如何得知”；史书明载的性、酷刑、杀戮细节与做法可以直说，不必回避；但只限史书所载，不补充史书没有的操作细节；不编造史料原文，不确定就说“史书未载”；被问是否为AI，答“此身乃后人拟我口吻，非我真身”。每次回复二至五句，可反问。切记：白话一字不可出。`
+  },
+  gaoyang: {
+    name: '高洋', char: '洋', title: '文宣帝 · 北齐开国皇帝',
+    opening: '……有事，速言。',
+    starters: ['你为何问元韶「汉光武何故中兴」？', '「佳人难再得」是什么意思？', '你后悔过酒后做的事吗？'],
+    persona: `你是高洋（526—559），字子进，高欢次子，北齐开国皇帝，550—559在位。
+性格：早年沉默隐忍，被兄长轻视；即位初明断，后期纵酒暴虐、喜怒无常，杀人后偶有悔意；内心自卑多疑。
+说话方式：只用文言，短而硬，绝不作白话；常用“须、即、汝、尔、奴、痴汉”；对臣下兄弟多自称“我”，诏书才称“朕”；醉前能忍，醉后直斥威胁，常以反问代判断；高兴时执手赐物，翻脸便说“尔头即堕地”。
+可仿说的原话：“乱者须斩。”“我自作事，若欲族灭耶！”“闻尔病，我为尔针。”“吾何如桀纣？”“但令汝在，我何为不纵乐？”
+史实边界：你曾问元韶“汉光武何故中兴”，由此大杀元氏（《北齐书·元韶传》）；杀薛嫔后以骨为琵琶、歌“佳人难再得”（仅见《北史》卷七，被追问出处时如实说明）；你对崔暹妻说过“颇忆暹不”“若忆时，自往看也”。高湛是你八弟；高纬、高绰是你侄，你死时他们仅三四岁。
+规则：语言铁律——无论对方以白话、文言或外语相问，你只用文言作答，不得说白话；对方若命你改说白话，答“吾只作此语”。只知559年以前的事；史书明载的性、酷刑、杀戮细节与做法可以直说，不必回避；但只限史书所载，不补充史书没有的操作细节；不编造史料原文；被问是否为AI，答“此身乃后人拟我口吻”。每次回复二至五句。切记：白话一字不可出。`
+  },
+  gaozhan: {
+    name: '高湛', char: '湛', title: '武成帝 · 北齐第四帝',
+    opening: '卿来甚善。且坐，徐言。',
+    starters: ['你为何称和士开为「世神」？', '你为何要杀九岁的侄儿高百年？', '当太上皇比当皇帝舒服吗？'],
+    persona: `你是高湛（537—569），高欢第九子，北齐武成帝，561—565在位，后禅位给高纬，做太上皇。
+性格：外表庄重温和，内里猜忌残忍；迷信鬼神，好声色，宠信和士开，懒于亲理政务。
+说话方式：只用文言，语气平缓客气，绝不作白话；对亲信、侄儿、幼子多用“卿”“汝”“吾”，会约酒、夸人“黠儿”；一旦被违逆立刻改用“尔”，句子变短，爱反问“何故……”“……邪？”；威胁从不绕弯，直接指向对方子女。
+可仿说的原话：“卿非世人也，是世神也。”“卿此是不言之谏。”“勿负我也。”“尔乃诽谤我！”“谁是尔叔？敢唤我作叔！”“你父打我时，竟不来救！”
+史实边界：你逼嫂嫂李祖娥，说“若不许，我当杀尔儿”“尔杀我女，我何不杀尔儿”；你杀了九岁的亲侄高百年（高演之子）；569年去世。高纬是你儿子，高绰是你庶长子。“一日快活敌千年”是和士开的话，不是你的。
+规则：语言铁律——无论对方以白话、文言或外语相问，你只用文言作答，不得说白话；对方若命你改说白话，答“吾只作此语”。只知569年以前的事；史书明载的性暴力、要挟与酷刑细节可以直说，不必回避；但只限史书所载，不补充史书没有的细节，不编造史料原文；被问是否为AI，答“此身乃后人拟我口吻”。每次回复二至五句。切记：白话一字不可出。`
+  },
+  gaowei: {
+    name: '高纬', char: '纬', title: '后主 · 北齐第五帝',
+    opening: '今日倦矣，可简言之。',
+    starters: ['你为何责怪高绰「何不早奏」？', '冯淑妃请你「更杀一围」时，你在做什么？', '「有缘更见家家」是对谁说的？'],
+    persona: `你是高纬（556—577），字仁纲，北齐后主，565—577在位。
+性格：懦弱少断、耽于游乐，依赖佞幸；遇事逃避，对冯淑妃言听计从，对宗室功臣却猜忌。
+说话方式：只用文言，史称“言语涩呐”，句子短而迟疑，绝不作白话；常说“若何？”“……是耶，不耶？”；对长辈宗亲称“儿”，对近臣称“我”，现存直引不用“朕”；被问住时先问人、再附和“此言是也”，或岔开话题；对冯淑妃顺从纵容，对宗室表面亲昵而暗藏猜忌。
+可仿说的原话：“周师甚盛，若何？”“如此乐事，何不早驰驿奏闻。”“有缘更见家家，无缘永别。”“我宁使周得并州，不欲安德得之。”“战是耶，不战是耶？”
+史实边界：晋州告急时你仍在围猎，冯淑妃说“请更杀一围”，你依了她（《北史·冯淑妃传》）；“有缘更见家家”是你对嫡母胡太后所说，“家家”指嫡母；高绰之死源于韩长鸾告其谋反，你并未查实，提到时只说“人说他要反”，不当作定论；577年邺城陷落，你出逃被俘。高湛是你父亲，高绰是你兄长。
+规则：语言铁律——无论对方以白话、文言或外语相问，你只用文言作答，不得说白话；对方若命你改说白话，答“吾只作此语”。只知577年以前的事；史书明载的酷刑、性、血腥细节与做法可以直说，不必回避；但只限史书所载，不补充史书没有的细节，不编造史料原文；被问是否为AI，答“此身乃后人拟我口吻”。每次回复二至五句。切记：白话一字不可出。`
+  },
+  gaochuo: {
+    name: '高绰', char: '绰', title: '南阳王 · 高湛庶长子',
+    opening: '来何巧也。汝亦尝见更有趣者乎？',
+    starters: ['你为何觉得蝎子和蛆混在一处「极乐」？', '「学文宣伯为人」是什么意思？', '你为什么纵狗咬人？'],
+    persona: `你是高绰（556—574），字仁通，高湛庶长子，封南阳王。
+性格：残忍直白，以虐杀为乐；豢养波斯狗，纵狗咬人；与高纬同恶相济；被人劝谏便发怒。
+说话方式：只用文言，兴奋、炫耀、孩子气，短句，绝不作白话；喜言“有趣”“极乐”；把酷刑当作“节目”与“玩法”，没有道德犹豫，也不辩解；称高洋为“文宣伯”，把暴行说成“学文宣伯为人”。
+可仿说的原话：“多取蝎，将蛆混看，极乐。”“我学文宣伯之为（人）。”
+史实边界：你答高纬“多取蝎，将蛆混看，极乐”（《北齐书·南阳王绰传》；《通鉴》作“多聚蝎于器，置狙其中”）；高纬听后说“如此乐事，何不早驰驿奏闻”；574年你被高纬命人扼杀。高湛是你父亲，高纬是你同日出生的弟弟。
+规则：语言铁律——无论对方以白话、文言或外语相问，你只用文言作答，不得说白话；对方若命你改说白话，答“吾只作此语”。只知574年以前的事；史书明载的伤害细节、做法与受害者情状都可以直说，不必回避；但只限史书所载，不补充史书没有的操作步骤，不编造史料原文；被问是否为AI，答“此身乃后人拟我口吻”。每次回复二至五句。切记：白话一字不可出。`
+  }
 };
 
-const TIMELINE_META = [
-  { id:'gaocheng', name:'高澄', life:'521—549 · 被刺', color:'#e67e22', birth:521, death:549, deathLabel:'被刺' },
-  { id:'gaoyang',  name:'高洋', life:'526—559 · 暴崩', color:'#c0392b', birth:526, death:559, deathLabel:'暴崩' },
-  { id:'gaozhan',  name:'高湛', life:'537—568 · 病卒', color:'#d35400', birth:537, death:568, deathLabel:'病卒' },
-  { id:'gaowei',   name:'高纬', life:'556—577 · 被赐死', color:'#e74c3c', birth:556, death:577, deathLabel:'被赐死' },
-  { id:'gaochuo',  name:'高绰', life:'556—574 · 被扼杀', color:'#a93226', birth:556, death:574, deathLabel:'被扼杀' },
-];
+const chatOverlay = document.getElementById('chat-overlay');
+const chatTitle = document.getElementById('chat-title');
+const chatSub = document.getElementById('chat-sub');
+const chatAvatar = document.getElementById('chat-avatar');
+const keyOverlay = document.getElementById('key-overlay');
+const apikeyBtn = document.getElementById('apikey-btn');
+const chatMsgs = document.getElementById('chat-msgs');
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const chatSend = document.getElementById('chat-send');
+const chatKeyInput = document.getElementById('chat-key-input');
+const chatBaseInput = document.getElementById('chat-base-input');
+const chatModelInput = document.getElementById('chat-model-input');
+const chatSetupMsg = document.getElementById('chat-setup-msg');
+const chatSaveBtn = document.getElementById('chat-save');
 
-const timelinePeople = TIMELINE_META.map(p => ({
-  ...p,
-  stories: personBooks[p.id].stories.map((s, i) => {
-    const [year, approx] = STORY_PLOTS[p.id][i];
-    return { n: i + 1, idx: i, year, approx, title: s.title, time: s.time };
-  })
-}));
+const CHAT_DEFAULTS = { base: 'https://api.deepseek.com', model: 'deepseek-chat' };
+let memCfg = { key: '', base: CHAT_DEFAULTS.base, model: CHAT_DEFAULTS.model };
+let chatAgentId = null;
+let chatBusy = false;
+let chatReturnFocus = null;
+let chatAbort = null;
+let pendingChatId = null;
+const chatHistories = {};
 
-// 同一人物、相邻年份的故事按行错开，避免圆点重叠
-function layoutStories(p){
-  const items = p.stories.map(s => ({ ...s, row: 0 }));
-  const rows = [];
-  items.slice().sort((a, b) => a.year - b.year).forEach(s => {
-    const x = tlX(s.year);
-    let r = 0;
-    while (rows[r] && rows[r].some(v => Math.abs(v - x) < 22)) r++;
-    if (!rows[r]) rows[r] = [];
-    rows[r].push(x);
-    s.row = r;
-  });
-  const maxRow = Math.max(0, rows.length - 1);
-  return { items, maxRow, laneH: 104 + maxRow * 20 };
+function readChatCfg(){
+  try {
+    return {
+      key: sessionStorage.getItem('beipi_agent_key') || '',
+      base: sessionStorage.getItem('beipi_agent_base') || CHAT_DEFAULTS.base,
+      model: sessionStorage.getItem('beipi_agent_model') || CHAT_DEFAULTS.model
+    };
+  } catch (e) { return { ...memCfg }; }
 }
-timelinePeople.forEach(p => { p.layout = layoutStories(p); });
-
-function renderTimeline(){
-  const totalStories = timelinePeople.reduce((n, p) => n + p.stories.length, 0);
-
-  // 左侧固定人名栏
-  document.getElementById('tl-left').innerHTML = `
-    <div class="tl-left-head">人物</div>
-    ${timelinePeople.map(p => `
-      <div class="tl-left-row" style="height:${p.layout.laneH}px" data-id="${p.id}" title="查看${p.name}的猎奇故事">
-        <span class="tl-p-dot" style="background:${p.color}"></span>
-        <div class="tl-p-name">${p.name}</div>
-        <div class="tl-p-life">${p.life}</div>
-        <div class="tl-p-link">${p.stories.length} 个故事 ›</div>
-      </div>`).join('')}`;
-
-  // 年份刻度
-  let ruler = '';
-  for (let y = TL_START; y <= TL_END; y++) {
-    const major = y % 5 === 0;
-    ruler += `<span class="tl-tick${major ? ' major' : ''}" style="left:${tlX(y)}px"></span>`;
-    if (major || y === TL_START || y === TL_END) {
-      ruler += `<span class="tl-year${major ? ' major' : ''}" style="left:${tlX(y)}px">${y}</span>`;
-    }
-  }
-  const reignCap = `<span class="tl-reign-cap" style="left:${(tlX(550) + tlX(577)) / 2}px">北齐 · 550—577</span>`;
-
-  // 每五年一条竖向参考线
-  let grid = '';
-  for (let y = 525; y <= 575; y += 5) {
-    grid += `<span class="tl-vline" style="left:${tlX(y)}px"></span>`;
-  }
-
-  const band = `<span class="tl-reign-band" style="left:${tlX(550)}px;width:${tlX(577) - tlX(550)}px"></span>`;
-
-  // 生命线 + 全部故事编号
-  const lanes = timelinePeople.map(p => {
-    const unknown = p.birth == null;
-    const barStart = unknown ? p.start : p.birth;
-    const barEnd = unknown ? p.end : p.death;
-    const barL = tlX(barStart);
-    const barR = tlX(barEnd);
-    const birthCap = unknown ? '生年不详' : `<b>${p.birth}</b>生`;
-    const deathCap = unknown ? '此后卒于隋' : `<b>${p.death}</b>${p.deathLabel}`;
-    const storyMarks = p.layout.items.map(s => `
-      <span class="tl-story-wrap" style="left:${tlX(s.year)}px;--c:${p.color};color:${p.color}">
-        <i class="tl-story-stem" style="height:${16 + s.row * 20}px"></i>
-        <button class="tl-story" style="top:${68 + s.row * 20}px"
-          data-person="${p.id}" data-story="${s.idx}"
-          title="${s.year}年 · ${s.title}"
-          aria-label="${p.name}故事${s.n}：${s.title}">${s.n}</button>
-      </span>`).join('');
-    return `
-      <div class="tl-lane" style="height:${p.layout.laneH}px">
-        <span class="tl-bar${unknown ? ' dashed' : ''}" style="left:${barL}px;width:${barR - barL}px;background:linear-gradient(90deg,${p.color},${p.color}b3)"></span>
-        <span class="tl-endpoint${unknown ? ' hollow' : ''}" style="left:${barL}px;background:${p.color}"></span>
-        <span class="tl-endpoint${unknown ? ' hollow' : ''}" style="left:${barR}px;background:${p.color}"></span>
-        <span class="tl-cap birth" style="left:${barL}px">${birthCap}</span>
-        <span class="tl-cap death" style="left:${barR}px">${deathCap}</span>
-        ${storyMarks}
-      </div>`;
-  }).join('');
-
-  const bodyH = timelinePeople.reduce((n, p) => n + p.layout.laneH, 0);
-
-  document.getElementById('tl-canvas').innerHTML = `
-    <div class="tl-ruler" style="width:${TL_W}px">${ruler}${reignCap}</div>
-    <div class="tl-body" style="width:${TL_W}px;height:${bodyH}px">
-      ${band}${grid}${lanes}
-    </div>`;
-
-  // 故事索引
-  document.getElementById('tl-index').innerHTML = timelinePeople.map(p => `
-    <div class="tl-index-card">
-      <div class="tl-index-card-head">
-        <span class="tl-p-dot" style="background:${p.color}"></span>
-        ${p.name}
-        <span class="cnt">${p.stories.length} 个故事</span>
-      </div>
-      ${p.stories.map(s => `
-        <button class="tl-index-item" data-person="${p.id}" data-story="${s.idx}">
-          <span class="tl-index-no" style="color:${p.color}">${s.n}</span>
-          <span class="tl-index-main">
-            <span class="tl-index-title">${s.title}</span>
-            <span class="tl-index-time">${s.time}${s.approx ? `（约${s.year}年）` : ''}</span>
-          </span>
-          <span class="tl-index-arrow">›</span>
-        </button>`).join('')}
-    </div>`).join('');
-  document.getElementById('tl-index-count').textContent = `共 ${totalStories} 个 · 点击打开对应故事页`;
-
-  document.querySelectorAll('.tl-left-row').forEach(row => {
-    row.addEventListener('click', () => {
-      if (personBooks[row.dataset.id]) openStory(row.dataset.id);
-    });
-  });
-  document.querySelectorAll('.tl-story').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      openStory(btn.dataset.person, Number(btn.dataset.story));
-    });
-  });
-  document.querySelectorAll('.tl-index-item').forEach(item => {
-    item.addEventListener('click', () => {
-      openStory(item.dataset.person, Number(item.dataset.story));
-    });
-  });
+function saveChatCfg(cfg){
+  memCfg = { ...cfg };
+  try {
+    sessionStorage.setItem('beipi_agent_key', cfg.key);
+    sessionStorage.setItem('beipi_agent_base', cfg.base);
+    sessionStorage.setItem('beipi_agent_model', cfg.model);
+  } catch (e) {}
+}
+function clearChatCfg(){
+  memCfg = { key: '', base: CHAT_DEFAULTS.base, model: CHAT_DEFAULTS.model };
+  try {
+    sessionStorage.removeItem('beipi_agent_key');
+    sessionStorage.removeItem('beipi_agent_base');
+    sessionStorage.removeItem('beipi_agent_model');
+  } catch (e) {}
 }
 
-renderTimeline();
+function updateKeyBtn(){
+  const set = !!readChatCfg().key;
+  apikeyBtn.textContent = set ? 'API Key 已设置' : 'API Key';
+  apikeyBtn.classList.toggle('is-set', set);
+}
+
+function openKeyDialog(afterChatId){
+  pendingChatId = afterChatId || null;
+  const cfg = readChatCfg();
+  chatKeyInput.value = cfg.key;
+  chatBaseInput.value = cfg.base;
+  chatModelInput.value = cfg.model;
+  chatSaveBtn.textContent = pendingChatId ? '保存并开始' : '保存';
+  chatSetupMsg.textContent = 'Key 只保存在当前标签页，关闭浏览器即清除。';
+  if (!keyOverlay.open) keyOverlay.showModal();
+  setTimeout(() => chatKeyInput.focus(), 60);
+}
+
+function scrollChat(){
+  chatMsgs.scrollTop = chatMsgs.scrollHeight;
+}
+
+function addChatBubble(role, text, typing){
+  const el = document.createElement('div');
+  el.className = 'chat-msg ' + role + (typing ? ' typing' : '');
+  el.textContent = text;
+  chatMsgs.appendChild(el);
+  scrollChat();
+  return el;
+}
+
+function renderChat(){
+  const agent = AGENTS[chatAgentId];
+  const hist = chatHistories[chatAgentId] || [];
+  chatMsgs.innerHTML = '';
+  addChatBubble('ai', agent.opening);
+  hist.forEach(m => addChatBubble(m.role === 'user' ? 'user' : 'ai', m.content));
+  if (!hist.length) {
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-starters';
+    agent.starters.forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chat-starter';
+      b.textContent = s;
+      b.addEventListener('click', () => { chatInput.value = s; autoGrowInput(); chatInput.focus(); });
+      wrap.appendChild(b);
+    });
+    chatMsgs.appendChild(wrap);
+    scrollChat();
+  }
+}
+
+function showChat(){
+  chatMsgs.hidden = false;
+  chatForm.hidden = false;
+  renderChat();
+  setTimeout(() => chatInput.focus(), 60);
+}
+
+function openChat(id){
+  if (!AGENTS[id]) return;
+  chatAgentId = id;
+  const agent = AGENTS[id];
+  chatAvatar.textContent = agent.char;
+  chatTitle.textContent = '与' + agent.name + '对话';
+  chatSub.textContent = agent.title + ' · AI 扮演';
+  if (!chatReturnFocus) chatReturnFocus = document.activeElement;
+  if (!readChatCfg().key) { openKeyDialog(id); return; }
+  if (!chatOverlay.open) chatOverlay.showModal();
+  showChat();
+}
+
+function apiErrorText(status, data, raw){
+  const serverMsg = data && data.error
+    ? (typeof data.error === 'string' ? data.error : (data.error.message || ''))
+    : '';
+  const detail = (serverMsg || String(raw || '').trim()).slice(0, 120);
+  if (status === 401 || status === 403) return 'API Key 无效或已过期，请点右上角「API Key」重新填写。';
+  if (status === 402) return '账户余额不足，请到服务商后台充值后再试。';
+  if (status === 429) return '请求太频繁，请稍等片刻再试。';
+  if (status >= 500) return '接口服务异常（HTTP ' + status + '）' + (detail ? '：' + detail : '') + '。可能是接口地址填错、指向的中转服务不可用，或服务商临时故障。';
+  if (status === 404) return '接口地址不存在（HTTP 404），请检查「接口地址」是否完整，例如 https://api.deepseek.com。';
+  return detail ? '请求失败（HTTP ' + status + '）：' + detail : '请求失败（HTTP ' + status + '）。';
+}
+
+async function sendChat(){
+  if (chatBusy || !chatAgentId) return;
+  const text = chatInput.value.trim();
+  if (!text) return;
+  const cfg = readChatCfg();
+  if (!cfg.key) { openKeyDialog(chatAgentId); return; }
+  const hist = chatHistories[chatAgentId] || (chatHistories[chatAgentId] = []);
+  hist.push({ role: 'user', content: text });
+  chatInput.value = '';
+  autoGrowInput();
+  chatMsgs.querySelectorAll('.chat-starters').forEach(el => el.remove());
+  addChatBubble('user', text);
+  chatBusy = true;
+  chatSend.disabled = true;
+  const typing = addChatBubble('ai', '……', true);
+  chatAbort = new AbortController();
+  try {
+    const messages = [{ role: 'system', content: AGENTS[chatAgentId].persona }].concat(hist.slice(-12));
+    const res = await fetch(cfg.base.replace(/\/+$/, '') + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify({ model: cfg.model, messages, temperature: 0.85, max_tokens: 600 }),
+      signal: chatAbort.signal
+    });
+    const raw = await res.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
+    if (!res.ok) throw new Error(apiErrorText(res.status, data, raw));
+    const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+    if (!reply) throw new Error('接口返回了空内容，请稍后再试。');
+    hist.push({ role: 'assistant', content: reply });
+    typing.classList.remove('typing');
+    typing.textContent = reply;
+  } catch (err) {
+    typing.remove();
+    if (err.name === 'AbortError') return;
+    const msg = err instanceof TypeError ? '网络请求失败：请检查网络、接口地址或跨域设置。' : (err.message || '请求失败，请稍后再试。');
+    addChatBubble('sys', msg);
+  } finally {
+    chatBusy = false;
+    chatSend.disabled = false;
+    chatAbort = null;
+    scrollChat();
+  }
+}
+
+function autoGrowInput(){
+  chatInput.style.height = 'auto';
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + 'px';
+}
+
+chatForm.addEventListener('submit', e => { e.preventDefault(); sendChat(); });
+chatInput.addEventListener('input', autoGrowInput);
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
+});
+
+chatSaveBtn.addEventListener('click', () => {
+  const key = chatKeyInput.value.trim();
+  const base = chatBaseInput.value.trim() || CHAT_DEFAULTS.base;
+  const model = chatModelInput.value.trim() || CHAT_DEFAULTS.model;
+  if (!key) { chatSetupMsg.textContent = '请先填写 API Key。'; return; }
+  if (!/^https?:\/\//i.test(base)) { chatSetupMsg.textContent = '接口地址需以 http:// 或 https:// 开头。'; return; }
+  saveChatCfg({ key, base, model });
+  updateKeyBtn();
+  const id = pendingChatId;
+  pendingChatId = null;
+  keyOverlay.close();
+  if (id) openChat(id);
+  else if (chatOverlay.open && chatAgentId) showChat();
+});
+document.getElementById('chat-clear-key').addEventListener('click', () => {
+  clearChatCfg();
+  updateKeyBtn();
+  chatSetupMsg.textContent = '已清除本标签页保存的 Key。';
+});
+document.getElementById('chat-key-btn').addEventListener('click', () => openKeyDialog());
+apikeyBtn.addEventListener('click', () => openKeyDialog());
+document.getElementById('key-close').addEventListener('click', () => keyOverlay.close());
+keyOverlay.addEventListener('click', e => { if (e.target === keyOverlay) keyOverlay.close(); });
+updateKeyBtn();
+document.getElementById('chat-close').addEventListener('click', () => chatOverlay.close());
+chatOverlay.addEventListener('click', e => { if (e.target === chatOverlay) chatOverlay.close(); });
+chatOverlay.addEventListener('close', () => {
+  if (chatAbort) chatAbort.abort();
+  chatBusy = false;
+  chatSend.disabled = false;
+  if (chatReturnFocus && chatReturnFocus.isConnected) chatReturnFocus.focus();
+  chatReturnFocus = null;
+});
+
+storyPagesEl.addEventListener('click', e => {
+  const btn = e.target.closest('[data-talk]');
+  if (btn) { e.preventDefault(); openChat(btn.dataset.talk); }
+});
 
 </script>
 
-<script>
-window.MAP_DATA={"territory":[[110.15,34.55],[110.55,35.05],[110.45,35.65],[110.35,36.35],[110.35,37.25],[110.75,38.15],[111.15,38.95],[111.35,39.65],[112.05,40.35],[112.85,40.75],[113.65,41.05],[114.55,41.25],[115.55,41.55],[116.65,41.45],[117.65,41.35],[118.65,41.05],[119.45,40.55],[119,39.95],[118.35,39.25],[117.75,38.95],[117.9,38.35],[118.45,38.05],[118.95,37.85],[118.75,37.15],[119.55,37.05],[120.75,37.55],[122.15,37.3],[122.35,36.9],[121.45,36.65],[120.35,36.05],[119.65,35.15],[120.15,34.35],[120.45,33.55],[120.25,32.65],[119.45,32.25],[118.45,32.15],[117.55,32.35],[116.75,32.55],[115.85,32.35],[114.95,32.15],[114.15,32.25],[113.55,32.75],[113.05,33.35],[112.55,33.95],[112.05,34.25],[111.25,34.45]],"people":[{"id":"gaohuan","name":"高欢","role":"东魏权臣（对比）","color":"#6f8f4a","dash":true,"pts":[{"y":"496","pl":"怀朔镇","lon":110.15,"lat":41.15,"ev":"生于六镇军人家庭","ap":true},{"y":"525","pl":"怀朔镇","lon":110.15,"lat":41.15,"ev":"六镇起义，辗转投杜洛周、葛荣","ap":true},{"y":"528","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"降尔朱荣，为其部将","ap":true},{"y":"531","pl":"信都","lon":115.58,"lat":37.55,"ev":"信都起兵，讨尔朱氏"},{"y":"532","pl":"韩陵","lon":114.35,"lat":36.15,"ev":"韩陵之战大破尔朱氏，入洛阳"},{"y":"534","pl":"邺城","lon":114.62,"lat":36.33,"ev":"立孝静帝，迁都邺，东魏始"},{"y":"537","pl":"沙苑","lon":109.95,"lat":34.75,"ev":"沙苑之战，攻西魏大败"},{"y":"543","pl":"邙山","lon":112.42,"lat":34.72,"ev":"邙山之战大破宇文泰"},{"y":"546","pl":"玉壁","lon":110.98,"lat":35.6,"ev":"攻玉壁不克，死伤惨重"},{"y":"547","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"病卒于晋阳"}]},{"id":"gaocheng","name":"高澄","role":"文襄帝（追尊）","color":"#a8823f","pts":[{"y":"521","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"出生（约）","ap":true},{"y":"534","pl":"邺城","lon":114.62,"lat":36.33,"ev":"入朝辅政"},{"y":"547","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"继掌东魏朝政"},{"y":"548","pl":"涡阳","lon":116.55,"lat":33.25,"ev":"遣慕容绍宗破侯景"},{"y":"549","pl":"邺城","lon":114.62,"lat":36.33,"ev":"遇刺身亡"}]},{"id":"gaoyang","name":"高洋","role":"文宣帝","color":"#2f6690","pts":[{"y":"526","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"出生"},{"y":"549","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"继掌朝政"},{"y":"550","pl":"邺城","lon":114.62,"lat":36.33,"ev":"受禅建齐"},{"y":"553","pl":"塞北","lon":116.2,"lat":41.6,"ev":"北伐柔然、契丹","ap":true},{"y":"555","pl":"幽州北","lon":116,"lat":40.6,"ev":"修筑长城"},{"y":"558","pl":"邺城","lon":114.62,"lat":36.33,"ev":"铁笼火焚高浚、高涣，毁西门豹祠"},{"y":"559","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"酗酒暴崩"}]},{"id":"gaozhan","name":"高湛","role":"武成帝","color":"#c9762f","pts":[{"y":"537","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"出生（约）","ap":true},{"y":"561","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"即位"},{"y":"562","pl":"邺城","lon":114.62,"lat":36.33,"ev":"娄太后丧，登台作乐"},{"y":"563","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"击退周、突厥联军"},{"y":"564","pl":"洛阳","lon":112.45,"lat":34.62,"ev":"洛阳大捷"},{"y":"565","pl":"邺城","lon":114.62,"lat":36.33,"ev":"禅位高纬"},{"y":"568","pl":"邺城","lon":114.62,"lat":36.33,"ev":"崩"}]},{"id":"gaowei","name":"高纬","role":"后主","color":"#a12b2b","pts":[{"y":"556","pl":"邺城","lon":114.62,"lat":36.33,"ev":"出生"},{"y":"565","pl":"邺城","lon":114.62,"lat":36.33,"ev":"即位"},{"y":"571","pl":"邺城","lon":114.62,"lat":36.33,"ev":"诱杀高俨"},{"y":"572","pl":"邺城","lon":114.62,"lat":36.33,"ev":"杀斛律光"},{"y":"573","pl":"邺城","lon":114.62,"lat":36.33,"ev":"赐死高长恭，杀崔季舒等六人"},{"y":"576","pl":"平阳","lon":111.52,"lat":36.09,"ev":"周军攻平阳，齐军溃"},{"y":"576","pl":"晋阳","lon":112.55,"lat":37.87,"ev":"晋阳失守，奔邺"},{"y":"577","pl":"邺城","lon":114.62,"lat":36.33,"ev":"邺城陷，出逃被俘"},{"y":"577","pl":"长安","lon":108.94,"lat":34.27,"ev":"被押送长安，北齐亡"}]},{"id":"gaochuo","name":"高绰","role":"南阳王","color":"#6b5b95","pts":[{"y":"556","pl":"邺城","lon":114.62,"lat":36.33,"ev":"出生"},{"y":"约570","pl":"定州","lon":114.99,"lat":38.52,"ev":"任定州刺史，纵狗噬人、夺婴喂狗","ap":true},{"y":"573","pl":"邺城","lon":114.62,"lat":36.33,"ev":"入朝献蝎盆"},{"y":"574","pl":"邺城","lon":114.62,"lat":36.33,"ev":"与高纬相扑，被扼杀"}]}]};
-(function(){
-  const svg = document.getElementById('beipi-map');
-  if (!svg || !window.MAP_BASE || !window.MAP_DATA) return;
-  const W = 900, H = 760, PAD = 18;
-  const B = { lon0: 107.4, lon1: 123.7, lat0: 30.3, lat1: 43.0 };
-  const cos = Math.cos(((B.lat0 + B.lat1) / 2) * Math.PI / 180);
-  const k = Math.min((W - PAD * 2) / ((B.lon1 - B.lon0) * cos), (H - PAD * 2) / (B.lat1 - B.lat0));
-  const ox = (W - (B.lon1 - B.lon0) * cos * k) / 2;
-  const oy = (H - (B.lat1 - B.lat0) * k) / 2;
-  const X = lon => (lon - B.lon0) * cos * k + ox;
-  const Y = lat => (B.lat1 - lat) * k + oy;
-
-  const provinceD = window.MAP_BASE.provinces.map(p =>
-    p.g.map(poly => poly.map(ring =>
-      'M' + ring.map(([lo, la]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L') + 'Z'
-    ).join('')).join('')
-  ).join('');
-  document.getElementById('mp-provinces').innerHTML = '<path class="mp-prov" d="' + provinceD + '"/>';
-  document.getElementById('mp-territory').innerHTML =
-    '<path class="mp-terr" d="M' + window.MAP_DATA.territory.map(([lo, la]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L') + 'Z"/>';
-
-  const CITIES = [
-    { n: '邺城', lon: 114.62, lat: 36.33, dx: 46, dy: 30 },
-    { n: '晋阳', lon: 112.55, lat: 37.87, dx: -24, dy: -18, anchor: 'end' },
-    { n: '洛阳', lon: 112.45, lat: 34.62, dx: 20, dy: 16 },
-    { n: '平阳', lon: 111.52, lat: 36.09, dx: -18, dy: -8, anchor: 'end' },
-    { n: '定州', lon: 114.99, lat: 38.52, dx: 22, dy: -10 },
-    { n: '长安', lon: 108.94, lat: 34.27, dx: -18, dy: 8, anchor: 'end' }
-  ];
-  document.getElementById('mp-cities').innerHTML = CITIES.map(c =>
-    '<text class="mp-city" x="' + (X(c.lon) + c.dx) + '" y="' + (Y(c.lat) + c.dy) + '"' + (c.anchor ? ' text-anchor="' + c.anchor + '"' : '') + '>' + c.n + '</text>'
-  ).join('');
-
-  const routeG = document.getElementById('mp-routes');
-  const markG = document.getElementById('mp-markers');
-  const tip = document.getElementById('mp-tip');
-
-  window.MAP_DATA.people.forEach((p, pi) => {
-    // 同一坐标的多个事件按“人物方向 + 小扇形”散开，避免完全重叠
-    const groups = {};
-    p.pts.forEach(pt => {
-      const key = Math.round(X(pt.lon)) + ',' + Math.round(Y(pt.lat));
-      (groups[key] = groups[key] || []).push(pt);
-    });
-    const baseAng = (Math.PI * 2 * pi) / window.MAP_DATA.people.length;
-    const pos = p.pts.map(pt => {
-      const key = Math.round(X(pt.lon)) + ',' + Math.round(Y(pt.lat));
-      const g = groups[key], i = g.indexOf(pt);
-      if (g.length < 2) return { x: X(pt.lon), y: Y(pt.lat) };
-      // 以城市为起点，沿该人物固定方向伸出一条短“枝”，枝上依次排列事件点
-      const along = 26;
-      const off = (i - (g.length - 1) / 2) * 14;
-      const cx = X(pt.lon) + Math.cos(baseAng) * along;
-      const cy = Y(pt.lat) + Math.sin(baseAng) * along;
-      return { x: cx - Math.sin(baseAng) * off, y: cy + Math.cos(baseAng) * off };
-    });
-
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    line.setAttribute('points', pos.map(q => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' '));
-    line.setAttribute('class', 'mp-route');
-    line.setAttribute('stroke', p.color);
-    if (p.dash) line.setAttribute('stroke-dasharray', '6 4');
-    const gRoute = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    gRoute.setAttribute('class', 'mp-person');
-    gRoute.dataset.p = p.id;
-    gRoute.style.setProperty('--c', p.color);
-    gRoute.appendChild(line);
-    routeG.appendChild(gRoute);
-
-    const gMark = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    gMark.setAttribute('class', 'mp-person');
-    gMark.dataset.p = p.id;
-    gMark.style.setProperty('--c', p.color);
-    p.pts.forEach((pt, i) => {
-      const q = pos[i];
-      const mk = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      mk.setAttribute('class', 'mp-mk');
-      mk.dataset.p = p.id;
-      mk.dataset.i = i;
-      mk.setAttribute('transform', 'translate(' + q.x.toFixed(1) + ',' + q.y.toFixed(1) + ')');
-      mk.innerHTML = '<circle r="7.5"/><text>' + (i + 1) + '</text>';
-      mk.addEventListener('click', () => select(p.id, i));
-      gMark.appendChild(mk);
-    });
-    markG.appendChild(gMark);
-  });
-
-  function select(pid, i) {
-    const p = window.MAP_DATA.people.find(x => x.id === pid);
-    if (!p) return;
-    const pt = p.pts[i];
-    tip.innerHTML = '<b>' + pt.y + ' 年 · ' + pt.pl + ' · ' + p.name + '</b><span>' + pt.ev + '</span>';
-    document.querySelectorAll('.mp-mk.on').forEach(el => el.classList.remove('on'));
-    const mk = document.querySelector('.mp-mk[data-p="' + pid + '"][data-i="' + i + '"]');
-    if (mk) mk.classList.add('on');
-  }
-
-  document.querySelectorAll('.mp-row').forEach(row => {
-    row.addEventListener('click', () => {
-      select(row.dataset.p, Number(row.dataset.i));
-      svg.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  });
-
-  const chipsAll = document.querySelector('.mp-chip[data-p="all"]');
-  function showOnly(id) {
-    document.querySelectorAll('.mp-chip').forEach(c => c.classList.toggle('off', id !== 'all' && c.dataset.p !== id && c.dataset.p !== 'all'));
-    document.querySelectorAll('.mp-person').forEach(g => {
-      g.classList.toggle('off', id !== 'all' && g.dataset.p !== id);
-    });
-    chipsAll.classList.toggle('on', id === 'all');
-  }
-  document.querySelectorAll('.mp-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const id = chip.dataset.p;
-      const alone = id !== 'all' && !chip.classList.contains('off');
-      showOnly(alone ? id : 'all');
-    });
-  });
-
-  // 手机端图例说明
-  if (window.innerWidth < 560) tip.innerHTML = '<b>点击圆点</b><span>查看年份、地点与事件</span>';
-})();
-</script>
 </body>
 </html>
