@@ -242,7 +242,7 @@
 
       <div class="ui-settings-body">
         <section class="ui-tab-pane" data-ui-pane="themes" role="tabpanel">
-          <p class="ui-pane-lead">切换主题会同时换背景和界面配色。主站、人物故事、讲解石与《越过宫门》共用你的选择。</p>
+          <p class="ui-pane-lead">切换主题会同时换背景和界面配色。主站、北齐人物子站、讲解石与《越过宫门》共用你的选择。</p>
           <fieldset class="ui-theme-options">
             <legend>选择主题（共 9 款）</legend>
             <div class="ui-theme-grid">${allThemeCards}</div>

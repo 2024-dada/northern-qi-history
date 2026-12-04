@@ -628,12 +628,11 @@ window.RESEARCH = {
   const data=window.RESEARCH, dialog=document.querySelector('#detail-dialog'), body=document.querySelector('#dialog-body');
   const numberedSections=[
     ['.visit-guide > .eyebrow','1'],
-    ['.family-stories .eyebrow','4'],
-    ['.violence-gallery .eyebrow','5'],
+    ['.violence-gallery .eyebrow','4'],
     ['.orientation > .eyebrow','2'],
     ['.chapter-rail > .eyebrow','3'],
-    ['.exploration .explore-heading .eyebrow','6'],
-    ['.sources > .eyebrow','7']
+    ['.exploration .explore-heading .eyebrow','5'],
+    ['.sources > .eyebrow','6']
   ];
   for(const [selector,number] of numberedSections){const label=document.querySelector(selector);if(!label||label.querySelector('.section-index'))continue;const index=document.createElement('span');index.className='section-index';index.textContent=number;index.setAttribute('aria-hidden','true');label.prepend(index);}
   const escape=(value)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1402,7 +1401,7 @@ window.RESEARCH = {
 
       <div class="ui-settings-body">
         <section class="ui-tab-pane" data-ui-pane="themes" role="tabpanel">
-          <p class="ui-pane-lead">切换主题会同时换背景和界面配色。主站、人物故事、讲解石与《越过宫门》共用你的选择。</p>
+          <p class="ui-pane-lead">切换主题会同时换背景和界面配色。主站、北齐人物子站、讲解石与《越过宫门》共用你的选择。</p>
           <fieldset class="ui-theme-options">
             <legend>选择主题（共 9 款）</legend>
             <div class="ui-theme-grid">${allThemeCards}</div>

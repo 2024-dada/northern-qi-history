@@ -3,12 +3,11 @@
   const data=window.RESEARCH, dialog=document.querySelector('#detail-dialog'), body=document.querySelector('#dialog-body');
   const numberedSections=[
     ['.visit-guide > .eyebrow','1'],
-    ['.family-stories .eyebrow','4'],
-    ['.violence-gallery .eyebrow','5'],
+    ['.violence-gallery .eyebrow','4'],
     ['.orientation > .eyebrow','2'],
     ['.chapter-rail > .eyebrow','3'],
-    ['.exploration .explore-heading .eyebrow','6'],
-    ['.sources > .eyebrow','7']
+    ['.exploration .explore-heading .eyebrow','5'],
+    ['.sources > .eyebrow','6']
   ];
   for(const [selector,number] of numberedSections){const label=document.querySelector(selector);if(!label||label.querySelector('.section-index'))continue;const index=document.createElement('span');index.className='section-index';index.textContent=number;index.setAttribute('aria-hidden','true');label.prepend(index);}
   const escape=(value)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

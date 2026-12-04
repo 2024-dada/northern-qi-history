@@ -38,7 +38,7 @@ if ([regex]::IsMatch($html, $bootstrapPattern)) {
 
 $resources = "<link rel=`"stylesheet`" href=`"bundle.css?v=$Version`">`n<script src=`"bundle.js?v=$Version`" defer></script>`n"
 $html = $html.Replace('</head>', "$resources</head>")
-$html = [regex]::Replace($html, '((?:survival|lecture-stone|webpage/index)\.html\?v=)[^"#]+', ('${1}' + $Version))
+$html = [regex]::Replace($html, '((?:survival|lecture-stone)\.html\?v=)[^"#]+', ('${1}' + $Version))
 [IO.File]::WriteAllText($htmlPath, $html, [Text.UTF8Encoding]::new($false))
 
 $survivalHtmlPath = Join-Path $root 'survival.html'
@@ -46,7 +46,7 @@ $survivalHtml = [IO.File]::ReadAllText($survivalHtmlPath, [Text.Encoding]::UTF8)
 $survivalHtml = [regex]::Replace($survivalHtml, '(survival(?:\.css|-game-data\.js|-engine\.js|-hazards\.js|-audio\.js|\.js)\?v=)[^"#]+', ('${1}' + $Version))
 [IO.File]::WriteAllText($survivalHtmlPath, $survivalHtml, [Text.UTF8Encoding]::new($false))
 
-foreach ($page in @('survival.html', 'lecture-stone.html', 'webpage/index.html')) {
+foreach ($page in @('survival.html', 'lecture-stone.html')) {
   $pagePath = Join-Path $root $page
   $pageHtml = [IO.File]::ReadAllText($pagePath, [Text.Encoding]::UTF8)
   $pageHtml = [regex]::Replace($pageHtml, '((?:theme(?:-landscapes)?\.css|theme\.js|surfaces\.css|polish\.css|stage-bg\.(?:css|js)|ai-help\.(?:css|js))\?v=)[^"#]+', ('${1}' + $Version))
