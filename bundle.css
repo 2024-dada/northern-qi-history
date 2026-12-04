@@ -1007,7 +1007,7 @@ html[data-ui-theme=mural] body.has-sidebar {
 /* ===== theme-landscapes.css ===== */
 /* A landscape, reading sheet and accent system for each exhibit theme. */
 :root[data-ui-theme] {
-  --ui-landscape: url("assets/mineral-paper.webp");
+  --ui-landscape: url("assets/theme-ye-palace.webp");
   --ui-edge: #b17a3c;
   --ui-secondary: #27606a;
   --ui-radius: 5px;
@@ -1233,10 +1233,7 @@ html[data-ui-theme=mural] body.has-sidebar {
     background-position:right center;
   }
   .ui-theme-preview[data-theme-preview=mural] {
-    background-image:radial-gradient(ellipse at 100% 0%,#c89a4866,transparent 60%),
-      radial-gradient(ellipse at 0% 100%,#24566240,transparent 62%),url("assets/mineral-paper.webp");
-    background-blend-mode:normal,normal,multiply;
-    background-color:#eedcba;
+    background-image:url("assets/theme-ye-palace-thumb.webp");
   }
   .ui-theme-preview[data-theme-preview=paper] { background-image:url("assets/theme-ink-watchtower-thumb.webp"); }
   .ui-theme-preview[data-theme-preview=jade] { background-image:url("assets/theme-bamboo-river-thumb.webp"); }
@@ -1475,7 +1472,7 @@ html[data-ui-theme=mural] body.has-sidebar {
 
 /* Wide artwork is reserved for large viewports and high-density screens. */
 @media screen and (min-width:1660px), screen and (min-width:960px) and (min-resolution:1.5dppx) {
-  :root[data-ui-theme=mural] { --ui-landscape:url("assets/mineral-paper-wide.webp"); }
+  :root[data-ui-theme=mural] { --ui-landscape:url("assets/theme-ye-palace-wide.webp"); }
   :root[data-ui-theme=paper] { --ui-landscape:url("assets/theme-ink-watchtower-wide.webp"); }
   :root[data-ui-theme=jade] { --ui-landscape:url("assets/theme-bamboo-river-wide.webp"); }
   :root[data-ui-theme=blue] { --ui-landscape:url("assets/theme-cobalt-ridges-wide.webp"); }
@@ -2335,5 +2332,1391 @@ html[data-ui-theme] #detail-dialog .dialog-close:hover { background:color-mix(in
   .has-sidebar :is(#detail-dialog,.ui-settings-dialog,.ai-help-dialog) {
     outline:1px solid color-mix(in srgb,var(--ui-edge) 55%,transparent);
     outline-offset:3px;
+  }
+}
+
+
+/* ==========================================================================
+   2026-11 Grand Upgrade:
+   1) Museum Exhibition Aesthetics & Editorial Craftsmanship
+   2) Unified 4-Tab Settings & Multi-Tier Graphics Quality Engine
+   3) Streamlined Concise Browsing, Progressive Disclosure & Sidebar Calm
+   4) GPU Compositing & Layout Containment Smoothness
+   ========================================================================== */
+
+/* ---------- A. Unified Settings Center (4-Tab Gallery & Controls) ---------- */
+@media screen {
+  .ui-settings-dialog {
+    width: min(780px, calc(100% - 24px));
+    max-height: min(88dvh, 820px);
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--ui-edge, #b17a3c) 55%, var(--ui-line));
+    border-top: 3px solid var(--ui-accent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, #fff 45%, transparent) inset,
+      0 32px 96px -20px rgb(8 12 16 / 62%);
+  }
+  .ui-settings-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .ui-settings-topbar {
+    flex: 0 0 auto;
+    padding: 20px 26px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-line) 80%, transparent);
+    background: color-mix(in srgb, var(--ui-surface) 94%, var(--ui-tint));
+  }
+  .ui-settings-heading {
+    align-items: center;
+  }
+  .ui-settings-dialog h2 {
+    font-family: var(--serif);
+    font-size: clamp(22px, 2.6vw, 27px);
+    letter-spacing: .04em;
+    line-height: 1.3;
+  }
+  .ui-settings-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    padding: 0;
+    background: color-mix(in srgb, var(--ui-tint) 65%, transparent);
+    transition: background-color .18s, color .18s, transform .18s;
+  }
+  .ui-settings-close:hover {
+    background: color-mix(in srgb, var(--ui-accent) 15%, var(--ui-tint));
+    color: var(--ui-accent);
+  }
+  .ui-settings-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 14px !important;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 32%, var(--ui-line));
+    background: color-mix(in srgb, var(--ui-surface) 80%, var(--ui-tint));
+    font-size: 12px !important;
+    color: var(--ui-ink) !important;
+    letter-spacing: .03em;
+  }
+  .ui-settings-live-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 22%, transparent);
+  }
+  .ui-settings-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -4px -1px;
+    padding: 0 4px;
+  }
+  .ui-settings-tabs::-webkit-scrollbar { display: none; }
+  .ui-settings-tabs button {
+    position: relative;
+    padding: 10px 15px 11px;
+    border: 0;
+    border-bottom: 2.5px solid transparent;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: var(--ui-muted);
+    font: 600 13.5px/1.3 var(--sans);
+    letter-spacing: .03em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .18s, background-color .18s, border-color .18s;
+  }
+  .ui-settings-tabs button:hover {
+    color: var(--ui-ink);
+    background: color-mix(in srgb, var(--ui-tint) 45%, transparent);
+  }
+  .ui-settings-tabs button.is-active {
+    color: var(--ui-accent);
+    border-bottom-color: var(--ui-accent);
+    background: color-mix(in srgb, var(--ui-surface) 65%, transparent);
+  }
+
+  .ui-settings-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 26px 22px;
+  }
+  .ui-pane-lead {
+    margin: 0 0 16px !important;
+    font-size: 13.5px !important;
+    line-height: 1.75 !important;
+    color: var(--ui-muted) !important;
+  }
+  .ui-theme-options legend,
+  .ui-quality-options legend,
+  .ui-seg-field legend {
+    font: 600 12.5px/1.4 var(--sans);
+    letter-spacing: .06em;
+    color: var(--ui-ink);
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .ui-theme-options-sub {
+    margin-top: 18px;
+  }
+  .ui-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ui-settings-dialog .ui-theme-choice {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--ui-line) 88%, transparent);
+    background: color-mix(in srgb, var(--ui-surface) 88%, var(--ui-bg));
+    transition: transform .18s var(--qi-ease), border-color .18s, box-shadow .18s;
+  }
+  .ui-settings-dialog .ui-theme-choice:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-line));
+    box-shadow: var(--qi-shadow-soft);
+  }
+  .ui-settings-dialog .ui-theme-choice:has(input:checked) {
+    padding: 8px;
+    border: 2px solid var(--ui-accent);
+    background: color-mix(in srgb, var(--ui-tint) 72%, var(--ui-surface));
+  }
+  .ui-settings-dialog .ui-theme-preview {
+    flex: none;
+    width: 100%;
+    min-height: 64px;
+    border-radius: 5px;
+  }
+  .ui-theme-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #fff8ee;
+    background: rgb(16 18 20 / 62%);
+    backdrop-filter: blur(4px);
+  }
+  .ui-settings-dialog .ui-theme-copy strong {
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .ui-settings-dialog .ui-theme-copy small {
+    font-size: 11.5px;
+    line-height: 1.55;
+    margin-top: 2px;
+  }
+  .ui-settings-dialog .ui-theme-selected {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--ui-accent);
+    color: var(--ui-on-accent);
+    box-shadow: 0 2px 6px #0005;
+  }
+
+  .ui-quality-options,
+  .ui-seg-field {
+    border: 0;
+    margin: 0 0 16px;
+    padding: 0;
+    min-width: 0;
+  }
+  .ui-quality-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ui-quality-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 15px;
+    border: 1px solid var(--ui-line);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ui-surface) 88%, var(--ui-bg));
+    cursor: pointer;
+    transition: border-color .18s, background-color .18s, transform .18s;
+  }
+  .ui-quality-card input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .ui-quality-card:hover {
+    border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-line));
+  }
+  .ui-quality-card:has(input:checked) {
+    border: 2px solid var(--ui-accent);
+    padding: 12px 14px;
+    background: color-mix(in srgb, var(--ui-tint) 76%, var(--ui-surface));
+  }
+  .ui-quality-card:has(input:focus-visible),
+  .ui-seg-item:has(input:focus-visible) {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+  }
+  .ui-quality-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ui-quality-head strong {
+    font-family: var(--serif);
+    font-size: 16.5px;
+    color: var(--ui-ink);
+  }
+  .ui-quality-head em {
+    font-style: normal;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-tint));
+    color: var(--ui-accent);
+    font-weight: 600;
+  }
+  .ui-quality-card small {
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--ui-muted);
+  }
+
+  .ui-inline-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .ui-seg-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 7px;
+  }
+  .ui-seg-item {
+    position: relative;
+    display: flex;
+    cursor: pointer;
+  }
+  .ui-seg-item input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .ui-seg-item > span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 9px 11px;
+    border: 1px solid var(--ui-line);
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--ui-surface) 88%, var(--ui-bg));
+    transition: border-color .16s, background-color .16s;
+  }
+  .ui-seg-item:hover > span {
+    border-color: color-mix(in srgb, var(--ui-accent) 50%, var(--ui-line));
+  }
+  .ui-seg-item input:checked + span {
+    border-color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1px var(--ui-accent);
+    background: color-mix(in srgb, var(--ui-tint) 75%, var(--ui-surface));
+  }
+  .ui-seg-item strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    line-height: 1.35;
+  }
+  .ui-seg-item input:checked + span strong {
+    color: var(--ui-accent);
+  }
+  .ui-seg-item small {
+    font-size: 11px;
+    color: var(--ui-muted);
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+
+  .ui-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ui-preset-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 14px 15px;
+    text-align: left;
+    border: 1px solid var(--ui-line);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ui-surface) 90%, var(--ui-bg));
+    color: var(--ui-ink);
+    cursor: pointer;
+    transition: transform .18s var(--qi-ease), border-color .18s, box-shadow .18s;
+  }
+  .ui-preset-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ui-accent);
+    box-shadow: var(--qi-shadow-soft);
+  }
+  .ui-preset-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: color-mix(in srgb, var(--ui-tint) 85%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent);
+  }
+  .ui-preset-card strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ui-ink);
+  }
+  .ui-preset-card small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ui-muted);
+  }
+  .ui-Quick-tips {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--ui-line) 80%, transparent);
+    background: color-mix(in srgb, var(--ui-tint) 50%, var(--ui-surface));
+  }
+  .ui-Quick-tips h3 {
+    margin: 0 0 8px;
+    font: 600 13px/1.4 var(--sans);
+    color: var(--ui-ink);
+  }
+  .ui-Quick-tips ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ui-muted);
+  }
+  .ui-Quick-tips kbd {
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--ui-line);
+    background: var(--ui-surface);
+    font-size: 11.5px;
+    color: var(--ui-ink);
+  }
+
+  .ui-settings-footer {
+    flex: 0 0 auto;
+    padding: 13px 26px;
+    border-top: 1px solid color-mix(in srgb, var(--ui-line) 80%, transparent);
+    background: color-mix(in srgb, var(--ui-surface) 94%, var(--ui-tint));
+    flex-wrap: wrap;
+  }
+  .ui-settings-dialog .ui-settings-status {
+    margin: 0 !important;
+    min-height: 0 !important;
+    font-size: 12px !important;
+    flex: 1 1 200px;
+  }
+  .ui-settings-actions {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+  }
+  .ui-settings-footer button {
+    min-height: 38px;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .ui-settings-topbar { padding: 16px 16px 0; }
+    .ui-settings-body { padding: 16px; }
+    .ui-settings-footer { padding: 12px 16px; }
+    .ui-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ui-quality-grid,
+    .ui-inline-controls,
+    .ui-preset-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 440px) {
+    .ui-theme-grid { grid-template-columns: 1fr; }
+  }
+}
+
+/* ---------- B. Multi-Tier Visual Quality, Background Intensity & Typography Preferences ---------- */
+@media screen {
+  /* 1. Ultra Quality: Force 2K wide handscrolls, crisp geometric SVG anti-aliasing & specular museum sheen */
+  :root[data-ui-quality=ultra][data-ui-theme=mural] { --ui-landscape: url("assets/theme-ye-palace-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=paper] { --ui-landscape: url("assets/theme-ink-watchtower-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=jade] { --ui-landscape: url("assets/theme-bamboo-river-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=blue] { --ui-landscape: url("assets/theme-cobalt-ridges-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=night] { --ui-landscape: url("assets/theme-palace-nocturne-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=amber] { --ui-landscape: url("assets/theme-amber-gate-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=frost] { --ui-landscape: url("assets/theme-frost-plum-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=cyber] { --ui-landscape: url("assets/theme-neon-city-wide.webp"); }
+  :root[data-ui-quality=ultra][data-ui-theme=pets] { --ui-landscape: url("assets/theme-corgi-cat-wide.webp"); }
+
+  html[data-ui-quality=ultra] svg {
+    shape-rendering: geometricPrecision;
+    text-rendering: geometricPrecision;
+  }
+  html[data-ui-quality=ultra] :is(#detail-dialog, .ui-settings-dialog, .ai-help-dialog)::backdrop {
+    backdrop-filter: blur(10px) saturate(1.12);
+  }
+  html[data-ui-quality=ultra] .has-sidebar :is(.chapter, .orientation, .case-preview, .violence-gallery, .sources, .glossary) {
+    box-shadow:
+      0 1px 0 color-mix(in srgb, #fff 68%, transparent) inset,
+      0 0 0 1px color-mix(in srgb, var(--ui-edge, #b17a3c) 16%, transparent) inset,
+      0 22px 52px -26px color-mix(in srgb, var(--ui-ink) 32%, transparent);
+  }
+
+  /* 2. High / Balanced / Saver GPU Overdraw Elimination:
+     Stop re-compositing full 2K WebP landscapes inside dozens of small nested cards. */
+  html[data-ui-theme]:where(:not([data-ui-theme=mural])) :is(
+    .violence-card, .d-card, .case-summary-grid article, .sources li,
+    .visit-guide li a, .case-preview ol li a, .timeline-panel,
+    .network-detail, .quote-panel, .comparison article, .section-task,
+    .reading-conclusion, .qi-companion :is(.node, .s-quote, .tl-index-card)
+  ) {
+    background-image: linear-gradient(148deg,
+      color-mix(in srgb, var(--ui-surface) 96%, transparent),
+      color-mix(in srgb, var(--ui-tint) 66%, var(--ui-surface)));
+  }
+
+  html[data-ui-quality=balanced] :is(dialog::backdrop, .sidebar-backdrop, .survival-overlay, .detail-contents) {
+    backdrop-filter: none !important;
+  }
+  html[data-ui-quality=balanced] .scene-motes {
+    display: none;
+  }
+
+  html[data-ui-quality=saver] body::before {
+    display: none !important;
+  }
+  html[data-ui-quality=saver] :is(body.has-sidebar, body.qi-companion, body.lecture-page, body.survival-page) {
+    background: var(--ui-bg) !important;
+  }
+  html[data-ui-quality=saver] .has-sidebar :is(
+    .chapter, .orientation, .sources, .royal-dossier, .violence-gallery,
+    .visit-guide, .family-stories, .case-preview, .site-header, .glossary
+  ),
+  html[data-ui-quality=saver] :is(#detail-dialog, .ui-settings-dialog, .ai-help-dialog, .survival-side-card, .lecture-page main) {
+    background-image: none !important;
+    background-color: var(--ui-surface) !important;
+    box-shadow: none !important;
+  }
+  html[data-ui-quality=saver] .has-sidebar .exploration {
+    background-image: none !important;
+    background-color: var(--ui-explore) !important;
+  }
+  html[data-ui-quality=saver] :is(dialog::backdrop, .sidebar-backdrop, .survival-overlay, .detail-contents) {
+    backdrop-filter: none !important;
+  }
+  html[data-ui-quality=saver] :is(.scene-motes, .v-blood-haze) {
+    display: none !important;
+  }
+  html[data-ui-quality=saver] :is(.v-trail) {
+    mix-blend-mode: normal;
+  }
+
+  /* 3. Background Artwork Intensity (subtle / normal / vivid) */
+  html[data-ui-bg=subtle]:where(:not([data-ui-theme=mural])) :is(body.has-sidebar, body.qi-companion)::before,
+  html[data-ui-bg=subtle] :is(body.lecture-page, body.survival-page)::before {
+    background-image: linear-gradient(108deg,
+      color-mix(in srgb, var(--ui-bg) 97%, transparent),
+      color-mix(in srgb, var(--ui-bg) 82%, transparent) 75%,
+      color-mix(in srgb, var(--ui-bg) 88%, transparent)), var(--ui-landscape);
+  }
+  html[data-ui-bg=subtle][data-ui-theme=mural] :is(body.has-sidebar, body.qi-companion, body.lecture-page)::before {
+    opacity: .42;
+  }
+  html[data-ui-bg=vivid]:where(:not([data-ui-theme=mural])) :is(body.has-sidebar, body.qi-companion)::before,
+  html[data-ui-bg=vivid] :is(body.lecture-page, body.survival-page)::before {
+    background-image: linear-gradient(108deg,
+      color-mix(in srgb, var(--ui-bg) 84%, transparent),
+      color-mix(in srgb, var(--ui-bg) 8%, transparent) 72%,
+      color-mix(in srgb, var(--ui-bg) 24%, transparent)), var(--ui-landscape);
+  }
+  html[data-ui-bg=vivid] .has-sidebar :is(.chapter, .orientation, .case-preview, .visit-guide, .family-stories, .sources, .glossary) {
+    --ui-sheet: color-mix(in srgb, var(--ui-surface) 91%, transparent);
+  }
+
+  /* 4. Paper Grain Toggle */
+  html[data-ui-texture=off] {
+    --paper-grain: none !important;
+  }
+
+  /* 5. Font Scale (4 Tiers) & Font Style (Editorial / Classic Serif / Modern Sans) */
+  html[data-ui-font-scale=compact] { font-size: 94%; }
+  html[data-ui-font-scale=normal] { font-size: 100%; }
+  html[data-ui-font-scale=comfort] { font-size: 107.5%; }
+  html[data-ui-font-scale=large] { font-size: 116%; }
+
+  html[data-ui-font-scale=comfort] .has-sidebar :is(.section-intro, .section-task, .interpretation, .timeline-panel p:not(.eyebrow), .network-detail > p:not(.eyebrow), .comparison article > p:not(.eyebrow), .takeaways p, #dialog-body p) {
+    font-size: 16px;
+    line-height: 2.05;
+  }
+  html[data-ui-font-scale=compact] .has-sidebar :is(.section-intro, .section-task, .interpretation, .timeline-panel p:not(.eyebrow), .network-detail > p:not(.eyebrow)) {
+    font-size: 14px;
+    line-height: 1.88;
+  }
+
+  html[data-ui-font-style=classic] body {
+    font-family: var(--serif);
+    letter-spacing: .015em;
+  }
+  html[data-ui-font-style=classic] .has-sidebar :is(.section-intro, .section-task, .interpretation, .timeline-panel p:not(.eyebrow), .network-detail > p:not(.eyebrow), .comparison article > p:not(.eyebrow), #dialog-body p) {
+    line-height: 2.08;
+  }
+  html[data-ui-font-style=modern] :is(h1, h2, h3, h4, blockquote, .ft-person span, .case-preview strong) {
+    font-family: var(--sans);
+    font-weight: 600;
+  }
+
+  /* 6. Enhanced Contrast & Clean Annotations */
+  html[data-ui-contrast=high] {
+    --ui-muted: color-mix(in srgb, var(--ui-ink) 84%, var(--ui-bg));
+    --ui-line: color-mix(in srgb, var(--ui-ink) 38%, var(--ui-bg));
+  }
+  html[data-ui-annotations=clean] :is(.qi-term, .qi-person) {
+    text-decoration-color: transparent;
+  }
+  html[data-ui-annotations=clean] :is(.qi-term, .qi-person):is(:hover, :focus-visible, [aria-expanded=true]) {
+    color: var(--ui-accent);
+    text-decoration-color: currentColor;
+  }
+
+  /* 7. Motion Levels */
+  html[data-ui-motion=off] *,
+  html[data-ui-motion=off] *::before,
+  html[data-ui-motion=off] *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+  html[data-ui-motion=calm] .has-sidebar .court-hero :is(picture, img) {
+    transform: none !important;
+  }
+}
+
+/* ---------- C. Museum Exhibition Craftsmanship & Top Floating Quick-Bar ---------- */
+@media screen {
+  /* Carved cinnabar lacquer seal */
+  .seal {
+    border-radius: 4px;
+    border: 2px solid color-mix(in srgb, var(--ui-on-accent) 75%, transparent);
+    box-shadow:
+      inset 0 0 0 2px var(--ui-accent),
+      0 6px 16px -6px color-mix(in srgb, var(--ui-accent) 60%, #000);
+    transition: transform .25s var(--qi-ease);
+  }
+  .brand:hover .seal {
+    transform: rotate(0deg) scale(1.03);
+  }
+
+  /* Top quick-access capsule bar (Desktop & Mobile) */
+  .qi-quickbar {
+    position: sticky;
+    top: 12px;
+    z-index: 16;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: 1250px;
+    margin: 12px auto -36px;
+    padding: 0 7%;
+    pointer-events: none;
+  }
+  .qi-quickbar-inner {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ui-line) 90%, transparent);
+    background: color-mix(in srgb, var(--ui-surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px -12px rgb(16 14 10 / 28%);
+  }
+  .qi-quickbar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 4px 11px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 600 12px/1 var(--sans);
+    color: var(--ui-ink);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .16s, color .16s, border-color .16s;
+  }
+  .qi-quickbar button:hover {
+    background: color-mix(in srgb, var(--ui-tint) 85%, transparent);
+    color: var(--ui-accent);
+  }
+  .qi-quickbar button[aria-pressed=true] {
+    background: var(--ui-accent);
+    color: var(--ui-on-accent);
+  }
+  .qi-quickbar .qi-qb-sep {
+    width: 1px;
+    height: 14px;
+    background: color-mix(in srgb, var(--ui-line) 80%, transparent);
+  }
+  @media (max-width: 1100px) {
+    .qi-quickbar {
+      display: none;
+    }
+    .sidebar-toggle {
+      justify-content: space-between;
+    }
+  }
+
+  /* Refined sidebar: clean navigation numbering (01–08 only) + compact 2x2 utility dock */
+  .has-sidebar .site-header {
+    padding: 22px 16px 18px;
+  }
+  .has-sidebar .brand {
+    padding: 0 4px 16px;
+  }
+  .has-sidebar .sidebar-game {
+    margin-block: 12px 0;
+  }
+  .has-sidebar .sidebar-game-link {
+    min-height: 54px;
+    padding: 8px 10px;
+  }
+  .sidebar-heading {
+    margin: 16px 8px 6px;
+  }
+  .has-sidebar .site-header nav {
+    gap: 2px;
+  }
+  .has-sidebar .site-header nav > a {
+    min-height: 37px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 13.5px;
+  }
+  .site-header .sidebar-item-number {
+    flex: 0 0 22px;
+    height: 20px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-tint));
+    color: var(--ui-accent);
+    font: 700 11px/1 var(--sans);
+  }
+  .has-sidebar .site-header nav > a.is-current .sidebar-item-number {
+    background: var(--ui-accent);
+    color: var(--ui-on-accent);
+  }
+
+  /* Compact utility dock at bottom of sidebar */
+  .sidebar-tools-dock {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .sidebar-tools-dock > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 8px !important;
+    border: 1px solid color-mix(in srgb, var(--ui-line) 85%, transparent) !important;
+    border-radius: 7px !important;
+    background: color-mix(in srgb, var(--ui-surface) 80%, var(--ui-bg)) !important;
+    color: var(--ui-ink) !important;
+    font-size: 12px !important;
+    font-weight: 500;
+    text-align: center !important;
+    white-space: nowrap;
+    transition: border-color .16s, background-color .16s, color .16s;
+  }
+  .sidebar-tools-dock > button:hover {
+    border-color: var(--ui-accent) !important;
+    color: var(--ui-accent) !important;
+    background: var(--ui-tint) !important;
+  }
+  .sidebar-tools-dock > button[aria-pressed=true] {
+    border-color: var(--ui-accent) !important;
+    background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-tint)) !important;
+    color: var(--ui-accent) !important;
+    font-weight: 600;
+    text-decoration: none !important;
+  }
+  .sidebar-tools-dock > button[data-ui-settings] {
+    grid-column: 1 / -1;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-accent) !important;
+    color: var(--ui-on-accent) !important;
+    font-weight: 600;
+  }
+  .sidebar-tools-dock > button[data-ui-settings]:hover {
+    filter: brightness(1.07);
+    color: var(--ui-on-accent) !important;
+  }
+
+  /* Music control: compact single-row bar; volume & license expand cleanly when active/hovered */
+  .has-sidebar .music-control {
+    margin: 6px 0 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    gap: 6px;
+  }
+  .has-sidebar .music-control .music-credit {
+    display: none;
+  }
+  .has-sidebar .music-control:is(:hover, :focus-within) .music-credit {
+    display: block;
+  }
+
+  /* AI Help buttons grouped cleanly side by side */
+  .sidebar-ai-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .sidebar-ai-row .ai-help-launch {
+    min-height: 34px !important;
+    padding: 5px 6px !important;
+    font-size: 11.5px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    border-radius: 7px !important;
+    border: 1px solid color-mix(in srgb, var(--ui-line) 85%, transparent) !important;
+    background: color-mix(in srgb, var(--ui-surface) 75%, var(--ui-bg)) !important;
+  }
+
+  /* Chapter 3: Northern Qi Mural Ink Figures instead of crude polygon blocks */
+  .brother-scene {
+    padding: 24px 16px 34px;
+    background: radial-gradient(ellipse at 50% 42%, #2c352f 0%, #171c1b 100%) !important;
+    display: grid;
+    place-items: center;
+  }
+  .brother-scene svg.brother-ink-svg {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    display: block;
+  }
+  html[data-ui-theme] .brother-scene small {
+    color: #cbbfa3 !important;
+    letter-spacing: .08em;
+  }
+}
+
+/* ---------- D. Streamlined Browsing, Progressive Disclosure & Concise Mode ---------- */
+@media screen {
+  /* 1. Visit guide condensed into a crisp 4-column horizontal ribbon */
+  .has-sidebar .visit-guide {
+    padding-block: clamp(20px, 2.6vw, 30px);
+    margin-block: clamp(12px, 2vw, 24px);
+  }
+  .has-sidebar .visit-guide .visit-guide-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+  }
+  .has-sidebar .visit-guide h2 {
+    font-size: clamp(20px, 2.2vw, 25px);
+    margin: 4px 0 0;
+  }
+  .has-sidebar .visit-guide > p:not(.eyebrow) {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+  .has-sidebar .visit-guide ol {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .has-sidebar .visit-guide li a {
+    padding: 13px 14px;
+  }
+  .has-sidebar .visit-guide li strong {
+    margin: 6px 0 3px;
+    font-size: 15.5px;
+  }
+  .has-sidebar .visit-guide li small {
+    line-height: 1.6;
+  }
+
+  /* 2. Conclusion summary cards: collapsible classical excerpts so 4 cases scan on one screen */
+  .event-reading-compact .event-reading-excerpts-fold {
+    margin-top: 10px;
+    border-top: 1px dashed color-mix(in srgb, var(--ui-line) 85%, transparent);
+    padding-top: 8px;
+  }
+  .event-reading-compact .event-reading-excerpts-fold > summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ui-accent);
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+  }
+  .event-reading-compact .event-reading-excerpts-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .event-reading-compact .event-reading-excerpts-fold > summary::after {
+    content: "▾";
+    font-size: 11px;
+    transition: transform .18s;
+  }
+  .event-reading-compact .event-reading-excerpts-fold[open] > summary::after {
+    transform: rotate(180deg);
+  }
+  .event-reading-compact .event-reading-excerpts {
+    margin-top: 8px;
+  }
+
+  /* 3. Progressive Show-More buttons for 16 Animations & 41 Archive Rows */
+  .qi-progressive-more {
+    display: flex;
+    justify-content: center;
+    margin: 22px 0 8px;
+  }
+  .qi-progressive-more button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 45%, var(--ui-line));
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    font: 600 13.5px/1.2 var(--sans);
+    letter-spacing: .04em;
+    box-shadow: var(--qi-shadow-soft);
+    cursor: pointer;
+    transition: transform .2s var(--qi-ease), border-color .2s, background-color .2s, color .2s;
+  }
+  .qi-progressive-more button:hover {
+    transform: translateY(-2px);
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
+    background: var(--ui-tint);
+  }
+  .exploration .qi-progressive-more button {
+    background: color-mix(in srgb, var(--ui-explore-ink) 10%, var(--ui-explore));
+    border-color: color-mix(in srgb, var(--ui-explore-muted) 60%, transparent);
+    color: var(--ui-explore-ink);
+  }
+  .exploration .qi-progressive-more button:hover {
+    background: color-mix(in srgb, var(--ui-explore-ink) 18%, var(--ui-explore));
+    border-color: var(--ui-explore-ink);
+  }
+
+  /* Tidy explore toolbar */
+  .exploration .explore-sharing {
+    margin: 10px 0;
+    font-size: 12px;
+    opacity: .88;
+  }
+  .exploration .reading-count {
+    margin: 6px 0;
+  }
+
+  /* 4. Density Modes: Concise ('concise') vs Immersive ('immersive') */
+  html[data-ui-density=concise] .has-sidebar :is(.visit-guide, .archive-shortcuts, .family-stories-features, .explore-prompts, .explore-sharing, .search-help) {
+    display: none;
+  }
+  html[data-ui-density=concise] .has-sidebar .hero {
+    min-height: 0;
+    padding-block: clamp(28px, 4vw, 48px);
+  }
+  html[data-ui-density=concise] .has-sidebar :is(.section-shell, .chapter) {
+    padding-block: clamp(20px, 3vw, 34px);
+    margin-block: 12px;
+  }
+  html[data-ui-density=concise] .has-sidebar :is(.small-note, .diagram-caption, .analysis-note, .conclusion-note) {
+    font-size: 12px;
+    opacity: .82;
+  }
+  html[data-ui-density=concise] .has-sidebar .chapter::after {
+    margin-top: 22px;
+  }
+
+  html[data-ui-density=immersive] .has-sidebar .reading-layout {
+    max-width: 1140px;
+  }
+  html[data-ui-density=immersive] .has-sidebar .chapter {
+    padding: clamp(32px, 5vw, 68px);
+    margin-block: 28px;
+  }
+  html[data-ui-density=immersive] .has-sidebar :is(.section-intro, .section-task, .interpretation, .timeline-panel p:not(.eyebrow), .network-detail > p:not(.eyebrow)) {
+    line-height: 2.12;
+  }
+}
+
+/* ---------- E. Layout Containment & Scroll Smoothness ---------- */
+@media screen {
+  .violence-card {
+    contain: layout paint;
+  }
+  .v-art,
+  .d-art {
+    contain: layout paint;
+  }
+  .event-row {
+    contain: layout style;
+  }
+  .chapter-rail .rail-progress span {
+    width: 100% !important;
+    transform: scaleX(var(--rail-scale, 0.2));
+    transform-origin: left center;
+    transition: transform .22s var(--qi-ease);
+    will-change: transform;
+  }
+}
+
+
+/* ---------- F. Signature Polish for Cyberpunk (霓虹未来) & Corgi Pets (软爪日记) ---------- */
+@media screen {
+  /* 1. Cyberpunk (cyber): clearer neon city skyline, cyan-magenta dual glow & HUD accents */
+  html[data-ui-theme=cyber]:where(:not([data-ui-quality=saver])):where(:not([data-ui-bg=subtle])) :is(body.has-sidebar, body.qi-companion, body.lecture-page, body.survival-page)::before {
+    background-image:
+      repeating-linear-gradient(0deg, rgb(103 227 239 / 2.5%) 0 1px, transparent 1px 4px),
+      linear-gradient(106deg,
+        color-mix(in srgb, var(--ui-bg) 88%, transparent) 18%,
+        color-mix(in srgb, var(--ui-bg) 18%, transparent) 72%,
+        color-mix(in srgb, var(--ui-bg) 36%, transparent)),
+      var(--ui-landscape);
+    background-size: 100% 4px, cover, cover;
+    background-repeat: repeat, no-repeat, no-repeat;
+  }
+  html[data-ui-theme=cyber]:where(:not([data-ui-quality=saver])) .has-sidebar :is(.chapter, .orientation, .case-preview, .violence-gallery, .sources, .glossary) {
+    background-color: color-mix(in srgb, var(--ui-surface) 90%, transparent);
+    border-color: color-mix(in srgb, #67e3ef 34%, var(--ui-line));
+    box-shadow:
+      0 1px 0 rgb(103 227 239 / 18%) inset,
+      0 0 26px -14px rgb(103 227 239 / 26%),
+      0 20px 44px -22px #03060ee0;
+  }
+  html[data-ui-theme=cyber] .has-sidebar .chapter > h2::after {
+    background: linear-gradient(90deg, #67e3ef, #fa76bc 62%, transparent);
+    opacity: .95;
+    box-shadow: 0 0 10px rgb(103 227 239 / 45%);
+  }
+  html[data-ui-theme=cyber] .seal {
+    background: linear-gradient(145deg, #162942, #2b193d);
+    color: #67e3ef;
+    border-color: #67e3efaa;
+    box-shadow: 0 0 14px rgb(103 227 239 / 45%), inset 0 0 8px rgb(250 118 188 / 35%);
+  }
+  html[data-ui-theme=cyber] .qi-quickbar-inner {
+    border-color: rgb(103 227 239 / 42%);
+    box-shadow: 0 0 20px -6px rgb(103 227 239 / 32%), 0 10px 26px -12px #000c;
+  }
+  html[data-ui-theme=cyber] :is(.violence-card:hover, .case-preview ol li a:hover, .visit-guide li a:hover) {
+    border-color: #67e3ef !important;
+    box-shadow: 0 0 22px -8px rgb(103 227 239 / 38%), 0 12px 28px -16px #000d !important;
+  }
+
+  /* 2. Corgi & Cat (pets): vivid corgi-kitten backdrop, cozy cream-peach cards & paw ornament */
+  html[data-ui-theme=pets]:where(:not([data-ui-quality=saver])):where(:not([data-ui-bg=subtle])) :is(body.has-sidebar, body.qi-companion, body.lecture-page, body.survival-page)::before {
+    background-image:
+      linear-gradient(108deg,
+        color-mix(in srgb, var(--ui-bg) 86%, transparent) 20%,
+        color-mix(in srgb, var(--ui-bg) 12%, transparent) 72%,
+        color-mix(in srgb, var(--ui-bg) 28%, transparent)),
+      var(--ui-landscape);
+  }
+  html[data-ui-theme=pets] .has-sidebar :is(.chapter, .orientation, .case-preview, .visit-guide, .family-stories, .violence-gallery, .sources, .glossary) {
+    border-radius: 16px;
+    border-color: color-mix(in srgb, #e09a8f 55%, var(--ui-line));
+    box-shadow:
+      0 2px 0 #ffffffb8 inset,
+      0 16px 38px -22px rgb(120 56 48 / 22%);
+  }
+  html[data-ui-theme=pets] :is(.violence-card, .timeline-panel, .network-wrap, .comparison article, .case-summary-grid article) {
+    border-radius: 14px;
+  }
+  html[data-ui-theme=pets] .seal {
+    border-radius: 12px;
+    background: linear-gradient(145deg, #a85263, #8b4352);
+  }
+  /* Cute paw-print chapter closer when in Corgi & Cat mode */
+  html[data-ui-theme=pets] .has-sidebar .chapter::after {
+    width: 120px;
+    height: 20px;
+    opacity: .62;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cpath d='M6 10H42M78 10H114' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='3 4'/%3E%3Cellipse cx='60' cy='13' rx='5.2' ry='4.2'/%3E%3Ccircle cx='52.5' cy='7.5' r='2.1'/%3E%3Ccircle cx='57.3' cy='5.2' r='2.2'/%3E%3Ccircle cx='62.7' cy='5.2' r='2.2'/%3E%3Ccircle cx='67.5' cy='7.5' r='2.1'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cpath d='M6 10H42M78 10H114' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='3 4'/%3E%3Cellipse cx='60' cy='13' rx='5.2' ry='4.2'/%3E%3Ccircle cx='52.5' cy='7.5' r='2.1'/%3E%3Ccircle cx='57.3' cy='5.2' r='2.2'/%3E%3Ccircle cx='62.7' cy='5.2' r='2.2'/%3E%3Ccircle cx='67.5' cy='7.5' r='2.1'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* ===== stage-bg.css ===== */
+/* ===== Dynamic Scenic Stage Styles (stage-bg.css) =====
+ * Multi-layer panoramic scroll, volumetric rays, drifting clouds, and silk-mounted translucency.
+ */
+@media screen {
+  /* Suppress legacy static body::before duplicate paint once dynamic scenic stage is mounted */
+  body:has(> .qi-scenic-stage)::before {
+    display: none !important;
+  }
+
+  .qi-scenic-stage {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    background-color: var(--ui-bg, #efe2c8);
+    --qi-scroll-y: 0px;
+    --qi-ptr-x: 0px;
+    --qi-ptr-y: 0px;
+    --qi-ray-a: rgba(238, 188, 108, 0.14);
+    --qi-ray-b: rgba(196, 92, 62, 0.08);
+  }
+
+  html[data-ui-quality=saver] .qi-scenic-stage {
+    display: none !important;
+  }
+
+  /* 1. Panoramic Scroll Artwork Layer */
+  .qi-stage-art {
+    position: absolute;
+    inset: -5.5%;
+    background-image: var(--ui-landscape);
+    background-size: cover;
+    background-position: right 46%;
+    background-repeat: no-repeat;
+    transform: translate3d(var(--qi-ptr-x), calc(var(--qi-scroll-y) + var(--qi-ptr-y)), 0) scale(1.05);
+    transition: transform .35s cubic-bezier(.2, .7, .2, 1), filter .45s ease;
+    filter: saturate(1.08) contrast(1.03);
+    will-change: transform;
+  }
+
+  html[data-ui-theme=mural] .qi-stage-art {
+    background-position: right 48%;
+    filter: saturate(1.12) contrast(1.04);
+  }
+  html[data-ui-theme=cyber] .qi-stage-art {
+    background-position: center center;
+    filter: brightness(.84) saturate(1.24) contrast(1.08);
+  }
+  html[data-ui-theme=night] .qi-stage-art {
+    filter: brightness(.88) saturate(1.14) contrast(1.05);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-ui-quality=ultra], [data-ui-quality=high])[data-ui-motion=full] .qi-stage-art {
+      animation: qi-stage-breathe 68s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes qi-stage-breathe {
+    0% {
+      transform: translate3d(var(--qi-ptr-x), calc(var(--qi-scroll-y) + var(--qi-ptr-y)), 0) scale(1.04);
+    }
+    100% {
+      transform: translate3d(calc(var(--qi-ptr-x) - 1.4%), calc(var(--qi-scroll-y) + var(--qi-ptr-y) - 1.0%), 0) scale(1.095);
+    }
+  }
+
+  /* 2. Volumetric Sunbeams / Moonlight Rays (丁达尔光束) */
+  .qi-stage-rays {
+    position: absolute;
+    inset: -20%;
+    background:
+      conic-gradient(from 208deg at 84% 8%,
+        transparent 0deg,
+        var(--qi-ray-a) 14deg,
+        transparent 31deg,
+        var(--qi-ray-b) 46deg,
+        transparent 66deg),
+      radial-gradient(62% 52% at 82% 18%, var(--qi-ray-a), transparent 72%);
+    mix-blend-mode: screen;
+    opacity: .88;
+    transform-origin: 84% 8%;
+  }
+  html:is([data-ui-theme=paper], [data-ui-theme=blue], [data-ui-theme=frost]) .qi-stage-rays {
+    mix-blend-mode: soft-light;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-ui-quality=ultra], [data-ui-quality=high]):not([data-ui-motion=off]) .qi-stage-rays {
+      animation: qi-rays-sway 34s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes qi-rays-sway {
+    from { transform: rotate(-2.5deg) scale(1); opacity: .72; }
+    to { transform: rotate(2.8deg) scale(1.05); opacity: .96; }
+  }
+
+  /* 3. Subtle Horizon Palace / Watchtower Silhouette Depth */
+  .qi-stage-silhouette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: min(44vh, 420px);
+    color: color-mix(in srgb, var(--ui-ink, #30241e) 42%, var(--ui-accent, #8a352d));
+    opacity: .22;
+    transform: translate3d(calc(var(--qi-ptr-x) * 0.45), calc(var(--qi-scroll-y) * 0.35), 0);
+  }
+  .qi-scenic-stage[data-silhouette=none] .qi-stage-silhouette,
+  html[data-ui-theme=mural] .qi-stage-silhouette {
+    /* mural now has full hand-painted palace scroll; keep silhouette ultra-subtle horizon shadow only on night/amber/paper */
+    opacity: 0;
+  }
+  .qi-scenic-stage[data-silhouette=palace-dark] .qi-stage-silhouette {
+    opacity: .34;
+    color: #090e18;
+  }
+  .qi-scenic-stage[data-silhouette=watchtower] .qi-stage-silhouette {
+    opacity: .14;
+  }
+  .qi-stage-palace-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .qi-palace-windows {
+      animation: qi-window-flicker 5.6s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes qi-window-flicker {
+    0%, 100% { opacity: .62; }
+    48% { opacity: .92; }
+    72% { opacity: .74; }
+  }
+
+  /* 4. Dual-Depth Rolling Silk Clouds & River Mist (流云烟霭) */
+  .qi-stage-mist {
+    position: absolute;
+    inset: -8% -32%;
+    pointer-events: none;
+    background:
+      radial-gradient(36% 15% at 28% 76%, color-mix(in srgb, var(--ui-bg) 72%, #fff8ea) 0%, transparent 74%),
+      radial-gradient(42% 18% at 68% 82%, color-mix(in srgb, var(--ui-bg) 65%, #f5dfb8) 0%, transparent 76%),
+      radial-gradient(32% 12% at 84% 58%, color-mix(in srgb, var(--ui-bg) 48%, transparent) 0%, transparent 72%);
+    opacity: .62;
+  }
+  .qi-stage-mist-b {
+    inset: -6% -36%;
+    opacity: .46;
+    background:
+      radial-gradient(38% 14% at 46% 86%, color-mix(in srgb, var(--ui-bg) 68%, #fff) 0%, transparent 75%),
+      radial-gradient(28% 11% at 78% 66%, color-mix(in srgb, var(--ui-accent) 12%, var(--ui-bg)) 0%, transparent 72%);
+  }
+  html[data-ui-theme=cyber] .qi-stage-mist {
+    background:
+      radial-gradient(38% 16% at 26% 78%, rgba(103, 227, 239, 0.16), transparent 72%),
+      radial-gradient(40% 18% at 74% 72%, rgba(250, 118, 188, 0.15), transparent 74%);
+    opacity: .72;
+  }
+  html[data-ui-theme=night] .qi-stage-mist {
+    background:
+      radial-gradient(40% 16% at 32% 80%, rgba(22, 34, 56, 0.58), transparent 74%),
+      radial-gradient(36% 14% at 76% 72%, rgba(235, 189, 132, 0.12), transparent 72%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-ui-quality=ultra], [data-ui-quality=high]):not([data-ui-motion=off]) .qi-stage-mist-a {
+      animation: qi-mist-drift 54s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    html:is([data-ui-quality=ultra], [data-ui-quality=high]):not([data-ui-motion=off]) .qi-stage-mist-b {
+      animation: qi-mist-drift 76s ease-in-out infinite alternate-reverse;
+      will-change: transform;
+    }
+  }
+  @keyframes qi-mist-drift {
+    from { transform: translate3d(-6.5%, 0, 0); }
+    to { transform: translate3d(6.5%, -1.2%, 0); }
+  }
+
+  /* 5. Real-Time Atmospheric Canvas */
+  .qi-stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 6. Asymmetric Exhibition Vignette + Paper Grain Overlay */
+  .qi-stage-vignette {
+    position: absolute;
+    inset: 0;
+    background-image:
+      var(--paper-grain, none),
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 76%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 42%, transparent) 42%,
+        color-mix(in srgb, var(--ui-bg) 10%, transparent) 74%,
+        color-mix(in srgb, var(--ui-bg) 22%, transparent) 100%),
+      radial-gradient(125% 110% at 62% 46%, transparent 58%, color-mix(in srgb, var(--ui-bg) 46%, #00000018) 100%);
+    background-size: var(--qi-grain-size, 512px), 100% 100%, 100% 100%;
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-blend-mode: multiply, normal, normal;
+  }
+  html:is([data-ui-theme=night], [data-ui-theme=cyber]) .qi-stage-vignette {
+    background-image:
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 78%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 44%, transparent) 44%,
+        color-mix(in srgb, var(--ui-bg) 12%, transparent) 76%,
+        color-mix(in srgb, var(--ui-bg) 28%, transparent) 100%),
+      radial-gradient(130% 115% at 62% 45%, transparent 56%, rgba(4, 7, 15, 0.58) 100%);
+    background-size: 100% 100%, 100% 100%;
+    background-blend-mode: normal, normal;
+  }
+
+  /* Intensity Control: subtle / normal / vivid */
+  html[data-ui-bg=subtle] .qi-stage-art {
+    opacity: .42;
+    filter: saturate(.92);
+  }
+  html[data-ui-bg=subtle] .qi-stage-vignette {
+    background-image:
+      var(--paper-grain, none),
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 94%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 82%, transparent) 65%,
+        color-mix(in srgb, var(--ui-bg) 76%, transparent) 100%);
+  }
+  html[data-ui-bg=vivid] .qi-stage-art {
+    filter: saturate(1.18) contrast(1.06);
+  }
+  html[data-ui-bg=vivid] .qi-stage-vignette {
+    background-image:
+      var(--paper-grain, none),
+      linear-gradient(104deg,
+        color-mix(in srgb, var(--ui-bg) 58%, transparent) 0%,
+        color-mix(in srgb, var(--ui-bg) 24%, transparent) 42%,
+        transparent 74%,
+        color-mix(in srgb, var(--ui-bg) 14%, transparent) 100%);
+  }
+
+  /* 7. Silk-Scroll Translucent Reading Surfaces: let the living panorama breathe behind & around cards */
+  html[data-ui-theme]:where(:not([data-ui-quality=saver])):where(:not([data-ui-bg=subtle])) .has-sidebar .hero {
+    background: linear-gradient(92deg,
+      color-mix(in srgb, var(--ui-surface) 86%, transparent) 0%,
+      color-mix(in srgb, var(--ui-surface) 64%, transparent) 46%,
+      color-mix(in srgb, var(--ui-surface) 14%, transparent) 88%,
+      transparent 100%) !important;
+    border-radius: calc(var(--ui-radius, 6px) + 4px);
+    padding-inline: clamp(20px, 3.2vw, 42px);
+    box-shadow: 0 20px 48px -32px rgba(24, 16, 8, 0.28);
+  }
+
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .royal-dossier, .violence-gallery,
+    .visit-guide, .family-stories, .case-preview, .glossary
+  ),
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .qi-companion :is(.hero, .tl-hero, .tl-index-wrap, .legend, .story-card),
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .lecture-page main {
+    background-color: color-mix(in srgb, var(--ui-surface) 87%, transparent) !important;
+    background-image:
+      radial-gradient(120% 70% at 100% 0%, #c89a481c, transparent 60%),
+      radial-gradient(90% 60% at 0% 100%, #2456620e, transparent 62%),
+      var(--paper-grain) !important;
+    background-size: 100% 100%, 100% 100%, var(--qi-grain-size) !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
+    background-blend-mode: normal, normal, multiply !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 250, 240, 0.52),
+      0 18px 42px -24px rgba(38, 24, 12, 0.30) !important;
+  }
+
+  html[data-ui-theme]:where(:not([data-ui-theme=mural])):where(:not([data-ui-quality=saver])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .royal-dossier, .violence-gallery,
+    .visit-guide, .family-stories, .case-preview, .glossary
+  ),
+  html[data-ui-theme]:where(:not([data-ui-theme=mural])):where(:not([data-ui-quality=saver])) .lecture-page main {
+    background-image: none !important;
+    background-color: color-mix(in srgb, var(--ui-surface) 86%, transparent) !important;
+  }
+
+  html:is([data-ui-quality=ultra], [data-ui-quality=high]):where(:not([data-ui-bg=subtle])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .visit-guide, .case-preview, .glossary, .site-header
+  ),
+  html:is([data-ui-quality=ultra], [data-ui-quality=high]) .lecture-page main {
+    backdrop-filter: blur(8px) saturate(1.06);
+    -webkit-backdrop-filter: blur(8px) saturate(1.06);
+  }
+
+  html[data-ui-bg=vivid]:where(:not([data-ui-quality=saver])) .has-sidebar :is(
+    .chapter, .orientation, .sources, .visit-guide, .case-preview, .glossary
+  ) {
+    background-color: color-mix(in srgb, var(--ui-surface) 79%, transparent) !important;
+  }
+
+  html[data-ui-theme=mural]:where(:not([data-ui-quality=saver])) .has-sidebar .site-header {
+    background-color: color-mix(in srgb, var(--ui-surface) 88%, transparent) !important;
+    background-image:
+      linear-gradient(180deg, rgba(255, 250, 240, 0.65), rgba(239, 227, 205, 0.55)),
+      var(--paper-grain) !important;
+  }
+
+  @media (max-width: 760px) {
+    .qi-stage-art {
+      background-position: 74% top;
+    }
+    .qi-stage-vignette {
+      background-image:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--ui-bg) 45%, transparent) 0%,
+          color-mix(in srgb, var(--ui-bg) 78%, transparent) 55%,
+          color-mix(in srgb, var(--ui-bg) 88%, transparent) 100%);
+    }
+  }
+}
+
+@media print {
+  .qi-scenic-stage {
+    display: none !important;
   }
 }

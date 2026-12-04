@@ -12,15 +12,15 @@
   // Each weapon owns one hit shape. The same shape is drawn on screen and used
   // for the hit test, so what the player sees is exactly what lands.
   const MELEE_WEAPONS = Object.freeze({
-    sword: {label: '宝剑', range: 52, damage: 18, cooldown: .5, shape: 'single', note: '出手最快，只打最近一人'},
-    longSword: {label: '长剑', range: 72, damage: 26, cooldown: .75, shape: 'fan', arc: 120 * DEG, note: '120° 扇面挥砍'},
-    poleaxe: {label: '长柄斧', range: 82, damage: 35, cooldown: 1.15, shape: 'fan', arc: 180 * DEG, note: '180° 半圆重劈'},
-    spear: {label: '长枪', range: 110, damage: 30, cooldown: .95, shape: 'line', width: 24, pierce: 2, note: '直线突刺，贯穿两人'},
-    dualBlades: {label: '双刀', range: 48, damage: 10, cooldown: .34, shape: 'twin', arc: 140 * DEG, note: '左右开弓，同时砍最近两人'},
-    mace: {label: '铁锏', range: 56, damage: 34, cooldown: 1.25, shape: 'fan', arc: 90 * DEG, stun: .6, breaker: true, note: '无视盾牌，砸晕 0.6 秒'},
-    halberd: {label: '戟', range: 96, damage: 27, cooldown: 1, shape: 'line', width: 40, pierce: 3, knockback: 26, note: '宽刃直刺，贯穿三人并击退'},
-    meteor: {label: '流星锤', range: 74, damage: 22, cooldown: 1.1, shape: 'circle', note: '360° 抡圈，周身一圈全中'},
-    crossbow: {label: '连弩', range: 220, damage: 16, cooldown: .85, shape: 'line', width: 12, pierce: 3, bolt: true, note: '远射弩矢，直线贯穿三人，不耗箭'}
+    sword: {label: '宝剑', range: 52, damage: 18, cooldown: .5, shape: 'single', note: '出手迅捷，精准刺击最近一人'},
+    longSword: {label: '长剑', range: 72, damage: 26, cooldown: .75, shape: 'fan', arc: 120 * DEG, note: '120° 扇面挥砍，攻守兼备'},
+    poleaxe: {label: '长柄斧', range: 82, damage: 35, cooldown: 1.15, shape: 'fan', arc: 180 * DEG, note: '180° 半圆重劈，横扫成群追兵'},
+    spear: {label: '长枪', range: 110, damage: 30, cooldown: .95, shape: 'line', width: 24, pierce: 2, note: '中距离直线突刺，贯穿两人'},
+    dualBlades: {label: '双刀', range: 56, damage: 13, cooldown: .32, shape: 'twin', arc: 140 * DEG, flankBonus: .25, note: '极速连斩两人，绕背与破绽伤害 +25%'},
+    mace: {label: '铁锏', range: 60, damage: 36, cooldown: 1.16, shape: 'fan', arc: 90 * DEG, stun: .72, breaker: true, note: '无视盾牌减伤，重击砸晕 0.7 秒'},
+    halberd: {label: '戟', range: 96, damage: 29, cooldown: .95, shape: 'line', width: 40, pierce: 3, knockback: 26, note: '宽刃横推直刺，贯穿三人并击退'},
+    meteor: {label: '流星锤', range: 76, damage: 25, cooldown: 1.02, shape: 'circle', knockback: 14, note: '360° 旋风重锤，震退周身一圈敌军'},
+    crossbow: {label: '连弩', range: 225, damage: 18, cooldown: .8, shape: 'line', width: 14, pierce: 3, bolt: true, note: '劲弩急射，直线贯穿三人且不耗箭'}
   });
   const MELEE_POOL_EARLY = ['sword', 'longSword', 'poleaxe', 'dualBlades', 'mace'];
   const MELEE_POOL_LATE = [...MELEE_POOL_EARLY, 'spear', 'halberd', 'meteor', 'crossbow'];
@@ -65,22 +65,27 @@
     ]
   };
   const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary'];
+  const DIFFICULTIES = Object.freeze({
+    standard: {id: 'standard', label: '严酷宫禁', badge: '严酷', hpMult: 1, dmgMult: 1, spdMult: 1, windupMult: 1, healMult: 1, scoreMult: 1, note: '追兵迅猛、弓手预判、回血稀缺，贪刀即陷入重围'},
+    hard: {id: 'hard', label: '血诏炼狱', badge: '炼狱', hpMult: 1.28, dmgMult: 1.38, spdMult: 1.09, windupMult: .88, healMult: .8, scoreMult: 1.35, note: '敌军体力与杀伤大增、招式更快，结算得分 ×1.35'},
+    nightmare: {id: 'nightmare', label: '绝命修罗', badge: '修罗', hpMult: 1.55, dmgMult: 1.75, spdMult: 1.16, windupMult: .78, healMult: .65, scoreMult: 1.75, note: '开局无药、步步杀机、刀刀致命，结算得分 ×1.75'}
+  });
   const ENEMY_TYPES = Object.freeze({
-    soldier: {label: '刀兵', hp: 50, radius: 12, speed: 112, damage: 6, attackDelay: 1.05, points: 35, range: 38},
-    shield: {label: '盾兵', hp: 72, radius: 14, speed: 94, damage: 6, attackDelay: 1.3, points: 50, range: 40},
-    archer: {label: '弓手', hp: 40, radius: 12, speed: 106, damage: 7, attackDelay: 1.2, points: 45, range: 36},
-    spearman: {label: '枪兵', hp: 56, radius: 13, speed: 108, damage: 9, attackDelay: 1.25, points: 55, range: 46},
-    general: {label: '将领', hp: 100, radius: 16, speed: 102, damage: 7, attackDelay: 1.15, points: 100, range: 48},
-    marshal: {label: '大将军', hp: 200, radius: 21, speed: 94, damage: 8, attackDelay: 1.2, points: 220, range: 58}
+    soldier: {label: '刀兵', hp: 58, radius: 12, speed: 126, damage: 13, attackDelay: .85, points: 35, range: 40},
+    shield: {label: '盾兵', hp: 88, radius: 14, speed: 108, damage: 14, attackDelay: 1.08, points: 50, range: 42},
+    archer: {label: '弓手', hp: 46, radius: 12, speed: 116, damage: 14, attackDelay: 1.05, points: 45, range: 38},
+    spearman: {label: '枪兵', hp: 68, radius: 13, speed: 122, damage: 16, attackDelay: 1.05, points: 55, range: 48},
+    general: {label: '将领', hp: 135, radius: 16, speed: 120, damage: 17, attackDelay: .96, points: 100, range: 50},
+    marshal: {label: '大将军', hp: 280, radius: 21, speed: 115, damage: 22, attackDelay: .98, points: 220, range: 60}
   });
   const HAZARD_PROFILES = Object.freeze({
-    dog: {name: '纵犬', damagePerSecond: 9, sources: ['D23', 'D24']},
-    scorpion: {name: '蝎蜇', damagePerSecond: 12, sources: ['D18']},
-    fire: {name: '火焰', damagePerSecond: 11, sources: ['D04']},
-    rods: {name: '杖击', damagePerSecond: 6, sources: ['D11', 'E06']},
-    arrows: {name: '箭雨', damagePerSecond: 7, sources: ['D15']},
-    blade: {name: '斩刑', damagePerSecond: 10, sources: ['E03', 'E10']},
-    poison: {name: '赐毒', damagePerSecond: 8, sources: ['E09']}
+    dog: {name: '纵犬', damagePerSecond: 15, sources: ['D23', 'D24']},
+    scorpion: {name: '蝎蜇', damagePerSecond: 19, sources: ['D18']},
+    fire: {name: '火焰', damagePerSecond: 18, sources: ['D04']},
+    rods: {name: '杖击', damagePerSecond: 11, sources: ['D11', 'E06']},
+    arrows: {name: '箭雨', damagePerSecond: 14, sources: ['D15']},
+    blade: {name: '斩刑', damagePerSecond: 17, sources: ['E03', 'E10']},
+    poison: {name: '赐毒', damagePerSecond: 14, sources: ['E09']}
   });
   const SCENES = Object.freeze([
     {id: 'gate', name: '宫门外廊', layers: '1–2'},
@@ -168,37 +173,42 @@
         if (!run.explored[index]) {
           run.explored[index] = 1;
           run.exploredDirty = true;
+          if (run.newlyExplored) run.newlyExplored.push(index);
         }
       }
     }
   }
 
+  const diffOf = run => DIFFICULTIES[run?.difficulty] || DIFFICULTIES.standard;
   const floorScale = run => {
     const floor = Math.max(0, run.layer - 1);
+    const diff = diffOf(run);
     return {
-      health: 1.12 ** floor, damage: 1.08 ** floor,
-      speed: Math.min(1.45, 1 + floor * .02), cadence: Math.max(.45, 1 - floor * .035)
+      health: (1.15 ** floor) * diff.hpMult,
+      damage: (1.12 ** floor) * diff.dmgMult,
+      speed: Math.min(1.6, (1 + floor * .03) * diff.spdMult),
+      cadence: Math.max(.38, (1 - floor * .045) * diff.windupMult)
     };
   };
 
   function createEnemy(run, type, point, groupId, leaderId = null, friendly = false) {
     const definition = ENEMY_TYPES[type];
     const scale = floorScale(run);
-    const hp = Math.ceil(definition.hp * scale.health);
+    const hp = Math.ceil(definition.hp * (friendly ? 1.12 ** Math.max(0, run.layer - 1) : scale.health));
     const enemy = {
       id: `enemy-${run.enemySequence++}`,
       type, label: friendly ? '援军' : definition.label, friendly,
       x: point.x, y: point.y, facing: 0, bornAt: run.elapsed,
       hp, maxHp: hp, radius: definition.radius,
-      speed: (definition.speed + run.random() * 12) * scale.speed,
+      speed: (definition.speed + run.random() * 14) * (friendly ? 1.02 : scale.speed),
       damage: Math.ceil(definition.damage * scale.damage),
       attackRange: definition.range,
-      attackDelay: Math.max(.5, definition.attackDelay * scale.cadence), points: definition.points,
-      groupId, leaderId, alive: true, lastAttackAt: -run.random(),
-      hitUntil: 0, noticeRadius: 340, swingStartedAt: null, swingResolved: false,
-      swingWindup: Math.max(.14, .34 * scale.cadence),
+      attackDelay: Math.max(.42, definition.attackDelay * scale.cadence), points: definition.points,
+      groupId, leaderId, alive: true, lastAttackAt: -run.random() * .5,
+      hitUntil: 0, noticeRadius: 380, swingStartedAt: null, swingResolved: false,
+      swingWindup: Math.max(.13, .28 * scale.cadence),
       openUntil: 0, recoverUntil: 0, aimUntil: 0, dash: null,
-      nextSkillAt: run.elapsed + .8 + run.random() * 1.6
+      nextSkillAt: run.elapsed + .55 + run.random() * 1.25
     };
     run.enemies.push(enemy);
     return enemy;
@@ -220,7 +230,7 @@
   function addFormation(run, center, {general = false, soldiers = 0, units = null, marshal = false, leaderId = null, friendly = false} = {}) {
     const group = {
       id: `group-${run.groupSequence++}`, friendly,
-      x: center.x, y: center.y, alerted: false, noticeRadius: 340, members: []
+      x: center.x, y: center.y, alerted: false, noticeRadius: 380, members: []
     };
     run.groups.push(group);
     const occupied = [];
@@ -242,29 +252,29 @@
     return group;
   }
 
-  // Each floor introduces one new kind of soldier, so the player learns it alone first.
+  // Each floor introduces one new kind of soldier, with denser, aggressive squads.
   function rosterFor(layer, index) {
-    if (layer <= 1) return {units: ['soldier', 'soldier']};
-    if (layer === 2) return {units: index === 2 ? ['soldier', 'soldier', 'shield'] : ['shield', 'soldier']};
-    if (layer === 3) return {general: true, units: [['shield', 'archer', 'soldier'], ['soldier', 'archer', 'soldier'], ['shield', 'soldier', 'archer']][index]};
-    return {general: true, units: [['spearman', 'shield', 'soldier'], ['spearman', 'archer', 'soldier'], ['shield', 'archer', 'spearman']][index]};
+    if (layer <= 1) return {units: ['soldier', 'soldier', 'soldier']};
+    if (layer === 2) return {units: index === 2 ? ['shield', 'shield', 'soldier'] : ['shield', 'soldier', 'soldier']};
+    if (layer === 3) return {general: true, units: [['shield', 'archer', 'archer', 'soldier'], ['soldier', 'archer', 'archer', 'soldier'], ['shield', 'shield', 'archer', 'soldier']][index]};
+    return {general: true, units: [['spearman', 'spearman', 'shield', 'soldier'], ['spearman', 'archer', 'archer', 'soldier'], ['shield', 'archer', 'spearman', 'soldier']][index]};
   }
 
   function spawnEnemyGroups(run) {
     run.groups = [];
     run.enemies = [];
     run.marshal = null;
-    const reserved = [{...run.player, minimum: 285}, {...run.emperor, minimum: 190}];
+    const reserved = [{...run.player, minimum: 270}, {...run.emperor, minimum: 185}];
 
     if (run.layer >= 5) {
       const marshalPoint = position(run.random, reserved);
-      reserved.push({...marshalPoint, minimum: 230});
-      const marshalGroup = addFormation(run, marshalPoint, {marshal: true, units: ['shield', 'soldier']});
+      reserved.push({...marshalPoint, minimum: 225});
+      const marshalGroup = addFormation(run, marshalPoint, {marshal: true, units: ['shield', 'spearman', 'archer']});
       marshalGroup.command = '大将军';
       const squads = [
-        {name: '盾阵', units: ['shield', 'shield', 'soldier']},
-        {name: '弓阵', units: ['archer', 'archer', 'soldier']},
-        {name: '枪阵', units: ['spearman', 'spearman', 'shield']}
+        {name: '盾阵', units: ['shield', 'shield', 'spearman', 'soldier']},
+        {name: '弓阵', units: ['archer', 'archer', 'shield', 'soldier']},
+        {name: '枪阵', units: ['spearman', 'spearman', 'archer', 'shield']}
       ];
       for (const squad of squads) {
         const center = position(run.random, reserved);
@@ -303,13 +313,13 @@
 
   /* ---------- emperor phases ---------- */
   function emperorPlan(layer) {
-    if (layer <= 1) return [{at: 1, name: '挥扫', moves: []}];
-    if (layer === 2) return [{at: 1, name: '挥扫', moves: []}, {at: .6, name: '护驾', moves: ['guard']}];
-    if (layer === 3) return [{at: 1, name: '挥扫', moves: []}, {at: .6, name: '齐射', moves: ['volley']}];
-    if (layer === 4) return [{at: 1, name: '挥扫', moves: []}, {at: .6, name: '追袭', moves: ['charge']}];
+    if (layer <= 1) return [{at: 1, name: '挥扫', moves: ['lock']}, {at: .55, name: '追袭', moves: ['charge', 'lock']}];
+    if (layer === 2) return [{at: 1, name: '挥扫', moves: ['lock']}, {at: .62, name: '护驾', moves: ['guard', 'charge']}];
+    if (layer === 3) return [{at: 1, name: '挥扫', moves: ['volley']}, {at: .62, name: '齐射', moves: ['volley', 'lock']}];
+    if (layer === 4) return [{at: 1, name: '挥扫', moves: ['charge']}, {at: .62, name: '追袭', moves: ['charge', 'volley', 'lock']}];
     return [
-      {at: 1, name: '守阵', moves: ['guard']},
-      {at: .7, name: '弓阵', moves: ['volley', 'guard']},
+      {at: 1, name: '守阵', moves: ['guard', 'lock']},
+      {at: .7, name: '弓阵', moves: ['volley', 'guard', 'lock']},
       {at: .35, name: '追袭', moves: ['charge', 'lock', 'volley']}
     ];
   }
@@ -327,17 +337,17 @@
     run.scene = sceneFor(run.layer).id;
     run.sceneName = sceneFor(run.layer).name;
 
-    const bossPoint = position(random, [{...run.player, minimum: 320}]);
+    const bossPoint = position(random, [{...run.player, minimum: 310}]);
     const scale = floorScale(run);
-    const bossHp = Math.ceil(125 * scale.health * (run.layer >= 5 ? 1.8 : 1));
+    const bossHp = Math.ceil(165 * scale.health * (run.layer >= 5 ? 1.95 : 1.15));
     const plan = emperorPlan(run.layer);
     run.emperor = {
       ...bossPoint, id: `emperor-${run.layer}`, label: '皇帝', type: 'emperor',
       alive: true, radius: 25, hp: bossHp, maxHp: bossHp,
-      speed: (54 + Math.min(run.layer, 8) * 3) * scale.speed,
-      damage: Math.ceil(8 * scale.damage),
-      attackRange: 88, hitUntil: 0, facing: Math.PI / 2,
-      swingStartedAt: null, swingResolved: false, swingWindup: Math.max(.45, .72 * scale.cadence),
+      speed: (88 + Math.min(run.layer, 8) * 4.5) * scale.speed,
+      damage: Math.ceil(15 * scale.damage),
+      attackRange: 92, hitUntil: 0, facing: Math.PI / 2,
+      swingStartedAt: null, swingResolved: false, swingWindup: Math.max(.36, .56 * scale.cadence),
       plan, phase: 0, phaseName: plan[0].name, thresholds: plan.slice(1).map(phase => phase.at),
       engaged: false, wardUntil: 0, busyUntil: 0, nextActionAt: 0, openUntil: 0, dash: null, moveCycle: 0
     };
@@ -355,8 +365,10 @@
     run.bursts = [];
     run.swapCandidate = null;
     run.player.invulnerableUntil = Math.max(run.player.invulnerableUntil || 0, run.elapsed);
+    run.nextRebellionAt = Math.max(run.nextRebellionAt || 0, run.elapsed + 7);
     run.weaponPickups = [];
     run.healingItems = [];
+    run.relics = [];
     run.stageElapsed = 0;
     spawnEnemyGroups(run);
 
@@ -375,7 +387,8 @@
       const avoid = [...pickupAvoid, ...run.weaponPickups.map(item => ({...item, minimum: 62}))];
       run.weaponPickups.push({...position(random, avoid), type: 'bow', arrows: 5, collected: false});
     }
-    for (let index = 0; index < 2; index++) {
+    const startHeals = run.difficulty === 'nightmare' ? 0 : 1;
+    for (let index = 0; index < startHeals; index++) {
       const avoid = [
         {...run.player, minimum: 180}, {...run.emperor, minimum: 95},
         ...run.hazards.map(hazard => ({...hazard, minimum: hazard.radius + 34})),
@@ -384,9 +397,22 @@
       ];
       run.healingItems.push({...position(random, avoid), createdAt: run.elapsed, collected: false});
     }
-    if (!Number.isFinite(run.nextHealthSpawnAt)) run.nextHealthSpawnAt = run.elapsed + 5;
+    run.nextHealthSpawnAt = run.elapsed + 9.5;
+
+    const relicAvoid = [
+      ...pickupAvoid,
+      ...run.weaponPickups.map(item => ({...item, minimum: 86})),
+      ...run.healingItems.map(item => ({...item, minimum: 86}))
+    ];
+    const relicRng = run.auxRandom || random;
+    const drumPos = position(relicRng, relicAvoid);
+    run.relics.push({...drumPos, kind: 'drum', label: '虎贲战鼓', radius: 22, collected: false});
+    const chestPos = position(relicRng, [...relicAvoid, {...drumPos, minimum: 210}]);
+    run.relics.push({...chestPos, kind: 'chest', label: '军资铜匣', radius: 20, collected: false});
 
     run.explored = new Uint8Array(Math.ceil(WORLD.width / FOG.cellSize) * Math.ceil(WORLD.height / FOG.cellSize));
+    run.newlyExplored = [];
+    run.exploredReset = true;
     markExplored(run);
     run.phase = 'playing';
     const notes = {
@@ -399,24 +425,28 @@
     run.message = `第 ${run.layer} 层 · ${run.sceneName}：${notes[Math.min(run.layer, 5)]}皇帝发现你之后才会开战并召将。`;
   }
 
-  function createRun(name, seed) {
+  function createRun(name, seed, difficulty = 'standard') {
+    const diff = DIFFICULTIES[difficulty] ? difficulty : 'standard';
     const run = {
-      name, seed: seed >>> 0, random: randomFor(seed),
-      elapsed: 0, stageElapsed: 0, layer: 1, level: 1, score: 0,
+      name, seed: seed >>> 0, difficulty: diff, random: randomFor(seed), auxRandom: randomFor((seed >>> 0) ^ 0x9E3779B9),
+      elapsed: 0, stageElapsed: 0, layer: 1, level: 1, score: 0, bonusScore: 0,
       bossKills: 0, marshalKills: 0, generalKills: 0, enemyKills: 0,
+      combo: 0, maxCombo: 0, comboUntil: 0, perfectDodges: 0, rerollsLeft: 0,
+      nextDashAt: 0, dashCooldownDuration: 3.6,
       upgrades: {speed: 0, dodge: 0},
       talents: Object.fromEntries(Object.values(TALENT_CARDS).flat().map(({id}) => [id, 0])),
-      reviveCharges: 0, nextRebellionAt: 0, nextMutinyAt: Infinity, meleeHits: 0,
-      upgradeChoices: [], nextAttackAt: 0, combatCues: [], projectileEffects: [], telegraphs: [], bursts: [],
+      reviveCharges: 0, nextRebellionAt: 7, nextMutinyAt: Infinity, meleeHits: 0,
+      upgradeChoices: [], nextAttackAt: 0, combatCues: [], projectileEffects: [], telegraphs: [], bursts: [], hitEvents: [],
       enemySequence: 1, groupSequence: 1, telegraphSequence: 1, lastHitAt: -Infinity, lastContactAt: -Infinity, flashUntil: 0,
       player: {
-        x: WORLD.width / 2, y: WORLD.height / 2, radius: 16, hp: 100, maxHp: 100,
+        x: WORLD.width / 2, y: WORLD.height / 2, vx: 0, vy: 0, radius: 16, hp: 100, maxHp: 100,
         speed: 128, dodge: 0, hasWeapon: false, meleeWeapon: null, bowAmmo: 0,
         facing: -Math.PI / 2, swingStartedAt: null, swingResolved: false,
-        invulnerableUntil: 0, regenRemainder: 0
+        invulnerableUntil: 0, regenRemainder: 0, perfectUntil: 0, drumUntil: 0
       },
       hazards: [], emperor: null, marshal: null,
-      enemies: [], groups: [], weaponPickups: [], healingItems: [], explored: new Uint8Array(0), exploredDirty: true,
+      enemies: [], groups: [], weaponPickups: [], healingItems: [], relics: [],
+      explored: new Uint8Array(0), exploredDirty: true, newlyExplored: [], exploredReset: true,
       phase: 'playing', message: ''
     };
     spawnLayer(run);
@@ -425,8 +455,8 @@
 
   function hazardState(hazard, elapsed) {
     const phase = (elapsed + hazard.offset) % 12;
-    const warning = phase >= 7 && phase < 9.5;
-    const active = phase >= 9.5 || phase < 2.3;
+    const warning = phase >= 7.6 && phase < 9.5;
+    const active = phase >= 9.5 || phase < 2.9;
     return {warning, active};
   }
 
@@ -542,14 +572,26 @@
   function damageTarget(run, target, amount, now, weapon, source = null, gear = null) {
     if (!target.alive || target.hiddenUntil > now) return 0;
     let scaled = amount;
+    const opened = isOpen(target, now);
+    let flank = false;
     if (source && (!target.friendly || target.type === 'emperor')) {
-      if (isOpen(target, now)) scaled *= 1.25 + .35 * (source === run.player ? run.talents.counter : 0);
+      const from = Math.atan2(source.y - target.y, source.x - target.x);
+      if (gear?.flankBonus && (opened || angleGap(from, target.facing) > 105 * DEG)) {
+        flank = true;
+        scaled *= 1 + gear.flankBonus;
+      }
+      if (source === run.player) {
+        if (now < (run.player.perfectUntil || 0)) scaled *= 1.22;
+        if (now < (run.player.drumUntil || 0)) scaled *= 1.15;
+      }
+      const marshalWarding = target.type === 'emperor' && !target.friendly && run.layer >= 5 && run.marshal?.alive && run.enemies.includes(run.marshal);
+      if (marshalWarding) scaled *= .6;
+      if (opened) scaled *= 1.25 + .35 * (source === run.player ? run.talents.counter : 0);
       else if (target.type === 'emperor' && now < target.wardUntil) scaled = 0;
-      else if (target.type === 'emperor' && target.engaged) scaled *= run.layer >= 5 ? .5 : .8;
+      else if (target.type === 'emperor' && target.engaged) scaled *= run.layer >= 5 ? .46 : .72;
       else if (target.type === 'shield' && !target.friendly && !gear?.breaker) {
-        const from = Math.atan2(source.y - target.y, source.x - target.x);
-        if (angleGap(from, target.facing) <= 60 * DEG) {
-          scaled *= .45;
+        if (angleGap(from, target.facing) <= 65 * DEG) {
+          scaled *= .4;
           target.blockedAt = now;
           combatCue(run, 'block', 'guard', target);
         }
@@ -558,9 +600,37 @@
     const dealt = Math.min(Math.ceil(scaled), target.hp);
     target.hp = Math.max(0, target.hp - dealt);
     target.hitUntil = now + .2;
+    target.lastHitAngle = source ? Math.atan2(target.y - source.y, target.x - source.x) : target.facing;
     const delay = weapon === 'bow' ? ARROW_TRAVEL : 0;
     combatCue(run, 'impact', weapon, target, delay);
     run.hitText = {x: target.x, y: target.y, value: `−${dealt}`, start: now + delay, until: now + delay + .72};
+    if (run.hitEvents) {
+      const warded = dealt === 0 && target.type === 'emperor' && now < target.wardUntil;
+      const shieldBreak = Boolean(gear?.breaker && target.type === 'shield' && !target.friendly);
+      const crit = Boolean((opened || flank || (source === run.player && now < (run.player.perfectUntil || 0))) && !target.friendly && dealt > 0);
+      const jitter = ((run.hitEvents.length % 5) - 2) * 5;
+      run.hitEvents.push({
+        x: target.x + jitter, y: target.y, value: dealt,
+        text: warded ? '护体' : shieldBreak ? `破盾 −${dealt}` : `−${dealt}`,
+        kind: warded ? 'ward' : shieldBreak ? 'break' : target.blockedAt === now ? 'block' : crit ? 'crit' : target.friendly ? 'ally' : 'hit',
+        weapon, kill: target.hp <= 0, start: now + delay, until: now + delay + (crit || shieldBreak ? .92 : .74)
+      });
+    }
+    if (source === run.player && !target.friendly && dealt > 0) {
+      const prevBucket = Math.floor((now <= (run.comboUntil || 0) ? run.combo : 0) / 10);
+      if (now > (run.comboUntil || 0)) run.combo = 0;
+      run.combo = (run.combo || 0) + (target.hp <= 0 ? 2 : 1);
+      run.comboUntil = now + 4.5;
+      if (run.combo > (run.maxCombo || 0)) run.maxCombo = run.combo;
+      if (target.hp <= 0 && run.combo >= 4) run.bonusScore = (run.bonusScore || 0) + Math.min(24, Math.floor(run.combo * 2));
+      const nextBucket = Math.floor(run.combo / 10);
+      if (nextBucket > prevBucket && nextBucket >= 1) {
+        burst(run, run.player.x, run.player.y, 68, 'combo');
+        combatCue(run, 'combo', weapon, run.player);
+        run.bonusScore = (run.bonusScore || 0) + 25;
+        run.hitEvents?.push({x: run.player.x, y: run.player.y - 16, text: `${nextBucket * 10} 连斩破阵！`, kind: 'combo', start: now, until: now + 1.05});
+      }
+    }
     if (target.type === 'emperor') {
       if (!target.friendly && !target.engaged) engageEmperor(run, now);
       if (target.hp > 0) {
@@ -625,12 +695,16 @@
   }
 
   function takeHit(run, now, amount, reason) {
-    if (now < run.player.invulnerableUntil || now - run.lastHitAt < .38) return false;
+    if (now < run.player.invulnerableUntil || now - run.lastHitAt < .28) return false;
     run.lastHitAt = now;
     if (run.player.dodge && run.random() < run.player.dodge) {
+      run.hitEvents?.push({x: run.player.x, y: run.player.y - 8, text: '闪避', kind: 'dodge', start: now, until: now + .75});
+      combatCue(run, 'dodge', 'guard', run.player);
       run.message = `闪避成功：${reason}。`;
       return false;
     }
+    run.combo = 0;
+    run.comboUntil = 0;
     run.player.hp = Math.max(0, run.player.hp - amount);
     run.flashUntil = now + .24;
     run.message = `${reason}，体力减少 ${amount}。`;
@@ -742,11 +816,11 @@
   }
 
   /* ---------- player attacks ---------- */
-  function createTalentChoices(run) {
+  function createTalentChoices(run, excludeIds = []) {
     const selected = [];
     while (selected.length < 3) {
       const availableByRarity = Object.fromEntries(Object.entries(TALENT_CARDS).map(([rarity, cards]) => [
-        rarity, cards.filter(card => !selected.some(item => item.id === card.id))
+        rarity, cards.filter(card => !selected.some(item => item.id === card.id) && !excludeIds.includes(card.id))
       ]));
       const availableRarities = RARITY_ORDER.filter(rarity => availableByRarity[rarity].length);
       if (!availableRarities.length) break;
@@ -767,9 +841,21 @@
     if (run.emperor.alive) return false;
     run.score = scoreOf(run);
     run.phase = 'upgrade';
+    run.rerollsLeft = 1;
     run.upgradeChoices = createTalentChoices(run);
     const legend = run.upgradeChoices.some(card => card.rarity === 'legendary');
-    run.message = `第 ${run.layer} 层皇帝已击败。${legend ? '出现了传说天赋！' : ''}三选一，天赋可以无限叠加。`;
+    run.message = `第 ${run.layer} 层皇帝已击败。${legend ? '出现了传说天赋！' : ''}三选一（可免费换一批），天赋可以无限叠加。`;
+    return true;
+  }
+
+  function rerollUpgrades(run) {
+    if (run.phase !== 'upgrade' || (run.rerollsLeft || 0) <= 0) return false;
+    run.rerollsLeft--;
+    const previousIds = run.upgradeChoices.map(card => card.id);
+    const fresh = createTalentChoices(run, previousIds);
+    run.upgradeChoices = fresh.length === 3 ? fresh : createTalentChoices(run);
+    const legend = run.upgradeChoices.some(card => card.rarity === 'legendary');
+    run.message = `已换一批本层天赋。${legend ? '出现了传说天赋！' : '请选择一项继续闯关。'}`;
     return true;
   }
 
@@ -824,11 +910,13 @@
       const facing = Math.atan2(primary.y - run.player.y, primary.x - run.player.x);
       const shape = meleeShape(run.player, melee, facing, reach);
       const victims = meleeVictims(run, melee, shape, reachable, primary);
-      const haste = Math.max(.6, 1 - .08 * run.talents.swiftBlade);
+      const buffHaste = (now < (run.player.perfectUntil || 0) ? .72 : 1) * (now < (run.player.drumUntil || 0) ? .78 : 1);
+      const haste = Math.max(.42, (1 - .08 * run.talents.swiftBlade) * buffHaste);
       run.nextAttackAt = now + melee.cooldown * haste;
       Object.assign(run.player, {
         facing, swingFacing: facing, swingRange: melee.range * reach, swingWeapon: weaponId, swingShape: shape,
-        swingStartedAt: now, swingResolved: true, swingUntil: now + (weaponId === 'spear' ? .22 : .28)
+        swingStartedAt: now, swingResolved: true, swingUntil: now + (weaponId === 'spear' ? .22 : weaponId === 'dualBlades' ? .2 : .28),
+        swingIndex: ((run.player.swingIndex || 0) + 1) % 2
       });
       combatCue(run, 'swing', weaponId, run.player);
       const multiplier = 1 + damageBonus(run, weaponId) / 100;
@@ -867,7 +955,8 @@
       facing, swingFacing: facing, swingRange: closest.span, swingWeapon: 'bow', swingShape: null,
       swingStartedAt: now, swingResolved: true, swingUntil: now + .24
     });
-    run.nextAttackAt = now + .72;
+    const bowHaste = (now < (run.player.perfectUntil || 0) ? .75 : 1) * (now < (run.player.drumUntil || 0) ? .8 : 1);
+    run.nextAttackAt = now + .72 * bowHaste;
     combatCue(run, 'swing', 'bow', run.player);
     const volley = [{target, share: 1}];
     if (run.talents.arrowStorm > 0) {
@@ -905,13 +994,13 @@
           if (hit === run.player) {
             if (takeHit(run, now, actor.damage, `${actor.label}挥砍命中`)) combatCue(run, 'impact', 'guard', hit);
           } else {
-            const damage = actor.friendly ? (actor.type === 'marshal' ? 38 : actor.type === 'general' ? 26 : 18) : actor.damage;
+            const damage = actor.friendly ? (actor.type === 'marshal' ? 34 : actor.type === 'general' ? 23 : 15) : actor.damage;
             damageTarget(run, hit, damage, now, 'guard', actor);
           }
         }
-        if (actor.type === 'shield' && !actor.friendly) actor.openUntil = now + .8;
+        if (actor.type === 'shield' && !actor.friendly) actor.openUntil = now + .6;
       }
-      if (swingTime >= actor.swingWindup + .2) {
+      if (swingTime >= actor.swingWindup + .18) {
         actor.swingStartedAt = null;
         actor.swingTarget = null;
       }
@@ -923,7 +1012,7 @@
     if (!opened) actor.facing = Math.atan2(target.y - actor.y, target.x - actor.x);
     if (span > actor.attackRange + target.radius) {
       const facing = actor.facing;
-      moveToward(actor, target, actor.speed * (opened ? .35 : 1), dt);
+      moveToward(actor, target, actor.speed * (opened ? .42 : 1), dt);
       if (opened) actor.facing = facing;
       return;
     }
@@ -936,25 +1025,35 @@
     }
   }
 
+  function leadPoint(run, target, leadSec) {
+    if (target !== run.player) return target;
+    return {
+      x: clamp(target.x + (target.vx || 0) * leadSec, WORLD.margin, WORLD.width - WORLD.margin),
+      y: clamp(target.y + (target.vy || 0) * leadSec, WORLD.margin, WORLD.height - WORLD.margin)
+    };
+  }
+
   function updateArcher(run, archer, target, now, dt) {
     if (stepDash(archer, now)) return;
     if (now < archer.aimUntil || pendingFor(run, archer)) return;
     const span = distance(archer, target);
-    const facing = Math.atan2(target.y - archer.y, target.x - archer.x);
+    const predicted = leadPoint(run, target, .35);
+    const facing = Math.atan2(predicted.y - archer.y, predicted.x - archer.x);
     archer.facing = facing;
-    if (now >= archer.nextSkillAt && span <= 300) {
-      archer.nextSkillAt = now + 3;
-      archer.aimUntil = now + .9;
-      warn(run, archer, {kind: 'line', x: archer.x, y: archer.y, facing, length: 320, width: 16}, .9, archer.damage + 2, '弓手冷箭命中', {arrow: true});
+    const windup = .72 * diffOf(run).windupMult;
+    if (now >= archer.nextSkillAt && span <= 330) {
+      archer.nextSkillAt = now + 2.15;
+      archer.aimUntil = now + windup;
+      warn(run, archer, {kind: 'line', x: archer.x, y: archer.y, facing, length: 345, width: 17}, windup, archer.damage + 4, '弓手预判冷箭命中', {arrow: true});
       return;
     }
-    if (span < 140) {
-      moveToward(archer, {x: archer.x * 2 - target.x, y: archer.y * 2 - target.y}, archer.speed * .9, dt);
+    if (span < 145) {
+      moveToward(archer, {x: archer.x * 2 - target.x, y: archer.y * 2 - target.y}, archer.speed * .95, dt);
       archer.facing = facing;
-    } else if (span > 200) moveToward(archer, target, archer.speed, dt);
+    } else if (span > 210) moveToward(archer, target, archer.speed, dt);
     else {
       const side = (archer.enemySide ??= run.random() < .5 ? 1 : -1);
-      moveToward(archer, {x: archer.x - Math.sin(facing) * side * 40, y: archer.y + Math.cos(facing) * side * 40}, archer.speed * .4, dt);
+      moveToward(archer, {x: archer.x - Math.sin(facing) * side * 48, y: archer.y + Math.cos(facing) * side * 48}, archer.speed * .52, dt);
       archer.facing = facing;
     }
   }
@@ -963,14 +1062,46 @@
     if (stepDash(spearman, now)) return;
     if (now < spearman.recoverUntil || pendingFor(run, spearman)) return;
     const span = distance(spearman, target);
-    if (now >= spearman.nextSkillAt && span <= 200 && span > 30) {
-      const facing = Math.atan2(target.y - spearman.y, target.x - spearman.x);
+    if (now >= spearman.nextSkillAt && span <= 220 && span > 28) {
+      const predicted = leadPoint(run, target, .22);
+      const facing = Math.atan2(predicted.y - spearman.y, predicted.x - spearman.x);
       spearman.facing = facing;
-      spearman.nextSkillAt = now + 3.5;
-      warn(run, spearman, {kind: 'line', x: spearman.x, y: spearman.y, facing, length: 200, width: 28}, .9, spearman.damage + 3, '枪兵冲刺命中', {then: 'dash', opening: .8});
+      spearman.nextSkillAt = now + 2.5;
+      const windup = .72 * diffOf(run).windupMult;
+      warn(run, spearman, {kind: 'line', x: spearman.x, y: spearman.y, facing, length: 225, width: 30}, windup, spearman.damage + 4, '枪兵突刺命中', {then: 'dash', opening: .62});
       return;
     }
     updateMeleeActor(run, spearman, target, now, dt);
+  }
+
+  function updateOfficer(run, officer, target, now, dt) {
+    if (stepDash(officer, now)) return;
+    if (pendingFor(run, officer)) return;
+    const span = distance(officer, target);
+    const windupMult = diffOf(run).windupMult;
+    if (officer.type === 'marshal' && now >= officer.nextSkillAt && span <= 250) {
+      const predicted = leadPoint(run, target, .26);
+      const facing = Math.atan2(predicted.y - officer.y, predicted.x - officer.x);
+      officer.facing = facing;
+      officer.nextSkillAt = now + 3.3;
+      officer.skillCount = (officer.skillCount || 0) + 1;
+      if (officer.skillCount % 2 === 1 && span > 55) {
+        warn(run, officer, {kind: 'line', x: officer.x, y: officer.y, facing, length: 235, width: 36}, .7 * windupMult, Math.ceil(officer.damage * 1.35), '大将军破军冲刺命中', {then: 'dash'});
+      } else {
+        for (const off of [-18, 0, 18]) {
+          warn(run, officer, {kind: 'line', x: officer.x, y: officer.y, facing: facing + off * DEG, length: 260, width: 18}, .75 * windupMult, Math.ceil(officer.damage * .95), '大将军三连戟芒命中', {arrow: true});
+        }
+      }
+      return;
+    }
+    if (officer.type === 'general' && now >= officer.nextSkillAt && span <= 96) {
+      const facing = Math.atan2(target.y - officer.y, target.x - officer.x);
+      officer.facing = facing;
+      officer.nextSkillAt = now + 3.8;
+      warn(run, officer, {kind: 'fan', x: officer.x, y: officer.y, facing, range: 78, arc: 135 * DEG}, .58 * windupMult, Math.ceil(officer.damage * 1.35), '将领重戟横扫命中');
+      return;
+    }
+    updateMeleeActor(run, officer, target, now, dt);
   }
 
   function updateUnit(run, unit, target, now, dt) {
@@ -979,6 +1110,7 @@
     if (unit.friendly) return updateMeleeActor(run, unit, target, now, dt);
     if (unit.type === 'archer') return updateArcher(run, unit, target, now, dt);
     if (unit.type === 'spearman') return updateSpearman(run, unit, target, now, dt);
+    if (unit.type === 'general' || unit.type === 'marshal') return updateOfficer(run, unit, target, now, dt);
     return updateMeleeActor(run, unit, target, now, dt);
   }
 
@@ -986,21 +1118,25 @@
     const emperor = run.emperor;
     if (emperor.engaged) return;
     emperor.engaged = true;
-    emperor.nextActionAt = now + .9;
-    run.nextImperialGeneralAt = now + REINFORCE_INTERVAL;
+    emperor.nextActionAt = now + .65;
+    run.nextImperialGeneralAt = now + 4.8;
+    for (const group of run.groups) {
+      if (!group.friendly && distance(group, emperor) <= 520) group.alerted = true;
+    }
     combatCue(run, 'engage', 'guard', emperor);
-    run.message = `皇帝发现了你，「${emperor.phaseName}」开始。保持移动，看清地上的预警。`;
+    const wardHint = run.layer >= 5 && run.marshal?.alive && run.enemies.includes(run.marshal) ? '大将军尚在，虎符为皇帝减免四成伤害！' : '保持移动，看清地上的预警。';
+    run.message = `皇帝发现了你，「${emperor.phaseName}」开始，附近禁军闻声合围！${wardHint}`;
   }
 
   function scheduleEmperorShockwave(run, emperor, now) {
-    const radius = 172;
-    const delay = .62;
+    const radius = 182;
+    const delay = .56 * diffOf(run).windupMult;
     warn(run, emperor, {
       kind: 'circle', x: emperor.x, y: emperor.y, radius
-    }, delay, Math.ceil(emperor.damage * 1.2), '皇帝震荡波命中', {
-      then: 'shockwave', knockback: 118
+    }, delay, Math.ceil(emperor.damage * 1.25), '皇帝震荡波命中', {
+      then: 'shockwave', knockback: 122
     });
-    emperor.busyUntil = now + delay + .35;
+    emperor.busyUntil = now + delay + .3;
     emperor.nextActionAt = emperor.busyUntil;
     return radius;
   }
@@ -1008,26 +1144,27 @@
   function emperorAct(run, emperor, target, now) {
     const phase = emperor.plan[emperor.phase];
     const span = distance(emperor, target);
-    const facing = Math.atan2(target.y - emperor.y, target.x - emperor.x);
+    const predicted = leadPoint(run, target, .28);
+    const facing = Math.atan2(predicted.y - emperor.y, predicted.x - emperor.x);
     const late = run.layer >= 5;
-    const gap = Math.max(.55, 1.15 - run.layer * .06);
+    const windupMult = diffOf(run).windupMult;
+    const gap = Math.max(.38, (.92 - run.layer * .055) * windupMult);
     const moves = phase.moves;
-    const close = span <= emperor.attackRange + target.radius + 6;
-    if (emperor.phase >= 1 && run.random() < .05) {
+    const close = span <= emperor.attackRange + target.radius + 8;
+    if (emperor.phase >= 1 && run.random() < .14) {
       scheduleEmperorShockwave(run, emperor, now);
       run.message = emperor.friendly
         ? '反叛皇帝震荡周身，附近敌人将被击退。'
         : '皇帝蓄力震荡周身，迅速离开金色范围！';
       return true;
     }
-    // up close the emperor still slips in a special every third action
     if (close && !(moves.length && emperor.sweeps >= 2)) {
       emperor.sweeps = (emperor.sweeps || 0) + 1;
       emperor.facing = facing;
       const delay = emperor.swingWindup;
-      warn(run, emperor, {kind: 'fan', x: emperor.x, y: emperor.y, facing, range: emperor.attackRange, arc: 150 * DEG}, delay, Math.ceil(emperor.damage * (late ? 2 : 1.4)), '皇帝横扫命中', {opening: late ? .45 : .6});
-      emperor.busyUntil = now + delay + .4;
-      emperor.nextActionAt = emperor.busyUntil + gap * .5;
+      warn(run, emperor, {kind: 'fan', x: emperor.x, y: emperor.y, facing, range: emperor.attackRange, arc: 160 * DEG}, delay, Math.ceil(emperor.damage * (late ? 1.9 : 1.45)), '皇帝横扫命中', {opening: late ? .4 : .52});
+      emperor.busyUntil = now + delay + .32;
+      emperor.nextActionAt = emperor.busyUntil + gap * .45;
       return true;
     }
     if (!moves.length) return false;
@@ -1035,23 +1172,30 @@
     const move = moves[emperor.moveCycle++ % moves.length];
     emperor.facing = facing;
     if (move === 'guard') {
-      const arrived = emperor.friendly ? spawnRebelGuard(run, emperor, late ? ['shield', 'soldier'] : ['shield']) : spawnImperialUnits(run, late ? ['shield', 'soldier'] : ['shield'], false, 'emperorGuard');
-      if (arrived) run.message = emperor.friendly ? '反叛皇帝召来护卫。' : '皇帝喝令护驾。';
-      emperor.busyUntil = now + .5;
+      const arrived = emperor.friendly ? spawnRebelGuard(run, emperor, late ? ['shield', 'soldier'] : ['shield']) : spawnImperialUnits(run, late ? ['shield', 'spearman'] : ['shield', 'soldier'], false, 'emperorGuard');
+      if (arrived) run.message = emperor.friendly ? '反叛皇帝召来护卫。' : '皇帝喝令禁卫合围！';
+      emperor.busyUntil = now + .42;
     } else if (move === 'volley') {
-      const spread = late ? 16 : 20;
-      for (const offset of [-spread, 0, spread]) {
-        warn(run, emperor, {kind: 'line', x: emperor.x, y: emperor.y, facing: facing + offset * DEG, length: 360, width: 18}, 1, Math.ceil(emperor.damage * .8), '皇帝齐射命中', {arrow: true});
+      const offsets = late ? [-28, -14, 0, 14, 28] : [-18, 0, 18];
+      const vDelay = .82 * windupMult;
+      for (const offset of offsets) {
+        warn(run, emperor, {kind: 'line', x: emperor.x, y: emperor.y, facing: facing + offset * DEG, length: 380, width: 18}, vDelay, Math.ceil(emperor.damage * .9), '皇帝齐射命中', {arrow: true});
       }
-      emperor.busyUntil = now + 1.25;
-      emperor.openUntil = now + 1 + .6;
+      emperor.busyUntil = now + vDelay + .22;
+      emperor.openUntil = now + vDelay + .48;
     } else if (move === 'charge') {
-      const length = Math.min(260, span + 40);
-      warn(run, emperor, {kind: 'line', x: emperor.x, y: emperor.y, facing, length, width: 36}, .9, Math.ceil(emperor.damage * 1.3), '皇帝冲锋命中', {then: 'dash', opening: 1});
-      emperor.busyUntil = now + .9 + .24 + 1;
+      const length = Math.min(285, span + 55);
+      const cDelay = .76 * windupMult;
+      warn(run, emperor, {kind: 'line', x: emperor.x, y: emperor.y, facing, length, width: 38}, cDelay, Math.ceil(emperor.damage * 1.4), '皇帝冲锋命中', {then: 'dash', opening: .75});
+      emperor.busyUntil = now + cDelay + .24 + .75;
     } else if (move === 'lock') {
-      warn(run, emperor, {kind: 'circle', x: target.x, y: target.y, radius: 64}, 1, Math.ceil(emperor.damage * 1.4), '落点封锁命中', {then: 'lockburst', opening: 1});
-      emperor.busyUntil = now + 2;
+      const lDelay = .82 * windupMult;
+      warn(run, emperor, {kind: 'circle', x: target.x, y: target.y, radius: 68}, lDelay, Math.ceil(emperor.damage * 1.45), '落点封锁命中', {then: 'lockburst', opening: .7});
+      if (late && !emperor.friendly && target === run.player && Math.hypot(target.vx || 0, target.vy || 0) > 20) {
+        const ahead = leadPoint(run, target, .55);
+        warn(run, emperor, {kind: 'circle', x: ahead.x, y: ahead.y, radius: 60}, lDelay + .14, Math.ceil(emperor.damage * 1.3), '连环封锁命中', {then: 'lockburst'});
+      }
+      emperor.busyUntil = now + lDelay + .65;
     }
     emperor.nextActionAt = emperor.busyUntil + gap;
     return true;
@@ -1061,7 +1205,7 @@
     const emperor = run.emperor;
     if (!emperor.alive) return;
     if (!emperor.engaged) {
-      if (distance(run.player, emperor) <= FOG.revealRadius + 50) engageEmperor(run, now);
+      if (distance(run.player, emperor) <= FOG.revealRadius + 65) engageEmperor(run, now);
       else return;
     }
     if (stepDash(emperor, now)) return;
@@ -1069,11 +1213,14 @@
     const target = nearestTarget(emperor, defenders)?.target;
     if (!target) return;
     if (now >= emperor.nextActionAt && emperorAct(run, emperor, target, now)) return;
-    if (distance(emperor, target) > emperor.attackRange * .8) moveToward(emperor, target, emperor.speed, dt);
+    if (distance(emperor, target) > emperor.attackRange * .78) moveToward(emperor, target, emperor.speed, dt);
     else emperor.facing = Math.atan2(target.y - emperor.y, target.x - emperor.x);
   }
 
   function updateEnemies(run, now, dt) {
+    for (const unit of run.enemies) {
+      if (unit.friendly && unit.alive && unit.expiresAt && now >= unit.expiresAt) unit.alive = false;
+    }
     const defenders = [run.player, ...run.enemies.filter(unit => unit.friendly && unit.alive && !(unit.hiddenUntil > now))];
     const imperial = run.groups.some(group => group.friendly) ? targetList(run) : [];
     for (const group of run.groups) {
@@ -1092,12 +1239,15 @@
       );
       if (spotted) {
         group.alerted = true;
+        for (const nearGroup of run.groups) {
+          if (!nearGroup.friendly && !nearGroup.alerted && distance(nearGroup, group) <= 240) nearGroup.alerted = true;
+        }
         run.message = spotted.friendly ? '敌军发现了援军，开始迎战。' : group.command
-          ? '大将军的亲兵发现了你，附近的将领小队也正赶来。'
-          : group.squad ? `将领率${group.squad}发现了你。`
+          ? '大将军的亲兵发现了你，附近的将领小队也正赶来！'
+          : group.squad ? `将领率${group.squad}发现了你，号角已响！`
             : group.members.some(enemy => enemy.type === 'general')
-              ? '将领发现了你，所属小队开始追击。'
-              : '追兵发现了你，正在靠近。';
+              ? '将领发现了你，所属小队加速包抄！'
+              : '追兵发现了你，正在高速逼近！';
       }
       for (const enemy of group.members) {
         if (!enemy.alive || !group.alerted) continue;
@@ -1111,13 +1261,13 @@
   function spawnHealingPack(run) {
     run.healingItems = run.healingItems.filter(item => !item.collected);
     const activePacks = run.healingItems;
-    if (activePacks.length >= 4) {
+    if (activePacks.length >= 2) {
       const oldest = activePacks.sort((a, b) => a.createdAt - b.createdAt)[0];
       run.healingItems.splice(run.healingItems.indexOf(oldest), 1);
     }
     const avoid = [
-      {...run.player, minimum: 170},
-      ...(run.emperor?.alive ? [{...run.emperor, minimum: 100}] : []),
+      {...run.player, minimum: 190},
+      ...(run.emperor?.alive ? [{...run.emperor, minimum: 110}] : []),
       ...run.hazards.map(hazard => ({...hazard, minimum: hazard.radius + 38})),
       ...run.groups.filter(group => !group.friendly).map(group => ({...group, minimum: 95}))
     ];
@@ -1126,6 +1276,7 @@
 
   function spawnRebelGuard(run, emperor, units, general = false) {
     const group = addFormation(run, freePointNear(run, emperor, 48), {units, general, friendly: true});
+    for (const u of group.members) u.expiresAt = run.elapsed + 10;
     combatCue(run, 'summon', 'guard', emperor);
     return group.members.length;
   }
@@ -1153,10 +1304,10 @@
 
   function summonRebellion(run) {
     if (run.phase !== 'playing' || run.elapsed < run.nextRebellionAt) return false;
-    run.nextRebellionAt = run.elapsed + 10;
+    run.nextRebellionAt = run.elapsed + 18;
     pruneDead(run);
     const group = addFormation(run, run.player, {friendly: true});
-    const count = 3 + Math.floor((run.layer - 1) / 5);
+    const count = 2 + Math.floor((run.layer - 1) / 4);
     let monarchs = 0;
     for (let i = 0; i < count; i++) {
       const roll = run.random();
@@ -1166,10 +1317,11 @@
           {at: 1, name: '守阵', moves: ['guard', 'volley', 'charge', 'lock']},
           ...emperorPlan(5).slice(1).map(phase => ({...phase, moves: [...new Set([...phase.moves, 'guard', 'volley', 'charge', 'lock'])]}))
         ];
-        const hp = run.emperor.maxHp / 4;
+        const hp = run.emperor.maxHp / 5;
         group.members.push({
           ...run.emperor, ...point, id: `rebel-emperor-${run.enemySequence++}`,
           friendly: true, label: '反叛皇帝', groupId: group.id, alive: true, hp, maxHp: hp,
+          expiresAt: run.elapsed + 14,
           plan, phase: 0, phaseName: plan[0].name, engaged: true, hitUntil: 0,
           dash: null, swingStartedAt: null, busyUntil: 0, wardUntil: 0, openUntil: 0,
           moveCycle: 0, sweeps: 0, hiddenUntil: 0, nextHideAt: 0,
@@ -1178,14 +1330,15 @@
         run.enemies.push(group.members.at(-1));
         monarchs++;
       } else {
-        const type = roll < .11 ? 'marshal' : roll < .51 ? 'general' : 'soldier';
+        const type = roll < .06 ? 'marshal' : roll < .32 ? 'general' : 'soldier';
         const unit = createEnemy(run, type, point, group.id, null, true);
         unit.label = `反叛${ENEMY_TYPES[type].label}`;
+        unit.expiresAt = run.elapsed + 12;
         group.members.push(unit);
       }
     }
     combatCue(run, 'summon', 'guard', run.player);
-    run.message = `反叛军团：${count} 名援军加入${monarchs ? `，其中 ${monarchs} 名反叛皇帝` : ''}。`;
+    run.message = `反叛军团：${count} 名义军突入助战（持续 12 秒）${monarchs ? `，其中 ${monarchs} 名反叛皇帝` : ''}。`;
     return true;
   }
 
@@ -1196,6 +1349,7 @@
       y: clamp(run.player.y + Math.sin(angle) * 54, WORLD.margin + 28, WORLD.height - WORLD.margin - 28)
     };
     const group = addFormation(run, point, {general, soldiers: general ? 0 : 1, friendly: true});
+    for (const u of group.members) u.expiresAt = run.elapsed + 10;
     group.kind = 'mutiny';
   }
 
@@ -1233,7 +1387,6 @@
     const old = run.player.meleeWeapon;
     item.collected = true;
     run.player.meleeWeapon = item.type;
-    // the old weapon is laid down where the new one was; attack cooldown carries over
     run.weaponPickups.push({x: item.x, y: item.y, type: old, collected: false, dropped: true});
     run.swapCandidate = null;
     run.swappedAt = run.elapsed;
@@ -1242,9 +1395,88 @@
     return true;
   }
 
-  function collectItems(run) {
+  function isDangerNearPlayer(run, now) {
+    for (const t of run.telegraphs) {
+      if (t.done || t.owner?.friendly) continue;
+      if (t.resolveAt - now <= .28 && inShape(t, run.player, run.player.radius + 14)) return true;
+    }
+    for (const enemy of run.enemies) {
+      if (!enemy.alive || enemy.friendly || enemy.swingStartedAt === null || enemy.swingResolved) continue;
+      if (distance(enemy, run.player) <= enemy.attackRange + run.player.radius + 12) return true;
+    }
+    if (run.emperor?.alive && run.emperor.swingStartedAt !== null && !run.emperor.swingResolved) {
+      if (distance(run.emperor, run.player) <= run.emperor.attackRange + run.player.radius + 14) return true;
+    }
+    return false;
+  }
+
+  function performDash(run, input, now = run.elapsed) {
+    if (run.phase !== 'playing' || now < (run.nextDashAt || 0) || run.player.dash) return false;
+    const cd = Math.max(2.1, 3.6 - .12 * (run.talents.swift || 0));
+    run.dashCooldownDuration = cd;
+    run.nextDashAt = now + cd;
+    const ix = Number(input?.x) || 0, iy = Number(input?.y) || 0;
+    const angle = Math.hypot(ix, iy) > .05 ? Math.atan2(iy, ix) : (run.player.facing || 0);
+    run.player.facing = angle;
+    const x0 = run.player.x, y0 = run.player.y;
+    const dist = 104;
+    const x1 = clamp(x0 + Math.cos(angle) * dist, WORLD.margin, WORLD.width - WORLD.margin);
+    const y1 = clamp(y0 + Math.sin(angle) * dist, WORLD.margin, WORLD.height - WORLD.margin);
+    const perfect = isDangerNearPlayer(run, now);
+    run.player.dash = {x0, y0, x1, y1, startedAt: now, until: now + .18, voluntary: true, perfect};
+    run.player.invulnerableUntil = Math.max(run.player.invulnerableUntil || 0, now + .21);
+    if (perfect) {
+      run.player.perfectUntil = now + 2;
+      run.perfectDodges = (run.perfectDodges || 0) + 1;
+      run.bonusScore = (run.bonusScore || 0) + 30;
+      burst(run, x0, y0, 58, 'perfectDodge');
+      combatCue(run, 'perfectDodge', run.player.meleeWeapon || 'guard', {x: x0, y: y0});
+      run.hitEvents?.push({x: x0, y: y0 - 12, text: '极限闪避！', kind: 'perfect', start: now, until: now + 1});
+      run.message = '极限闪避！毫厘之间避开杀招，2 秒内攻速与伤害提升，得分 +30。';
+    } else {
+      combatCue(run, 'playerDash', run.player.meleeWeapon || 'guard', {x: x0, y: y0});
+    }
+    return true;
+  }
+
+  function triggerRelicAmbush(run, relic) {
+    for (const group of run.groups) {
+      if (!group.friendly && distance(group, relic) <= 460) group.alerted = true;
+    }
+    if (run.stageElapsed < .5) return 0;
+    const rng = run.auxRandom || run.random;
+    const ambushGroup = {id: `group-${run.groupSequence++}`, friendly: false, x: relic.x, y: relic.y, alerted: true, noticeRadius: 420, members: []};
+    run.groups.push(ambushGroup);
+    const scale = floorScale(run);
+    const count = run.difficulty === 'nightmare' ? 3 : 2;
+    for (let i = 0; i < count; i++) {
+      const a = rng() * Math.PI * 2, span = 128 + rng() * 32;
+      const pt = {
+        x: clamp(relic.x + Math.cos(a) * span, WORLD.margin + 30, WORLD.width - WORLD.margin - 30),
+        y: clamp(relic.y + Math.sin(a) * span, WORLD.margin + 30, WORLD.height - WORLD.margin - 30)
+      };
+      const type = i === 0 && run.layer >= 3 ? 'spearman' : 'soldier';
+      const def = ENEMY_TYPES[type];
+      const hp = Math.ceil(def.hp * scale.health);
+      const unit = {
+        id: `enemy-${run.enemySequence++}`, type, label: '禁军伏兵', friendly: false,
+        x: pt.x, y: pt.y, facing: 0, bornAt: run.elapsed, hp, maxHp: hp, radius: def.radius,
+        speed: (def.speed + 10) * scale.speed, damage: Math.ceil(def.damage * scale.damage),
+        attackRange: def.range, attackDelay: Math.max(.42, def.attackDelay * scale.cadence), points: def.points,
+        groupId: ambushGroup.id, leaderId: null, alive: true, lastAttackAt: -rng() * .4,
+        hitUntil: 0, noticeRadius: 420, swingStartedAt: null, swingResolved: false,
+        swingWindup: Math.max(.13, .26 * scale.cadence), openUntil: 0, recoverUntil: 0, aimUntil: 0, dash: null,
+        nextSkillAt: run.elapsed + .7
+      };
+      ambushGroup.members.push(unit);
+      run.enemies.push(unit);
+    }
+    return count;
+  }
+
+  function collectItems(run, now = run.elapsed) {
     for (const weapon of run.weaponPickups) {
-      if (weapon.collected || distance(run.player, weapon) >= 30) continue;
+      if (weapon.collected || distance(run.player, weapon) >= 32) continue;
       if (weapon.type === 'bow') {
         weapon.collected = true;
         run.player.bowAmmo += weapon.arrows;
@@ -1257,10 +1489,44 @@
       }
       run.player.hasWeapon = Boolean(run.player.meleeWeapon || run.player.bowAmmo);
     }
+    for (const relic of run.relics || []) {
+      if (relic.collected || distance(run.player, relic) >= (relic.radius || 20) + 14) continue;
+      relic.collected = true;
+      relic.collectedAt = now;
+      const ambushed = triggerRelicAmbush(run, relic);
+      if (relic.kind === 'drum') {
+        run.player.drumUntil = now + 4.5;
+        run.bonusScore = (run.bonusScore || 0) + 35;
+        burst(run, relic.x, relic.y, 92, 'drum');
+        combatCue(run, 'drum', 'guard', relic);
+        const ring = {kind: 'circle', x: relic.x, y: relic.y, radius: 92};
+        for (const target of targetList(run)) {
+          if (target.type !== 'emperor' && inShape(ring, target, target.radius)) {
+            target.stunUntil = Math.max(target.stunUntil || 0, now + .75);
+            target.swingStartedAt = null;
+          }
+        }
+        run.hitEvents?.push({x: relic.x, y: relic.y - 12, text: '擂鼓惊敌！', kind: 'perfect', start: now, until: now + 1.1});
+        run.message = `擂响虎贲战鼓：4.5 秒内战意提升${ambushed ? `，鼓声惊动了 ${ambushed} 名禁军伏兵包抄！` : '！'}`;
+      } else {
+        const healAmount = Math.round((14 + 4 * (run.talents.herbal || 0)) * diffOf(run).healMult);
+        const before = run.player.hp;
+        run.player.hp = Math.min(run.player.maxHp, run.player.hp + healAmount);
+        const gained = Math.ceil(run.player.hp - before);
+        run.player.bowAmmo += 6;
+        run.player.hasWeapon = true;
+        run.nextRebellionAt = Math.max(now, run.nextRebellionAt - 3.5);
+        run.bonusScore = (run.bonusScore || 0) + 30;
+        burst(run, relic.x, relic.y, 52, 'chest');
+        combatCue(run, 'chest', 'bow', relic);
+        run.hitEvents?.push({x: relic.x, y: relic.y - 12, text: `军资匣 · 箭+6${gained > 0 ? ` 体力+${gained}` : ''}`, kind: 'combo', start: now, until: now + 1.1});
+        run.message = `开启军资铜匣：补箭 6 支、恢复体力${ambushed ? `，但触发了 ${ambushed} 名伏兵围堵！` : '。'}`;
+      }
+    }
     run.swapCandidate = run.player.meleeWeapon ? nearestSwap(run) : null;
   }
 
-  const scoreOf = run => Math.floor(run.elapsed * 10) + run.bossKills * 300 + run.marshalKills * 220 + run.enemyKills * 35;
+  const scoreOf = run => Math.round((Math.floor(run.elapsed * 10) + run.bossKills * 300 + run.marshalKills * 220 + run.enemyKills * 35 + (run.bonusScore || 0)) * diffOf(run).scoreMult);
 
   function advance(run, input, deltaSeconds) {
     run.combatCues.length = 0;
@@ -1270,28 +1536,37 @@
     run.elapsed += dt;
     run.stageElapsed += dt;
     const now = run.elapsed;
+    if (now > (run.comboUntil || 0) && run.combo > 0) run.combo = 0;
     if (run.player.swingStartedAt !== null && now >= run.player.swingUntil) run.player.swingStartedAt = null;
+    if (input?.dash) performDash(run, input, now);
+    const prevX = run.player.x, prevY = run.player.y;
     const playerKnockedBack = stepDash(run.player, now);
     const moveX = playerKnockedBack ? 0 : clamp(Number(input?.x) || 0, -1, 1);
     const moveY = playerKnockedBack ? 0 : clamp(Number(input?.y) || 0, -1, 1);
     const magnitude = Math.hypot(moveX, moveY) || 1;
     if (Math.abs(moveX) + Math.abs(moveY) > .02) run.player.facing = Math.atan2(moveY, moveX);
-    run.player.x = clamp(run.player.x + moveX / magnitude * run.player.speed * dt, WORLD.margin, WORLD.width - WORLD.margin);
-    run.player.y = clamp(run.player.y + moveY / magnitude * run.player.speed * dt, WORLD.margin, WORLD.height - WORLD.margin);
+    const speedMult = (!run.player.hasWeapon ? 1.12 : 1)
+      * (now < (run.player.drumUntil || 0) ? 1.16 : 1)
+      * (run.combo >= 8 ? Math.min(1.08, 1 + run.combo * .005) : 1);
+    run.player.x = clamp(run.player.x + moveX / magnitude * run.player.speed * speedMult * dt, WORLD.margin, WORLD.width - WORLD.margin);
+    run.player.y = clamp(run.player.y + moveY / magnitude * run.player.speed * speedMult * dt, WORLD.margin, WORLD.height - WORLD.margin);
+    run.player.vx = (run.player.x - prevX) / dt;
+    run.player.vy = (run.player.y - prevY) / dt;
     markExplored(run);
 
-    collectItems(run);
+    collectItems(run, now);
     if (input?.swap) swapWeapon(run);
     if (input?.rebellion) summonRebellion(run);
     for (const item of run.healingItems) {
-      if (item.collected || run.player.hp >= run.player.maxHp || distance(run.player, item) >= 30) continue;
+      if (item.collected || run.player.hp >= run.player.maxHp || distance(run.player, item) >= 32) continue;
       item.collected = true;
       const before = run.player.hp;
-      run.player.hp = Math.min(run.player.maxHp, run.player.hp + 32 + 10 * run.talents.herbal);
+      const healVal = Math.round((22 + 8 * run.talents.herbal) * diffOf(run).healMult);
+      run.player.hp = Math.min(run.player.maxHp, run.player.hp + healVal);
       run.message = `拾取回血药：体力恢复 ${Math.ceil(run.player.hp - before)} 点。`;
     }
     if (run.talents.regeneration > 0 && run.player.hp > 0 && run.player.hp < run.player.maxHp) {
-      run.player.hp = Math.min(run.player.maxHp, run.player.hp + .75 * run.talents.regeneration * dt);
+      run.player.hp = Math.min(run.player.maxHp, run.player.hp + .65 * run.talents.regeneration * dt);
     }
     updateEnemies(run, now, dt);
     if (run.phase !== 'playing') return;
@@ -1309,7 +1584,7 @@
     }
     if (now >= run.nextHealthSpawnAt) {
       spawnHealingPack(run);
-      run.nextHealthSpawnAt = now + 5;
+      run.nextHealthSpawnAt = now + 9.5;
     }
     performAttack(run, now);
     if (run.phase !== 'playing') return;
@@ -1318,11 +1593,11 @@
     for (const hazard of run.hazards) {
       const state = hazardState(hazard, run.stageElapsed);
       if (state.active && distance(run.player, hazard) < hazard.radius && now >= run.player.invulnerableUntil) {
-        run.player.hp = Math.max(0, run.player.hp - hazard.damagePerSecond * shelter * dt);
+        run.player.hp = Math.max(0, run.player.hp - hazard.damagePerSecond * shelter * diffOf(run).dmgMult * dt);
         if (now >= hazard.damagePulseAt) {
           hazard.damagePulseAt = now + .5;
           run.flashUntil = now + .12;
-          run.message = `${hazard.name}区生效，每秒扣除 ${Math.round(hazard.damagePerSecond * shelter * 10) / 10} 点体力。`;
+          run.message = `${hazard.name}区生效，每秒扣除 ${Math.round(hazard.damagePerSecond * shelter * diffOf(run).dmgMult * 10) / 10} 点体力！`;
         }
         if (run.player.hp <= 0) {
           reviveOrEnd(run, now);
@@ -1333,6 +1608,7 @@
     if (run.enemies.length > 60) pruneDead(run);
     run.projectileEffects = run.projectileEffects.filter(effect => effect.until > now);
     run.bursts = run.bursts.filter(effect => effect.until > now);
+    if (run.hitEvents?.length > 24) run.hitEvents = run.hitEvents.filter(event => event.until > now);
     run.score = scoreOf(run);
   }
 
@@ -1358,15 +1634,15 @@
     if (!choice || !Object.hasOwn(run.talents, choiceId)) return false;
     applyTalent(run, choice);
     run.level++;
-    run.player.maxHp += 12;
-    run.player.speed += 6;
+    run.player.maxHp += 10;
+    run.player.speed += 5;
     run.layer++;
     spawnLayer(run);
     return true;
   }
 
   return Object.freeze({
-    WORLD, FOG, MELEE_WEAPONS, MELEE_POOL_LATE, ENEMY_TYPES, TALENT_CARDS, SCENES, SWAP_RADIUS, BOW_RANGE,
-    createRun, advance, chooseUpgrade, summonRebellion, hazardState, damageBonus, inShape, isOpen
+    WORLD, FOG, DIFFICULTIES, MELEE_WEAPONS, MELEE_POOL_LATE, ENEMY_TYPES, TALENT_CARDS, SCENES, SWAP_RADIUS, BOW_RANGE,
+    createRun, advance, chooseUpgrade, rerollUpgrades, performDash, summonRebellion, hazardState, damageBonus, inShape, isOpen
   });
 });

@@ -17,7 +17,7 @@
   function render() {
     if (!toggle) return;
     toggle.setAttribute('aria-pressed', String(enabled));
-    if (label) label.textContent = enabled ? '交互音效：开' : '交互音效：关';
+    if (label) label.textContent = enabled ? '音效：开' : '音效：关';
   }
 
   function setup() {

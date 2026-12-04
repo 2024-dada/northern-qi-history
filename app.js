@@ -15,15 +15,16 @@
   const links=(source)=>source.links.map(([label,url])=>`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`).join('');
   function readingMarkup(reading, compact = false) {
     if (!reading) return '';
-    return `<section class="event-reading${compact ? ' event-reading-compact' : ''}" aria-label="白话译述与对应古文">
-      <p class="event-reading-translation"><span class="event-reading-label">白话译述</span>${escape(reading.translation)}</p>
-      <div class="event-reading-excerpts">
-        <span class="event-reading-label">对应古文</span>
-        ${reading.excerpts.map(excerpt => `<figure class="event-reading-quote">
+    const quotes = reading.excerpts.map(excerpt => `<figure class="event-reading-quote">
           <blockquote lang="lzh">${escape(excerpt.text)}</blockquote>
           <figcaption>${excerpt.label ? escape(excerpt.label) + ' · ' : ''}<a href="${escape(excerpt.url)}" target="_blank" rel="noopener noreferrer">${escape(excerpt.title)} ↗</a></figcaption>
-        </figure>`).join('')}
-      </div>
+        </figure>`).join('');
+    const excerptsBlock = compact
+      ? `<details class="event-reading-excerpts-fold"><summary>展开对应古文与出处（${reading.excerpts.length} 段）</summary><div class="event-reading-excerpts">${quotes}</div></details>`
+      : `<div class="event-reading-excerpts"><span class="event-reading-label">对应古文</span>${quotes}</div>`;
+    return `<section class="event-reading${compact ? ' event-reading-compact' : ''}" aria-label="白话译述与对应古文">
+      <p class="event-reading-translation"><span class="event-reading-label">白话译述</span>${escape(reading.translation)}</p>
+      ${excerptsBlock}
     </section>`;
   }
   const memory={read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}},write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}};
@@ -121,7 +122,7 @@
     if(key==='behead'){const slider=body.querySelector('[data-scene-progress]');if(slider){slider.value=String(progress*100);slider.dispatchEvent(new Event('input',{bubbles:true}));}}
     else{const motion=document.querySelector('#violence-motion');if(motion.getAttribute('aria-pressed')!=='true')motion.click();body.querySelector('.d-scorpion').getAnimations({subtree:true}).forEach(animation=>{animation.currentTime=progress*Number(animation.effect.getTiming().duration);});updateSceneNote(key,progress);}
   });
-  function eventDetail(id,visualKey=null,markRead=true){const e=data.events.find(x=>x.id===id);if(!e)return;if(!browsingIds?.includes(id)){const visible=[...document.querySelectorAll('#event-list [data-event]')].map(b=>b.dataset.event);browsingIds=visible.includes(id)?visible:data.events.map(e=>e.id);}activeEvent=id;if(markRead){readEvents.add(id);memory.write('qi-read-events',[...readEvents]);}parentEvent=null;const s=data.sources[e.source];const visual=data.visuals?.find(v=>v.key===visualKey&&v.event===id)||data.visuals?.find(v=>v.event===id);parentVisual=visual?.key;const dossier=e.dossier||data.dossierForEvent?.[id];const related=(data.relatedEvents?.[id]||[]).map(key=>data.events.find(x=>x.id===key)).filter(Boolean);const controls=(visual||dossier)?`<div class="scene-detail-controls">${['motion','speed','replay'].map(action=>`<button type="button" data-animation-action="${action}">${escape((document.querySelector('#violence-'+action)?.textContent||({motion:'播放／暂停',speed:'速度切换',replay:'重播'})[action]).replace('卡片',''))}</button>`).join('')}${visual?'<label class="scene-scrub-label">动作进度<input type="range" min="0" max="100" step="1" value="0" data-scene-progress aria-label="场景动作进度"><output data-scene-time>0%</output></label>':''}</div>`:'';const extra=dossier?`<section class="detail-visual"><p class="visual-label">${escape(dossier.status)}</p><p class="scene-relation-text">${escape(dossier.relation)}</p>${data.dossierArtwork(dossier,true)}${dossier.scene==='scorpion'?sceneNoteHTML(id,'scorpion'):''}${e.dossier?"":`<p>${escape(dossier.account)}</p>`}<p class="visual-boundary">${escape(dossier.boundary)}</p></section>`:'';const visualPanel=visual?`<section class="detail-visual" aria-label="暴力方式与史料边界"><p class="visual-label">${escape(visual.tag)} · ${escape(visual.status)}</p><p class="scene-relation-text">${escape(visual.subtitle)}</p>${data.visualArtwork(visual,"detail-"+visual.key)}${visual.key==='behead'?sceneNoteHTML(id,'behead'):''}<blockquote>${escape(visual.quote)}</blockquote><p class="visual-boundary">${escape(visual.boundary)}</p><p><strong>需要解释的问题：</strong>${escape(visual.question)}</p></section>`:"";show(`<h2 id="dialog-title">${escape(e.name)}</h2>${readingMarkup(data.eventReadings[e.id])}<p class="event-secondary-meta">${escape(e.id)} · ${escape(e.ruler)} · ${escape(e.year)} · ${escape(e.type)}</p><div class="event-actions"><a href="#event=${escape(e.id)}${visual?`&visual=${escape(visual.key)}`:""}" data-event-permalink>此事件的独立链接 ↗</a><button type="button" data-copy-event>复制链接</button><button type="button" data-save-event="${escape(e.id)}" aria-pressed="${saved.has(e.id)}">${saved.has(e.id)?'★ 已收藏':'☆ 收藏材料'}</button><button type="button" data-read-event="${escape(e.id)}">${readEvents.has(e.id)?'标为未读':'标为已读'}</button><span class="event-feedback" role="status" aria-live="polite"></span></div>${visual?'<div class="scene-workbench"><div class="scene-controls-panel">':''}${controls}${visual?'<div class="scene-inspection"><button type="button" data-scene-once>单次播放</button><button type="button" data-scene-nudge="-1" aria-label="动画进度后退百分之一">−1%</button><button type="button" data-scene-nudge="1" aria-label="动画进度前进百分之一">+1%</button><button type="button" data-expand-scene aria-pressed="false">放大画面 ⤢</button><span data-scene-state role="status" aria-live="polite">可拖动进度，逐步查看动作</span></div><div class="scene-jumps" role="group" aria-label="动画关键帧"><span>逐步看动作</span><button type="button" data-scene-jump="20">① 蓄势</button><button type="button" data-scene-jump="45">② 接触</button><button type="button" data-scene-jump="75">③ 后果</button></div>':""}${visual?'</div>':''}${visualPanel}${visual?'</div>':''}${extra}<h3>谁推动、谁下令、谁执行</h3><p>${escape(e.agency)}</p>${e.boundary?`<div class="source-state">${escape(e.status)}<br>${escape(e.boundary)}</div>`:''}<h3>为什么发生：原因分析（暂定）</h3><p class="analysis-note">以下是项目依据现有记载提出的解释。主要原因是目前较有依据的解释；促成因素是可能推动事件的条件，两者都需要进一步核验。</p><p><strong>主要原因（暂定）：</strong>${escape(e.primary)}</p><p><strong>促成因素或其他解释：</strong>${escape(e.secondary)}</p><div class="source-state">${escape(s.status)}<br>原因排序是本项目初析，未完成现代学术研究核验。</div><button class="related-source" data-event-source="${e.source}" data-parent-event="${e.id}">展开出处 [${s.number}] ↗</button><div class="dialog-links">${links(s)}</div>${related.length?`<h3>可继续比较的相关事件</h3>${related.map(x=>`<button class="related-source" data-event="${x.id}">${escape(x.name)} ↗</button>`).join(" ")}`:""}`);}
+  function eventDetail(id,visualKey=null,markRead=true){const e=data.events.find(x=>x.id===id);if(!e)return;if(!browsingIds?.includes(id)){browsingIds=currentFilteredIds.includes(id)?currentFilteredIds:data.events.map(e=>e.id);}activeEvent=id;if(markRead){readEvents.add(id);memory.write('qi-read-events',[...readEvents]);}parentEvent=null;const s=data.sources[e.source];const visual=data.visuals?.find(v=>v.key===visualKey&&v.event===id)||data.visuals?.find(v=>v.event===id);parentVisual=visual?.key;const dossier=e.dossier||data.dossierForEvent?.[id];const related=(data.relatedEvents?.[id]||[]).map(key=>data.events.find(x=>x.id===key)).filter(Boolean);const controls=(visual||dossier)?`<div class="scene-detail-controls">${['motion','speed','replay'].map(action=>`<button type="button" data-animation-action="${action}">${escape((document.querySelector('#violence-'+action)?.textContent||({motion:'播放／暂停',speed:'速度切换',replay:'重播'})[action]).replace('卡片',''))}</button>`).join('')}${visual?'<label class="scene-scrub-label">动作进度<input type="range" min="0" max="100" step="1" value="0" data-scene-progress aria-label="场景动作进度"><output data-scene-time>0%</output></label>':''}</div>`:'';const extra=dossier?`<section class="detail-visual"><p class="visual-label">${escape(dossier.status)}</p><p class="scene-relation-text">${escape(dossier.relation)}</p>${data.dossierArtwork(dossier,true)}${dossier.scene==='scorpion'?sceneNoteHTML(id,'scorpion'):''}${e.dossier?"":`<p>${escape(dossier.account)}</p>`}<p class="visual-boundary">${escape(dossier.boundary)}</p></section>`:'';const visualPanel=visual?`<section class="detail-visual" aria-label="暴力方式与史料边界"><p class="visual-label">${escape(visual.tag)} · ${escape(visual.status)}</p><p class="scene-relation-text">${escape(visual.subtitle)}</p>${data.visualArtwork(visual,"detail-"+visual.key)}${visual.key==='behead'?sceneNoteHTML(id,'behead'):''}<blockquote>${escape(visual.quote)}</blockquote><p class="visual-boundary">${escape(visual.boundary)}</p><p><strong>需要解释的问题：</strong>${escape(visual.question)}</p></section>`:"";show(`<h2 id="dialog-title">${escape(e.name)}</h2>${readingMarkup(data.eventReadings[e.id])}<p class="event-secondary-meta">${escape(e.id)} · ${escape(e.ruler)} · ${escape(e.year)} · ${escape(e.type)}</p><div class="event-actions"><a href="#event=${escape(e.id)}${visual?`&visual=${escape(visual.key)}`:""}" data-event-permalink>此事件的独立链接 ↗</a><button type="button" data-copy-event>复制链接</button><button type="button" data-save-event="${escape(e.id)}" aria-pressed="${saved.has(e.id)}">${saved.has(e.id)?'★ 已收藏':'☆ 收藏材料'}</button><button type="button" data-read-event="${escape(e.id)}">${readEvents.has(e.id)?'标为未读':'标为已读'}</button><span class="event-feedback" role="status" aria-live="polite"></span></div>${visual?'<div class="scene-workbench"><div class="scene-controls-panel">':''}${controls}${visual?'<div class="scene-inspection"><button type="button" data-scene-once>单次播放</button><button type="button" data-scene-nudge="-1" aria-label="动画进度后退百分之一">−1%</button><button type="button" data-scene-nudge="1" aria-label="动画进度前进百分之一">+1%</button><button type="button" data-expand-scene aria-pressed="false">放大画面 ⤢</button><span data-scene-state role="status" aria-live="polite">可拖动进度，逐步查看动作</span></div><div class="scene-jumps" role="group" aria-label="动画关键帧"><span>逐步看动作</span><button type="button" data-scene-jump="20">① 蓄势</button><button type="button" data-scene-jump="45">② 接触</button><button type="button" data-scene-jump="75">③ 后果</button></div>':""}${visual?'</div>':''}${visualPanel}${visual?'</div>':''}${extra}<h3>谁推动、谁下令、谁执行</h3><p>${escape(e.agency)}</p>${e.boundary?`<div class="source-state">${escape(e.status)}<br>${escape(e.boundary)}</div>`:''}<h3>为什么发生：原因分析（暂定）</h3><p class="analysis-note">以下是项目依据现有记载提出的解释。主要原因是目前较有依据的解释；促成因素是可能推动事件的条件，两者都需要进一步核验。</p><p><strong>主要原因（暂定）：</strong>${escape(e.primary)}</p><p><strong>促成因素或其他解释：</strong>${escape(e.secondary)}</p><div class="source-state">${escape(s.status)}<br>原因排序是本项目初析，未完成现代学术研究核验。</div><button class="related-source" data-event-source="${e.source}" data-parent-event="${e.id}">展开出处 [${s.number}] ↗</button><div class="dialog-links">${links(s)}</div>${related.length?`<h3>可继续比较的相关事件</h3>${related.map(x=>`<button class="related-source" data-event="${x.id}">${escape(x.name)} ↗</button>`).join(" ")}`:""}`);}
   function methodDetail(){activeEvent=null;parentEvent=null;show('<p class="eyebrow">关于史料</p><h2 id="dialog-title">怎样使用史料和分析原因</h2><p>本页先介绍四个案例，再汇总更多事件和比较材料。阅读时应依次区分事件经过、下令与执行关系、原因解释，以及尚待核实的问题。条目数量不是死亡人数，也不用于给人物的残暴程度排名。</p><h3>我们怎样区分材料</h3><ul><li>事件与记载分开：同一次死亡在多书出现，不重复计数。</li><li>分清谁推动、谁下令、谁亲自实施。事件发生在哪位皇帝的年号下，不代表就是这位皇帝下令。</li><li>原文、白话、史臣评价和项目解释分开。</li><li>字词、日期或叙述有分歧时，保留分歧，回到影印核字。</li></ul><h3>为什么多来源还要检查文本关系</h3><p>《四库全书总目》指出，今天传下来的《北齐书》有部分内容取自《北史》，用于补充缺失篇章。因此，两部书出现相似记载，可能是沿用同一段文字，不能直接算作两份独立证据。</p><div class="dialog-links"><a href="https://www.shidianguji.com/book/SK0000A/chapter/1kgsnkeqjizoo" target="_blank" rel="noopener noreferrer">识典 · 北齐书提要 ↗</a></div><h3>当前核验状态</h3><p>已做原典录文初对照；关键句影印核字、版本关系和现代学术解释仍待完成。示意图只帮助理解，不能充当历史现场证据。</p><div class="source-state">人物对话为史书所述，不标作现场逐字录音；宫阙、人物与位置图均为示意。</div>');}
   dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
@@ -155,6 +156,8 @@
     const query=document.querySelector('#event-search').value.trim();if(query)url.searchParams.set('q',query);
     url.hash='explore';return url.href;
   }
+  let exploreExpanded=false, currentFilteredIds=data.events.map(e=>e.id);
+  const EXPLORE_FOLD_LIMIT=12;
   function renderEvents(){
     const words=normalize(document.querySelector('#event-search').value.trim()).split(/\s+/).filter(Boolean);
     searchWords=words;
@@ -163,14 +166,21 @@
     if(view==='difference')events=events.filter(e=>classifications[e.id].disputed);
     if(view==='person')events.sort((a,b)=>['高澄','高洋','高湛','高纬','高绰','高演','胡太后'].indexOf(a.ruler.split('、')[0])-['高澄','高洋','高湛','高纬','高绰','高演','胡太后'].indexOf(b.ruler.split('、')[0]));
     if(view==='time')events.sort((a,b)=>(classifications[a.id].date??Infinity)-(classifications[b.id].date??Infinity));
+    currentFilteredIds=events.map(e=>e.id);
+    const isDefaultBrowse=filter==='全部'&&topic==='全部'&&view==='person'&&!words.length&&!onlySaved&&readStatus==='all';
+    const canFold=isDefaultBrowse&&events.length>EXPLORE_FOLD_LIMIT;
+    const shown=canFold&&!exploreExpanded?events.slice(0,EXPLORE_FOLD_LIMIT):events;
     let html='';
     if(view==='time'||view==='method'||view==='person'){
       const groups=new Map();
-      events.forEach(e=>{const c=classifications[e.id];const key=view==='time'?(c.date?`${c.date}年`:'具体年份待核'):view==='person'?e.ruler.split('、')[0]:c.method;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});
+      shown.forEach(e=>{const c=classifications[e.id];const key=view==='time'?(c.date?`${c.date}年`:'具体年份待核'):view==='person'?e.ruler.split('、')[0]:c.method;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});
       groups.forEach((items,key)=>{html+=`<h3 class="event-group-heading">${escape(key)}</h3>${items.map(eventRow).join('')}`;});
-    }else html=events.map(eventRow).join('');
+    }else html=shown.map(eventRow).join('');
+    if(canFold){
+      html+=`<div class="qi-progressive-more"><button type="button" data-toggle-explore-more>${exploreExpanded?'收起至精选前 '+EXPLORE_FOLD_LIMIT+' 条 ▴':`展开其余 ${events.length-EXPLORE_FOLD_LIMIT} 条史料与比较材料 ▾`}</button></div>`;
+    }
     document.querySelector('#event-list').innerHTML=html;
-    document.querySelector('#result-count').textContent=`显示 ${events.length} / ${data.events.length} 条材料`;
+    document.querySelector('#result-count').textContent=shown.length<events.length?`精选 ${shown.length} / 共 ${events.length} 条材料`:`显示 ${events.length} / ${data.events.length} 条材料`;
     document.querySelector('#view-note').textContent=viewNotes[view];
     document.querySelector('#empty-results').hidden=events.length>0;
     document.querySelector('#reading-count').textContent=`已读 ${readEvents.size} / ${data.events.length}`;
@@ -211,6 +221,8 @@
   }
   document.querySelector('#reset-explore').addEventListener('click',()=>resetExplore());
   document.querySelector('#explore').addEventListener('click',event=>{
+    const toggleMore=event.target.closest('[data-toggle-explore-more]');
+    if(toggleMore){exploreExpanded=!exploreExpanded;renderEvents();return;}
     const clear=event.target.closest('[data-clear-explore]'),prompt=event.target.closest('[data-search-prompt]');
     if(prompt){resetExplore(prompt.dataset.searchPrompt);searchInput.focus();}
     if(!clear)return;
@@ -233,7 +245,38 @@
   searchInput.value=(sharedFilters.get('q')||'').slice(0,300);
   renderEvents();
   const galleryCards=[...document.querySelectorAll('.violence-card')];
-  document.querySelectorAll('[data-gallery-ruler]').forEach(button=>button.addEventListener('click',()=>{const ruler=button.dataset.galleryRuler;document.querySelectorAll('[data-gallery-ruler]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;galleryCards.forEach(card=>{const event=data.events.find(e=>e.id===card.dataset.event);const show=ruler==='全部'||event?.ruler.includes(ruler);card.hidden=!show;if(show)count++;});document.querySelector('#gallery-count').textContent=`显示 ${count} / ${galleryCards.length} 个动画场景`;}));
+  const GALLERY_FOLD_LIMIT=6;
+  let galleryExpanded=false, currentGalleryRuler='全部';
+  const galleryMoreWrap=document.createElement('div');
+  galleryMoreWrap.className='qi-progressive-more';
+  galleryMoreWrap.innerHTML='<button type="button" id="gallery-more-btn"></button>';
+  document.querySelector('#violence-cards')?.after(galleryMoreWrap);
+  const galleryMoreBtn=galleryMoreWrap.querySelector('#gallery-more-btn');
+  function syncGallery(){
+    const canFold=currentGalleryRuler==='全部'&&galleryCards.length>GALLERY_FOLD_LIMIT;
+    let count=0;
+    galleryCards.forEach((card,index)=>{
+      const event=data.events.find(e=>e.id===card.dataset.event);
+      const match=currentGalleryRuler==='全部'||event?.ruler.includes(currentGalleryRuler);
+      const show=match&&(!canFold||galleryExpanded||index<GALLERY_FOLD_LIMIT);
+      card.hidden=!show;
+      if(match)count++;
+    });
+    galleryMoreWrap.hidden=!canFold;
+    if(canFold){
+      galleryMoreBtn.textContent=galleryExpanded?`收起至精选 ${GALLERY_FOLD_LIMIT} 个动画场景 ▴`:`展开其余 ${galleryCards.length-GALLERY_FOLD_LIMIT} 个事件动画场景 ▾`;
+      document.querySelector('#gallery-count').textContent=galleryExpanded?`${galleryCards.length} 个动画场景`:`精选 ${GALLERY_FOLD_LIMIT} / ${galleryCards.length} 个动画场景`;
+    }else{
+      document.querySelector('#gallery-count').textContent=`显示 ${count} / ${galleryCards.length} 个动画场景`;
+    }
+  }
+  galleryMoreBtn.addEventListener('click',()=>{galleryExpanded=!galleryExpanded;syncGallery();});
+  document.querySelectorAll('[data-gallery-ruler]').forEach(button=>button.addEventListener('click',()=>{
+    currentGalleryRuler=button.dataset.galleryRuler;
+    document.querySelectorAll('[data-gallery-ruler]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    syncGallery();
+  }));
+  syncGallery();
   document.querySelector('#source-list').innerHTML=Object.entries(data.sources).map(([key,s])=>`<li><button data-source="${key}">${escape(s.book)}</button><small>${escape(s.title)}</small></li>`).join('');
   document.querySelectorAll('[data-card-reading]').forEach(card => {
     const id = card.dataset.cardReading;
@@ -246,26 +289,36 @@
   const pageProgress=document.querySelector('#page-progress'), backToTop=document.querySelector('.back-to-top');
   const readingProgress=document.querySelector('#reading-progress'), progressLabel=document.querySelector('#progress-label');
   const storedChapter=memory.read('qi-reading-chapter',null);
-  let activeChapter=-1, progressFrame=null;
+  let activeChapter=-1, progressFrame=null, layoutTimer=0;
+  let viewHeight=window.innerHeight, docScrollable=1, chapterTops=[], chapterEndBottom=0;
+  function measureLayout(){
+    viewHeight=window.innerHeight||1;
+    const y=window.scrollY;
+    docScrollable=Math.max(1,document.documentElement.scrollHeight-viewHeight);
+    chapterTops=chapters.map(ch=>ch.getBoundingClientRect().top+y);
+    const last=chapters.at(-1);
+    chapterEndBottom=last?last.getBoundingClientRect().bottom+y:0;
+  }
   function updateProgress(){
     progressFrame=null;
-    const height=window.innerHeight, y=window.scrollY, total=document.documentElement.scrollHeight-height;
-    const position=height*.35, bounds=chapters.map(chapter=>chapter.getBoundingClientRect());
+    if(!chapterTops.length)measureLayout();
+    const y=window.scrollY, trigger=y+viewHeight*.35;
     let active=0;
-    bounds.forEach((rect,index)=>{if(rect.top<=position)active=index;});
+    for(let i=0;i<chapterTops.length;i++){if(chapterTops[i]<=trigger)active=i;}
     const chapterId=chapters[active].id;
-    pageProgress.style.transform=`scaleX(${total>0?Math.max(0,Math.min(1,y/total)):0})`;
-    backToTop?.classList.toggle('visible',y>height);
+    pageProgress.style.transform=`scaleX(${Math.max(0,Math.min(1,y/docScrollable))})`;
+    backToTop?.classList.toggle('visible',y>viewHeight);
     if(activeChapter!==active){
       activeChapter=active;
       railLinks.forEach((link,i)=>{
         link.classList.toggle('active',i===active);
         if(i===active)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current');
       });
-      readingProgress.style.width=`${(active+1)/chapters.length*100}%`;
+      const ratio=(active+1)/chapters.length;
+      readingProgress.style.setProperty('--rail-scale',String(ratio));
       progressLabel.textContent=`第 ${active+1} / ${chapters.length} 节`;
     }
-    if(!dialog.open&&bounds[0].top<=position&&bounds.at(-1).bottom>0&&lastChapter!==chapterId){
+    if(!dialog.open&&chapterTops[0]<=trigger&&chapterEndBottom>y&&lastChapter!==chapterId){
       lastChapter=chapterId;
       memory.write('qi-reading-chapter',lastChapter);
     }
@@ -273,9 +326,14 @@
   function scheduleProgress(){
     if(progressFrame===null)progressFrame=requestAnimationFrame(updateProgress);
   }
+  function scheduleRemeasure(){
+    clearTimeout(layoutTimer);
+    layoutTimer=setTimeout(()=>{measureLayout();scheduleProgress();},90);
+  }
   window.addEventListener('scroll',scheduleProgress,{passive:true});
-  window.addEventListener('resize',scheduleProgress);
-  new ResizeObserver(scheduleProgress).observe(document.querySelector('#top'));
+  window.addEventListener('resize',scheduleRemeasure,{passive:true});
+  new ResizeObserver(scheduleRemeasure).observe(document.querySelector('#top'));
+  measureLayout();
   updateProgress();
 
   // Stable event links and continuous browsing reuse the same evidence dialog.
@@ -322,7 +380,6 @@
     if(event.key==='['||event.key===']'){const buttons=body.querySelectorAll('.event-pagination button');const button=buttons[event.key==='['?0:1];if(button&&!button.disabled){event.preventDefault();button.click();}}
     if(event.key===','||event.key==='.'){const button=body.querySelector('[data-scene-nudge="'+(event.key===','?'-1':'1')+'"]');if(button){event.preventDefault();button.click();}}
   });
-  window.addEventListener('resize',updateProgress,{passive:true});
 
   function updateSavedCount(){document.querySelector('#saved-only').textContent=`只看收藏 · ${saved.size}`;}
   function updateRecordActions(){

@@ -247,7 +247,10 @@ window.RESEARCH = {
       cup.style.opacity=String(wave(p,.06,.18,.68,.79));
     }
     parts['clock-line'].setAttribute('stroke-dashoffset',String(1-p));
-    parts.dust.forEach((dust,i)=>dust.setAttribute('transform',`translate(${Math.sin(p*6.28+i)*3} ${-p*8})`));
+    const quality=root.dataset.uiQuality;
+    if(quality!=='balanced'&&quality!=='saver'){
+      parts.dust.forEach((dust,i)=>dust.setAttribute('transform',`translate(${(Math.sin(p*6.28+i)*3).toFixed(1)} ${(-p*8).toFixed(1)})`));
+    }
     const cutting=['slash','behead'].includes(key);
     if(cutting){
       const inSweep=p>=.32&&p<=.56;
@@ -343,11 +346,12 @@ window.RESEARCH = {
   playbackObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
   playbackObserver.observe(root,{attributes:true,attributeFilter:['class']});
 
+  document.addEventListener('ui-settings-change',scheduleFrame);
   function visibleScenes(){
-    if(paused||document.hidden||root.classList.contains('ui-settings-open')||root.classList.contains('ai-help-open'))return [];
+    if(paused||document.hidden||root.dataset.uiMotion==='off'||root.classList.contains('ui-settings-open')||root.classList.contains('ai-help-open'))return [];
     return tracked.filter(scene=>dialog.open
       ? scene.controls
-      : scene.card?.classList.contains('in-view'));
+      : !scene.card?.hidden && scene.card?.classList.contains('in-view'));
   }
   function scheduleFrame(){
     if(visibleScenes().length){
@@ -358,9 +362,14 @@ window.RESEARCH = {
       previous=null;
     }
   }
+  let skipTick=false;
   function frame(now){
     nextFrame=null;
     const active=visibleScenes();
+    if(!dialog.open&&root.dataset.uiQuality==='saver'){
+      skipTick=!skipTick;
+      if(skipTick&&active.length){nextFrame=requestAnimationFrame(frame);return;}
+    }
     const dt=previous===null?0:Math.min(now-previous,50);
     previous=now;
     for(const scene of active){
@@ -631,15 +640,16 @@ window.RESEARCH = {
   const links=(source)=>source.links.map(([label,url])=>`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`).join('');
   function readingMarkup(reading, compact = false) {
     if (!reading) return '';
-    return `<section class="event-reading${compact ? ' event-reading-compact' : ''}" aria-label="白话译述与对应古文">
-      <p class="event-reading-translation"><span class="event-reading-label">白话译述</span>${escape(reading.translation)}</p>
-      <div class="event-reading-excerpts">
-        <span class="event-reading-label">对应古文</span>
-        ${reading.excerpts.map(excerpt => `<figure class="event-reading-quote">
+    const quotes = reading.excerpts.map(excerpt => `<figure class="event-reading-quote">
           <blockquote lang="lzh">${escape(excerpt.text)}</blockquote>
           <figcaption>${excerpt.label ? escape(excerpt.label) + ' · ' : ''}<a href="${escape(excerpt.url)}" target="_blank" rel="noopener noreferrer">${escape(excerpt.title)} ↗</a></figcaption>
-        </figure>`).join('')}
-      </div>
+        </figure>`).join('');
+    const excerptsBlock = compact
+      ? `<details class="event-reading-excerpts-fold"><summary>展开对应古文与出处（${reading.excerpts.length} 段）</summary><div class="event-reading-excerpts">${quotes}</div></details>`
+      : `<div class="event-reading-excerpts"><span class="event-reading-label">对应古文</span>${quotes}</div>`;
+    return `<section class="event-reading${compact ? ' event-reading-compact' : ''}" aria-label="白话译述与对应古文">
+      <p class="event-reading-translation"><span class="event-reading-label">白话译述</span>${escape(reading.translation)}</p>
+      ${excerptsBlock}
     </section>`;
   }
   const memory={read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}},write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}};
@@ -737,7 +747,7 @@ window.RESEARCH = {
     if(key==='behead'){const slider=body.querySelector('[data-scene-progress]');if(slider){slider.value=String(progress*100);slider.dispatchEvent(new Event('input',{bubbles:true}));}}
     else{const motion=document.querySelector('#violence-motion');if(motion.getAttribute('aria-pressed')!=='true')motion.click();body.querySelector('.d-scorpion').getAnimations({subtree:true}).forEach(animation=>{animation.currentTime=progress*Number(animation.effect.getTiming().duration);});updateSceneNote(key,progress);}
   });
-  function eventDetail(id,visualKey=null,markRead=true){const e=data.events.find(x=>x.id===id);if(!e)return;if(!browsingIds?.includes(id)){const visible=[...document.querySelectorAll('#event-list [data-event]')].map(b=>b.dataset.event);browsingIds=visible.includes(id)?visible:data.events.map(e=>e.id);}activeEvent=id;if(markRead){readEvents.add(id);memory.write('qi-read-events',[...readEvents]);}parentEvent=null;const s=data.sources[e.source];const visual=data.visuals?.find(v=>v.key===visualKey&&v.event===id)||data.visuals?.find(v=>v.event===id);parentVisual=visual?.key;const dossier=e.dossier||data.dossierForEvent?.[id];const related=(data.relatedEvents?.[id]||[]).map(key=>data.events.find(x=>x.id===key)).filter(Boolean);const controls=(visual||dossier)?`<div class="scene-detail-controls">${['motion','speed','replay'].map(action=>`<button type="button" data-animation-action="${action}">${escape((document.querySelector('#violence-'+action)?.textContent||({motion:'播放／暂停',speed:'速度切换',replay:'重播'})[action]).replace('卡片',''))}</button>`).join('')}${visual?'<label class="scene-scrub-label">动作进度<input type="range" min="0" max="100" step="1" value="0" data-scene-progress aria-label="场景动作进度"><output data-scene-time>0%</output></label>':''}</div>`:'';const extra=dossier?`<section class="detail-visual"><p class="visual-label">${escape(dossier.status)}</p><p class="scene-relation-text">${escape(dossier.relation)}</p>${data.dossierArtwork(dossier,true)}${dossier.scene==='scorpion'?sceneNoteHTML(id,'scorpion'):''}${e.dossier?"":`<p>${escape(dossier.account)}</p>`}<p class="visual-boundary">${escape(dossier.boundary)}</p></section>`:'';const visualPanel=visual?`<section class="detail-visual" aria-label="暴力方式与史料边界"><p class="visual-label">${escape(visual.tag)} · ${escape(visual.status)}</p><p class="scene-relation-text">${escape(visual.subtitle)}</p>${data.visualArtwork(visual,"detail-"+visual.key)}${visual.key==='behead'?sceneNoteHTML(id,'behead'):''}<blockquote>${escape(visual.quote)}</blockquote><p class="visual-boundary">${escape(visual.boundary)}</p><p><strong>需要解释的问题：</strong>${escape(visual.question)}</p></section>`:"";show(`<h2 id="dialog-title">${escape(e.name)}</h2>${readingMarkup(data.eventReadings[e.id])}<p class="event-secondary-meta">${escape(e.id)} · ${escape(e.ruler)} · ${escape(e.year)} · ${escape(e.type)}</p><div class="event-actions"><a href="#event=${escape(e.id)}${visual?`&visual=${escape(visual.key)}`:""}" data-event-permalink>此事件的独立链接 ↗</a><button type="button" data-copy-event>复制链接</button><button type="button" data-save-event="${escape(e.id)}" aria-pressed="${saved.has(e.id)}">${saved.has(e.id)?'★ 已收藏':'☆ 收藏材料'}</button><button type="button" data-read-event="${escape(e.id)}">${readEvents.has(e.id)?'标为未读':'标为已读'}</button><span class="event-feedback" role="status" aria-live="polite"></span></div>${visual?'<div class="scene-workbench"><div class="scene-controls-panel">':''}${controls}${visual?'<div class="scene-inspection"><button type="button" data-scene-once>单次播放</button><button type="button" data-scene-nudge="-1" aria-label="动画进度后退百分之一">−1%</button><button type="button" data-scene-nudge="1" aria-label="动画进度前进百分之一">+1%</button><button type="button" data-expand-scene aria-pressed="false">放大画面 ⤢</button><span data-scene-state role="status" aria-live="polite">可拖动进度，逐步查看动作</span></div><div class="scene-jumps" role="group" aria-label="动画关键帧"><span>逐步看动作</span><button type="button" data-scene-jump="20">① 蓄势</button><button type="button" data-scene-jump="45">② 接触</button><button type="button" data-scene-jump="75">③ 后果</button></div>':""}${visual?'</div>':''}${visualPanel}${visual?'</div>':''}${extra}<h3>谁推动、谁下令、谁执行</h3><p>${escape(e.agency)}</p>${e.boundary?`<div class="source-state">${escape(e.status)}<br>${escape(e.boundary)}</div>`:''}<h3>为什么发生：原因分析（暂定）</h3><p class="analysis-note">以下是项目依据现有记载提出的解释。主要原因是目前较有依据的解释；促成因素是可能推动事件的条件，两者都需要进一步核验。</p><p><strong>主要原因（暂定）：</strong>${escape(e.primary)}</p><p><strong>促成因素或其他解释：</strong>${escape(e.secondary)}</p><div class="source-state">${escape(s.status)}<br>原因排序是本项目初析，未完成现代学术研究核验。</div><button class="related-source" data-event-source="${e.source}" data-parent-event="${e.id}">展开出处 [${s.number}] ↗</button><div class="dialog-links">${links(s)}</div>${related.length?`<h3>可继续比较的相关事件</h3>${related.map(x=>`<button class="related-source" data-event="${x.id}">${escape(x.name)} ↗</button>`).join(" ")}`:""}`);}
+  function eventDetail(id,visualKey=null,markRead=true){const e=data.events.find(x=>x.id===id);if(!e)return;if(!browsingIds?.includes(id)){browsingIds=currentFilteredIds.includes(id)?currentFilteredIds:data.events.map(e=>e.id);}activeEvent=id;if(markRead){readEvents.add(id);memory.write('qi-read-events',[...readEvents]);}parentEvent=null;const s=data.sources[e.source];const visual=data.visuals?.find(v=>v.key===visualKey&&v.event===id)||data.visuals?.find(v=>v.event===id);parentVisual=visual?.key;const dossier=e.dossier||data.dossierForEvent?.[id];const related=(data.relatedEvents?.[id]||[]).map(key=>data.events.find(x=>x.id===key)).filter(Boolean);const controls=(visual||dossier)?`<div class="scene-detail-controls">${['motion','speed','replay'].map(action=>`<button type="button" data-animation-action="${action}">${escape((document.querySelector('#violence-'+action)?.textContent||({motion:'播放／暂停',speed:'速度切换',replay:'重播'})[action]).replace('卡片',''))}</button>`).join('')}${visual?'<label class="scene-scrub-label">动作进度<input type="range" min="0" max="100" step="1" value="0" data-scene-progress aria-label="场景动作进度"><output data-scene-time>0%</output></label>':''}</div>`:'';const extra=dossier?`<section class="detail-visual"><p class="visual-label">${escape(dossier.status)}</p><p class="scene-relation-text">${escape(dossier.relation)}</p>${data.dossierArtwork(dossier,true)}${dossier.scene==='scorpion'?sceneNoteHTML(id,'scorpion'):''}${e.dossier?"":`<p>${escape(dossier.account)}</p>`}<p class="visual-boundary">${escape(dossier.boundary)}</p></section>`:'';const visualPanel=visual?`<section class="detail-visual" aria-label="暴力方式与史料边界"><p class="visual-label">${escape(visual.tag)} · ${escape(visual.status)}</p><p class="scene-relation-text">${escape(visual.subtitle)}</p>${data.visualArtwork(visual,"detail-"+visual.key)}${visual.key==='behead'?sceneNoteHTML(id,'behead'):''}<blockquote>${escape(visual.quote)}</blockquote><p class="visual-boundary">${escape(visual.boundary)}</p><p><strong>需要解释的问题：</strong>${escape(visual.question)}</p></section>`:"";show(`<h2 id="dialog-title">${escape(e.name)}</h2>${readingMarkup(data.eventReadings[e.id])}<p class="event-secondary-meta">${escape(e.id)} · ${escape(e.ruler)} · ${escape(e.year)} · ${escape(e.type)}</p><div class="event-actions"><a href="#event=${escape(e.id)}${visual?`&visual=${escape(visual.key)}`:""}" data-event-permalink>此事件的独立链接 ↗</a><button type="button" data-copy-event>复制链接</button><button type="button" data-save-event="${escape(e.id)}" aria-pressed="${saved.has(e.id)}">${saved.has(e.id)?'★ 已收藏':'☆ 收藏材料'}</button><button type="button" data-read-event="${escape(e.id)}">${readEvents.has(e.id)?'标为未读':'标为已读'}</button><span class="event-feedback" role="status" aria-live="polite"></span></div>${visual?'<div class="scene-workbench"><div class="scene-controls-panel">':''}${controls}${visual?'<div class="scene-inspection"><button type="button" data-scene-once>单次播放</button><button type="button" data-scene-nudge="-1" aria-label="动画进度后退百分之一">−1%</button><button type="button" data-scene-nudge="1" aria-label="动画进度前进百分之一">+1%</button><button type="button" data-expand-scene aria-pressed="false">放大画面 ⤢</button><span data-scene-state role="status" aria-live="polite">可拖动进度，逐步查看动作</span></div><div class="scene-jumps" role="group" aria-label="动画关键帧"><span>逐步看动作</span><button type="button" data-scene-jump="20">① 蓄势</button><button type="button" data-scene-jump="45">② 接触</button><button type="button" data-scene-jump="75">③ 后果</button></div>':""}${visual?'</div>':''}${visualPanel}${visual?'</div>':''}${extra}<h3>谁推动、谁下令、谁执行</h3><p>${escape(e.agency)}</p>${e.boundary?`<div class="source-state">${escape(e.status)}<br>${escape(e.boundary)}</div>`:''}<h3>为什么发生：原因分析（暂定）</h3><p class="analysis-note">以下是项目依据现有记载提出的解释。主要原因是目前较有依据的解释；促成因素是可能推动事件的条件，两者都需要进一步核验。</p><p><strong>主要原因（暂定）：</strong>${escape(e.primary)}</p><p><strong>促成因素或其他解释：</strong>${escape(e.secondary)}</p><div class="source-state">${escape(s.status)}<br>原因排序是本项目初析，未完成现代学术研究核验。</div><button class="related-source" data-event-source="${e.source}" data-parent-event="${e.id}">展开出处 [${s.number}] ↗</button><div class="dialog-links">${links(s)}</div>${related.length?`<h3>可继续比较的相关事件</h3>${related.map(x=>`<button class="related-source" data-event="${x.id}">${escape(x.name)} ↗</button>`).join(" ")}`:""}`);}
   function methodDetail(){activeEvent=null;parentEvent=null;show('<p class="eyebrow">关于史料</p><h2 id="dialog-title">怎样使用史料和分析原因</h2><p>本页先介绍四个案例，再汇总更多事件和比较材料。阅读时应依次区分事件经过、下令与执行关系、原因解释，以及尚待核实的问题。条目数量不是死亡人数，也不用于给人物的残暴程度排名。</p><h3>我们怎样区分材料</h3><ul><li>事件与记载分开：同一次死亡在多书出现，不重复计数。</li><li>分清谁推动、谁下令、谁亲自实施。事件发生在哪位皇帝的年号下，不代表就是这位皇帝下令。</li><li>原文、白话、史臣评价和项目解释分开。</li><li>字词、日期或叙述有分歧时，保留分歧，回到影印核字。</li></ul><h3>为什么多来源还要检查文本关系</h3><p>《四库全书总目》指出，今天传下来的《北齐书》有部分内容取自《北史》，用于补充缺失篇章。因此，两部书出现相似记载，可能是沿用同一段文字，不能直接算作两份独立证据。</p><div class="dialog-links"><a href="https://www.shidianguji.com/book/SK0000A/chapter/1kgsnkeqjizoo" target="_blank" rel="noopener noreferrer">识典 · 北齐书提要 ↗</a></div><h3>当前核验状态</h3><p>已做原典录文初对照；关键句影印核字、版本关系和现代学术解释仍待完成。示意图只帮助理解，不能充当历史现场证据。</p><div class="source-state">人物对话为史书所述，不标作现场逐字录音；宫阙、人物与位置图均为示意。</div>');}
   dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
@@ -771,6 +781,8 @@ window.RESEARCH = {
     const query=document.querySelector('#event-search').value.trim();if(query)url.searchParams.set('q',query);
     url.hash='explore';return url.href;
   }
+  let exploreExpanded=false, currentFilteredIds=data.events.map(e=>e.id);
+  const EXPLORE_FOLD_LIMIT=12;
   function renderEvents(){
     const words=normalize(document.querySelector('#event-search').value.trim()).split(/\s+/).filter(Boolean);
     searchWords=words;
@@ -779,14 +791,21 @@ window.RESEARCH = {
     if(view==='difference')events=events.filter(e=>classifications[e.id].disputed);
     if(view==='person')events.sort((a,b)=>['高澄','高洋','高湛','高纬','高绰','高演','胡太后'].indexOf(a.ruler.split('、')[0])-['高澄','高洋','高湛','高纬','高绰','高演','胡太后'].indexOf(b.ruler.split('、')[0]));
     if(view==='time')events.sort((a,b)=>(classifications[a.id].date??Infinity)-(classifications[b.id].date??Infinity));
+    currentFilteredIds=events.map(e=>e.id);
+    const isDefaultBrowse=filter==='全部'&&topic==='全部'&&view==='person'&&!words.length&&!onlySaved&&readStatus==='all';
+    const canFold=isDefaultBrowse&&events.length>EXPLORE_FOLD_LIMIT;
+    const shown=canFold&&!exploreExpanded?events.slice(0,EXPLORE_FOLD_LIMIT):events;
     let html='';
     if(view==='time'||view==='method'||view==='person'){
       const groups=new Map();
-      events.forEach(e=>{const c=classifications[e.id];const key=view==='time'?(c.date?`${c.date}年`:'具体年份待核'):view==='person'?e.ruler.split('、')[0]:c.method;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});
+      shown.forEach(e=>{const c=classifications[e.id];const key=view==='time'?(c.date?`${c.date}年`:'具体年份待核'):view==='person'?e.ruler.split('、')[0]:c.method;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});
       groups.forEach((items,key)=>{html+=`<h3 class="event-group-heading">${escape(key)}</h3>${items.map(eventRow).join('')}`;});
-    }else html=events.map(eventRow).join('');
+    }else html=shown.map(eventRow).join('');
+    if(canFold){
+      html+=`<div class="qi-progressive-more"><button type="button" data-toggle-explore-more>${exploreExpanded?'收起至精选前 '+EXPLORE_FOLD_LIMIT+' 条 ▴':`展开其余 ${events.length-EXPLORE_FOLD_LIMIT} 条史料与比较材料 ▾`}</button></div>`;
+    }
     document.querySelector('#event-list').innerHTML=html;
-    document.querySelector('#result-count').textContent=`显示 ${events.length} / ${data.events.length} 条材料`;
+    document.querySelector('#result-count').textContent=shown.length<events.length?`精选 ${shown.length} / 共 ${events.length} 条材料`:`显示 ${events.length} / ${data.events.length} 条材料`;
     document.querySelector('#view-note').textContent=viewNotes[view];
     document.querySelector('#empty-results').hidden=events.length>0;
     document.querySelector('#reading-count').textContent=`已读 ${readEvents.size} / ${data.events.length}`;
@@ -827,6 +846,8 @@ window.RESEARCH = {
   }
   document.querySelector('#reset-explore').addEventListener('click',()=>resetExplore());
   document.querySelector('#explore').addEventListener('click',event=>{
+    const toggleMore=event.target.closest('[data-toggle-explore-more]');
+    if(toggleMore){exploreExpanded=!exploreExpanded;renderEvents();return;}
     const clear=event.target.closest('[data-clear-explore]'),prompt=event.target.closest('[data-search-prompt]');
     if(prompt){resetExplore(prompt.dataset.searchPrompt);searchInput.focus();}
     if(!clear)return;
@@ -849,7 +870,38 @@ window.RESEARCH = {
   searchInput.value=(sharedFilters.get('q')||'').slice(0,300);
   renderEvents();
   const galleryCards=[...document.querySelectorAll('.violence-card')];
-  document.querySelectorAll('[data-gallery-ruler]').forEach(button=>button.addEventListener('click',()=>{const ruler=button.dataset.galleryRuler;document.querySelectorAll('[data-gallery-ruler]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;galleryCards.forEach(card=>{const event=data.events.find(e=>e.id===card.dataset.event);const show=ruler==='全部'||event?.ruler.includes(ruler);card.hidden=!show;if(show)count++;});document.querySelector('#gallery-count').textContent=`显示 ${count} / ${galleryCards.length} 个动画场景`;}));
+  const GALLERY_FOLD_LIMIT=6;
+  let galleryExpanded=false, currentGalleryRuler='全部';
+  const galleryMoreWrap=document.createElement('div');
+  galleryMoreWrap.className='qi-progressive-more';
+  galleryMoreWrap.innerHTML='<button type="button" id="gallery-more-btn"></button>';
+  document.querySelector('#violence-cards')?.after(galleryMoreWrap);
+  const galleryMoreBtn=galleryMoreWrap.querySelector('#gallery-more-btn');
+  function syncGallery(){
+    const canFold=currentGalleryRuler==='全部'&&galleryCards.length>GALLERY_FOLD_LIMIT;
+    let count=0;
+    galleryCards.forEach((card,index)=>{
+      const event=data.events.find(e=>e.id===card.dataset.event);
+      const match=currentGalleryRuler==='全部'||event?.ruler.includes(currentGalleryRuler);
+      const show=match&&(!canFold||galleryExpanded||index<GALLERY_FOLD_LIMIT);
+      card.hidden=!show;
+      if(match)count++;
+    });
+    galleryMoreWrap.hidden=!canFold;
+    if(canFold){
+      galleryMoreBtn.textContent=galleryExpanded?`收起至精选 ${GALLERY_FOLD_LIMIT} 个动画场景 ▴`:`展开其余 ${galleryCards.length-GALLERY_FOLD_LIMIT} 个事件动画场景 ▾`;
+      document.querySelector('#gallery-count').textContent=galleryExpanded?`${galleryCards.length} 个动画场景`:`精选 ${GALLERY_FOLD_LIMIT} / ${galleryCards.length} 个动画场景`;
+    }else{
+      document.querySelector('#gallery-count').textContent=`显示 ${count} / ${galleryCards.length} 个动画场景`;
+    }
+  }
+  galleryMoreBtn.addEventListener('click',()=>{galleryExpanded=!galleryExpanded;syncGallery();});
+  document.querySelectorAll('[data-gallery-ruler]').forEach(button=>button.addEventListener('click',()=>{
+    currentGalleryRuler=button.dataset.galleryRuler;
+    document.querySelectorAll('[data-gallery-ruler]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    syncGallery();
+  }));
+  syncGallery();
   document.querySelector('#source-list').innerHTML=Object.entries(data.sources).map(([key,s])=>`<li><button data-source="${key}">${escape(s.book)}</button><small>${escape(s.title)}</small></li>`).join('');
   document.querySelectorAll('[data-card-reading]').forEach(card => {
     const id = card.dataset.cardReading;
@@ -862,26 +914,36 @@ window.RESEARCH = {
   const pageProgress=document.querySelector('#page-progress'), backToTop=document.querySelector('.back-to-top');
   const readingProgress=document.querySelector('#reading-progress'), progressLabel=document.querySelector('#progress-label');
   const storedChapter=memory.read('qi-reading-chapter',null);
-  let activeChapter=-1, progressFrame=null;
+  let activeChapter=-1, progressFrame=null, layoutTimer=0;
+  let viewHeight=window.innerHeight, docScrollable=1, chapterTops=[], chapterEndBottom=0;
+  function measureLayout(){
+    viewHeight=window.innerHeight||1;
+    const y=window.scrollY;
+    docScrollable=Math.max(1,document.documentElement.scrollHeight-viewHeight);
+    chapterTops=chapters.map(ch=>ch.getBoundingClientRect().top+y);
+    const last=chapters.at(-1);
+    chapterEndBottom=last?last.getBoundingClientRect().bottom+y:0;
+  }
   function updateProgress(){
     progressFrame=null;
-    const height=window.innerHeight, y=window.scrollY, total=document.documentElement.scrollHeight-height;
-    const position=height*.35, bounds=chapters.map(chapter=>chapter.getBoundingClientRect());
+    if(!chapterTops.length)measureLayout();
+    const y=window.scrollY, trigger=y+viewHeight*.35;
     let active=0;
-    bounds.forEach((rect,index)=>{if(rect.top<=position)active=index;});
+    for(let i=0;i<chapterTops.length;i++){if(chapterTops[i]<=trigger)active=i;}
     const chapterId=chapters[active].id;
-    pageProgress.style.transform=`scaleX(${total>0?Math.max(0,Math.min(1,y/total)):0})`;
-    backToTop?.classList.toggle('visible',y>height);
+    pageProgress.style.transform=`scaleX(${Math.max(0,Math.min(1,y/docScrollable))})`;
+    backToTop?.classList.toggle('visible',y>viewHeight);
     if(activeChapter!==active){
       activeChapter=active;
       railLinks.forEach((link,i)=>{
         link.classList.toggle('active',i===active);
         if(i===active)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current');
       });
-      readingProgress.style.width=`${(active+1)/chapters.length*100}%`;
+      const ratio=(active+1)/chapters.length;
+      readingProgress.style.setProperty('--rail-scale',String(ratio));
       progressLabel.textContent=`第 ${active+1} / ${chapters.length} 节`;
     }
-    if(!dialog.open&&bounds[0].top<=position&&bounds.at(-1).bottom>0&&lastChapter!==chapterId){
+    if(!dialog.open&&chapterTops[0]<=trigger&&chapterEndBottom>y&&lastChapter!==chapterId){
       lastChapter=chapterId;
       memory.write('qi-reading-chapter',lastChapter);
     }
@@ -889,9 +951,14 @@ window.RESEARCH = {
   function scheduleProgress(){
     if(progressFrame===null)progressFrame=requestAnimationFrame(updateProgress);
   }
+  function scheduleRemeasure(){
+    clearTimeout(layoutTimer);
+    layoutTimer=setTimeout(()=>{measureLayout();scheduleProgress();},90);
+  }
   window.addEventListener('scroll',scheduleProgress,{passive:true});
-  window.addEventListener('resize',scheduleProgress);
-  new ResizeObserver(scheduleProgress).observe(document.querySelector('#top'));
+  window.addEventListener('resize',scheduleRemeasure,{passive:true});
+  new ResizeObserver(scheduleRemeasure).observe(document.querySelector('#top'));
+  measureLayout();
   updateProgress();
 
   // Stable event links and continuous browsing reuse the same evidence dialog.
@@ -938,7 +1005,6 @@ window.RESEARCH = {
     if(event.key==='['||event.key===']'){const buttons=body.querySelectorAll('.event-pagination button');const button=buttons[event.key==='['?0:1];if(button&&!button.disabled){event.preventDefault();button.click();}}
     if(event.key===','||event.key==='.'){const button=body.querySelector('[data-scene-nudge="'+(event.key===','?'-1':'1')+'"]');if(button){event.preventDefault();button.click();}}
   });
-  window.addEventListener('resize',updateProgress,{passive:true});
 
   function updateSavedCount(){document.querySelector('#saved-only').textContent=`只看收藏 · ${saved.size}`;}
   function updateRecordActions(){
@@ -1094,73 +1160,1246 @@ window.RESEARCH = {
 /* ===== theme.js ===== */;
 (() => {
   'use strict';
-  const defaultTheme='mural';
-  const themes=[
-    {id:'mural',name:'赭红石青',description:'暖色矿物颜料，配赭红与暗金',colors:['#f5e9d2','#30241e','#8a352d']},
-    {id:'paper',name:'原版宣纸',description:'淡墨城楼、芦苇与素白纸纹',colors:['#f4eddf','#332b23','#8b4b38']},
-    {id:'jade',name:'青瓷竹影',description:'竹林临江，一叶小舟穿过晨雾',colors:['#e5f0e5','#183f32','#23664d']},
-    {id:'blue',name:'月白藏蓝',description:'青花远山、曲水与石桥',colors:['#eaf0fa','#223b58','#365f95']},
-    {id:'night',name:'墨夜阅读',description:'月下宫阙，靛蓝夜色与暖灯',colors:['#141d29','#f0ebdf','#ebbd84']},
-    {id:'amber',name:'金砂秋阙',description:'银杏映阙楼，暖绢与深茶色',colors:['#f1e5ce','#362a22','#875025']},
-    {id:'frost',name:'霜梅雪庭',description:'雪庭、胭脂梅与浅灰紫',colors:['#eee9f1','#332838','#803d59']},
-    {id:'cyber',name:'霓虹未来',description:'未来都市、冷蓝电路与品红霓虹',colors:['#101526','#edf7ff','#67e3ef']},
-    {id:'pets',name:'软爪日记',description:'卡通柯基和小猫，奶油底与蜜桃色',colors:['#fff0e7','#48312c','#8b4352']}
+
+  const THEMES = [
+    {id:'mural', name:'赭红石青', description:'邺城崇台宫阙、青绿远山与炉烟流金', colors:['#f5e9d2','#30241e','#8a352d']},
+    {id:'paper', name:'原版宣纸', description:'淡墨城楼、芦苇与素白纸纹', colors:['#f4eddf','#332b23','#8b4b38']},
+    {id:'jade', name:'青瓷竹影', description:'竹林临江，一叶小舟穿过晨雾', colors:['#e5f0e5','#183f32','#23664d']},
+    {id:'blue', name:'月白藏蓝', description:'青花远山、曲水与石桥', colors:['#eaf0fa','#223b58','#365f95']},
+    {id:'night', name:'墨夜阅读', description:'月下宫阙，靛蓝夜色与暖灯', colors:['#141d29','#f0ebdf','#ebbd84']},
+    {id:'amber', name:'金砂秋阙', description:'银杏映阙楼，暖绢与深茶色', colors:['#f1e5ce','#362a22','#875025']},
+    {id:'frost', name:'霜梅雪庭', description:'雪庭、胭脂梅与浅灰紫', colors:['#eee9f1','#332838','#803d59']},
+    {id:'cyber', name:'霓虹未来', description:'未来都市、冷蓝电路与品红霓虹', colors:['#101526','#edf7ff','#67e3ef']},
+    {id:'pets', name:'软爪日记', description:'卡通柯基和小猫，奶油底与蜜桃色', colors:['#fff0e7','#48312c','#8b4352']}
   ];
-  const root=document.documentElement,key='qi-ui-theme';
-  let selected=defaultTheme;
-  try{const saved=localStorage.getItem(key);if(themes.some(t=>t.id===saved))selected=saved;}catch{}
-  root.dataset.uiTheme=selected;
-  function mount(){
-    const panel=document.createElement('dialog');panel.id='ui-settings';panel.className='ui-settings-dialog';panel.setAttribute('aria-labelledby','ui-settings-title');
-    panel.innerHTML=`<div class="ui-settings-heading"><h2 id="ui-settings-title">界面设置</h2><button type="button" class="ui-settings-close" aria-label="关闭界面设置">×</button></div>
-      <p class="ui-settings-intro">切换主题会同时换背景和界面配色。主站、人物故事、讲解石和游戏共用你的选择。</p>
-      <fieldset class="ui-theme-options"><legend>选择主题</legend>${themes.map(theme=>`
-        <label class="ui-theme-choice">
-          <input type="radio" name="qi-ui-theme" value="${theme.id}">
-          <span class="ui-theme-preview" data-theme-preview="${theme.id}" aria-hidden="true">
-            <span class="ui-theme-swatches">${theme.colors.map(color=>`<i style="background:${color}"></i>`).join('')}</span>
-          </span>
-          <span class="ui-theme-copy"><strong>${theme.name}</strong><small>${theme.description}</small></span>
-          <span class="ui-theme-selected" aria-hidden="true">✓</span>
-        </label>`).join('')}</fieldset>
-      <p class="ui-settings-note">设置保存在当前浏览器。</p>
-      <div class="ui-settings-footer"><button type="button" data-ui-reset>恢复默认主题</button><button type="button" data-ui-done>完成</button></div>
-      <p class="ui-settings-status" role="status" aria-live="polite"></p>`;
-    document.body.append(panel);
-    let opener=null;
-    const sync=()=>{panel.querySelectorAll('input[name="qi-ui-theme"]').forEach(input=>input.checked=input.value===selected);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',themes.find(t=>t.id===selected).colors[0]);};
-    const apply=(id,persist=true)=>{
-      if(!themes.some(theme=>theme.id===id))return;
-      selected=id;
-      // Cross-fade between themes where the browser supports view transitions.
-      const swap=()=>{root.dataset.uiTheme=id;};
-      const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if(persist&&!calm&&document.startViewTransition&&root.dataset.uiTheme!==id){try{document.startViewTransition(swap);}catch{swap();}}else swap();
-      sync();
-      document.dispatchEvent(new CustomEvent('ui-theme-change',{detail:{id}}));
-      let saved=true;if(persist){try{localStorage.setItem(key,id);}catch{saved=false;}}
-      panel.querySelector('.ui-settings-status').textContent=persist?(saved?'已应用并保存，下次打开将继续使用。':'已应用，但当前浏览器无法保存；刷新后可能恢复默认。'):'';
-    };
-    function notifyOpen(open){root.classList.toggle('ui-settings-open',open);document.dispatchEvent(new CustomEvent('ui-settings-toggle',{detail:{open}}));}
-    document.querySelectorAll('[data-ui-settings]').forEach(button=>{button.setAttribute('aria-haspopup','dialog');button.addEventListener('click',()=>{opener=button;sync();panel.showModal();notifyOpen(true);panel.querySelector('input:checked').focus();});});
-    panel.addEventListener('change',event=>{if(event.target.matches('input[name="qi-ui-theme"]'))apply(event.target.value);});
-    panel.querySelector('.ui-settings-close').addEventListener('click',()=>panel.close());
-    panel.querySelector('[data-ui-done]').addEventListener('click',()=>panel.close());
-    panel.querySelector('[data-ui-reset]').addEventListener('click',()=>apply(defaultTheme));
-    panel.addEventListener('close',()=>{notifyOpen(false);if(opener?.isConnected)opener.focus({preventScroll:true});});
-    panel.addEventListener('click',event=>{if(event.target!==panel)return;const r=panel.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)panel.close();});
-    document.addEventListener('keydown',event=>{if(panel.open)event.stopPropagation();},true);
-    window.addEventListener('storage',event=>{
-      if(event.key!==key&&event.key!==null)return;
-      try{if(event.storageArea!==localStorage)return;}catch{return;}
-      apply(themes.some(t=>t.id===event.newValue)?event.newValue:defaultTheme,false);
-    });
-    sync();
+
+  const QUALITY_TIERS = [
+    {id:'ultra', name:'极致典藏', tag:'原画超清 · 超采样', desc:'强制加载超宽原画卷轴、最高 2.75× 超采样画布抗锯齿、矢量几何精修、宣纸纤维与环境光晕全开。'},
+    {id:'high', name:'高清展陈', tag:'推荐默认 · 清晰丝滑', desc:'自适应高清画卷、最高 2.0× 视网膜画布、保留细腻纸纹与柔和分层光影，兼顾画质与高帧率。'},
+    {id:'balanced', name:'均衡流畅', tag:'轻快节能 · 稳定帧率', desc:'标准分辨率背景、1.35× 画布渲染、精简多层混合滤镜与粒子数量，适合轻薄本长时间浏览。'},
+    {id:'saver', name:'极速省电', tag:'零负重渲染 · 极致响应', desc:'关闭大图叠印、毛玻璃与微尘视差，采用 1.0× 原生像素直绘，任何设备均可满帧运行。'}
+  ];
+
+  const PRESETS = [
+    {id:'ultra-art', icon:'✦', name:'原画超清模式', desc:'保留当前主题 · 极致原画超采样 · 浓墨画卷显色', patch:{quality:'ultra', bgIntensity:'vivid', texture:'on', density:'standard', contrast:'natural', motion:'full'}},
+    {id:'concise', icon:'▤', name:'极简速览模式', desc:'保留当前主题 · 凝练速览布局 · 隐藏次要导览与标线', patch:{quality:'high', bgIntensity:'subtle', density:'concise', annotations:'clean', motion:'calm'}},
+    {id:'comfort', icon:'📖', name:'沉浸精读模式', desc:'保留当前主题 · 舒适放大字号 · 宋刻书卷衬线排版', patch:{quality:'high', bgIntensity:'normal', fontScale:'comfort', density:'immersive', fontStyle:'classic', motion:'calm'}},
+    {id:'esports', icon:'⚡', name:'极速满帧模式', desc:'保留当前主题 · 零负重省电渲染 · 锐利高对比', patch:{quality:'saver', bgIntensity:'subtle', texture:'off', motion:'calm', contrast:'high'}}
+  ];
+
+  const DEFAULTS = Object.freeze({
+    theme: 'mural',
+    quality: 'high',
+    bgIntensity: 'normal',
+    texture: 'on',
+    density: 'standard',
+    fontScale: 'normal',
+    fontStyle: 'editorial',
+    contrast: 'natural',
+    annotations: 'dotted',
+    motion: 'full'
+  });
+
+  const VALID = {
+    theme: THEMES.map(t => t.id),
+    quality: QUALITY_TIERS.map(q => q.id),
+    bgIntensity: ['subtle', 'normal', 'vivid'],
+    texture: ['on', 'off'],
+    density: ['concise', 'standard', 'immersive'],
+    fontScale: ['compact', 'normal', 'comfort', 'large'],
+    fontStyle: ['editorial', 'classic', 'modern'],
+    contrast: ['natural', 'high'],
+    annotations: ['dotted', 'clean'],
+    motion: ['full', 'calm', 'off']
+  };
+
+  const PREFS_KEY = 'qi-ui-prefs-v1';
+  const THEME_KEY = 'qi-ui-theme';
+  const LARGE_KEY = 'qi-large-text';
+  const root = document.documentElement;
+
+  function loadState() {
+    const next = {...DEFAULTS};
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const [k, allowed] of Object.entries(VALID)) {
+          if (allowed.includes(raw[k])) next[k] = raw[k];
+        }
+      }
+      const legacyTheme = localStorage.getItem(THEME_KEY);
+      if (VALID.theme.includes(legacyTheme)) next.theme = legacyTheme;
+      const legacyLarge = JSON.parse(localStorage.getItem(LARGE_KEY) || 'null');
+      if (legacyLarge === true && (!raw || !raw.fontScale)) next.fontScale = 'large';
+    } catch { /* Private mode or blocked storage */ }
+    return next;
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+
+  let state = loadState();
+
+  function computeDpr() {
+    const native = window.devicePixelRatio || 1;
+    if (state.quality === 'ultra') return Math.max(1.75, Math.min(native * 1.25, 2.75));
+    if (state.quality === 'high') return Math.max(1.35, Math.min(native, 2.0));
+    if (state.quality === 'balanced') return Math.min(native, 1.35);
+    return 1;
+  }
+
+  function applyAttributes(prevTheme = null, animateTheme = false) {
+    const swap = () => {
+      root.dataset.uiTheme = state.theme;
+      root.dataset.uiQuality = state.quality;
+      root.dataset.uiBg = state.bgIntensity;
+      root.dataset.uiTexture = state.texture;
+      root.dataset.uiDensity = state.density;
+      root.dataset.uiFontScale = state.fontScale;
+      root.dataset.uiFontStyle = state.fontStyle;
+      root.dataset.uiContrast = state.contrast;
+      root.dataset.uiAnnotations = state.annotations;
+      root.dataset.uiMotion = state.motion;
+      root.classList.toggle('reading-large', state.fontScale === 'large');
+      root.classList.toggle('reading-comfort', state.fontScale === 'comfort');
+      root.classList.toggle('reading-compact', state.fontScale === 'compact');
+    };
+    const systemCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || state.motion !== 'full';
+    if (animateTheme && !systemCalm && document.startViewTransition && prevTheme && prevTheme !== state.theme) {
+      try { document.startViewTransition(swap); } catch { swap(); }
+    } else {
+      swap();
+    }
+    const themeMeta = THEMES.find(t => t.id === state.theme);
+    if (themeMeta) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeMeta.colors[0]);
+    }
+    document.querySelectorAll('[data-text-size]').forEach(btn => {
+      const isLarge = state.fontScale === 'large';
+      btn.setAttribute('aria-pressed', String(isLarge));
+      const label = btn.querySelector('[data-text-size-label]') || btn;
+      label.textContent = isLarge ? '标准字号' : '大字阅读';
+    });
+    document.querySelectorAll('[data-concise-toggle]').forEach(btn => {
+      const isConcise = state.density === 'concise';
+      btn.setAttribute('aria-pressed', String(isConcise));
+      const label = btn.querySelector('[data-concise-label]');
+      if (label) label.textContent = isConcise ? '简洁模式：开' : '简洁速览';
+    });
+    document.querySelectorAll('[data-vivid-toggle]').forEach(btn => {
+      const isVivid = state.bgIntensity === 'vivid';
+      btn.setAttribute('aria-pressed', String(isVivid));
+      const label = btn.querySelector('[data-vivid-label]');
+      if (label) label.textContent = isVivid ? '全景意境：浓' : '全景意境';
+    });
+    document.querySelectorAll('[data-quick-theme]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(state.theme === btn.dataset.quickTheme));
+    });
+  }
+
+  function persistState() {
+    let ok = true;
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state));
+      localStorage.setItem(THEME_KEY, state.theme);
+      localStorage.setItem(LARGE_KEY, JSON.stringify(state.fontScale === 'large'));
+    } catch { ok = false; }
+    return ok;
+  }
+
+  function emitChange(changedKeys = []) {
+    const detail = {...state, dpr: computeDpr(), particleScale: state.quality === 'ultra' ? 1.25 : state.quality === 'high' ? 1 : state.quality === 'balanced' ? 0.6 : 0.25, changedKeys};
+    if (changedKeys.includes('theme')) {
+      document.dispatchEvent(new CustomEvent('ui-theme-change', {detail: {id: state.theme}}));
+    }
+    document.dispatchEvent(new CustomEvent('ui-settings-change', {detail}));
+  }
+
+  function update(patch, {persist = true, animate = true} = {}) {
+    const prevTheme = state.theme;
+    const changed = [];
+    for (const [k, v] of Object.entries(patch || {})) {
+      if (VALID[k]?.includes(v) && state[k] !== v) {
+        state[k] = v;
+        changed.push(k);
+      }
+    }
+    applyAttributes(prevTheme, animate && changed.includes('theme'));
+    const saved = persist ? persistState() : true;
+    if (changed.length) emitChange(changed);
+    return {changed, saved};
+  }
+
+  applyAttributes();
+
+  window.QI_UI_SETTINGS = Object.freeze({
+    get: () => ({...state, dpr: computeDpr(), particleScale: state.quality === 'ultra' ? 1.25 : state.quality === 'high' ? 1 : state.quality === 'balanced' ? 0.6 : 0.25}),
+    set: (patch, opts) => update(patch, opts),
+    reset: () => update({...DEFAULTS}),
+    themes: THEMES,
+    qualities: QUALITY_TIERS
+  });
+
+  function qualitySummaryText() {
+    const q = QUALITY_TIERS.find(item => item.id === state.quality) || QUALITY_TIERS[1];
+    const t = THEMES.find(item => item.id === state.theme) || THEMES[0];
+    const dpr = computeDpr().toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
+    const densityMap = {concise:'凝练速览', standard:'均衡展陈', immersive:'沉浸书卷'};
+    return `${t.name} · ${q.name}（${dpr}× 渲染） · ${densityMap[state.density]}`;
+  }
+
+  function segGroup(name, legend, options) {
+    return `<fieldset class="ui-seg-field">
+      <legend>${legend}</legend>
+      <div class="ui-seg-row" role="radiogroup" aria-label="${legend}">
+        ${options.map(([val, label, hint]) => `
+          <label class="ui-seg-item">
+            <input type="radio" name="qi-pref-${name}" data-pref-key="${name}" value="${val}">
+            <span><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ''}</span>
+          </label>`).join('')}
+      </div>
+    </fieldset>`;
+  }
+
+  function renderThemeCard(theme) {
+    return `<label class="ui-theme-choice">
+      <input type="radio" name="qi-ui-theme" data-pref-key="theme" value="${theme.id}">
+      <span class="ui-theme-preview" data-theme-preview="${theme.id}" aria-hidden="true">
+        <span class="ui-theme-swatches">${theme.colors.map(color => `<i style="background:${color}"></i>`).join('')}</span>
+      </span>
+      <span class="ui-theme-copy">
+        <strong>${theme.name}</strong>
+        <small>${theme.description}</small>
+      </span>
+      <span class="ui-theme-selected" aria-hidden="true">✓</span>
+    </label>`;
+  }
+
+  function mount() {
+    applyAttributes();
+
+    const panel = document.createElement('dialog');
+    panel.id = 'ui-settings';
+    panel.className = 'ui-settings-dialog';
+    panel.setAttribute('aria-labelledby', 'ui-settings-title');
+
+    const allThemeCards = THEMES.map(renderThemeCard).join('');
+
+    panel.innerHTML = `
+      <div class="ui-settings-topbar">
+        <div class="ui-settings-heading">
+          <div>
+            <p class="ui-settings-kicker">展陈视觉 · 画质引擎 · 阅读偏好</p>
+            <h2 id="ui-settings-title">界面与画质设置</h2>
+          </div>
+          <button type="button" class="ui-settings-close" aria-label="关闭界面设置">×</button>
+        </div>
+        <p class="ui-settings-live-badge" data-ui-summary></p>
+        <div class="ui-settings-tabs" role="tablist" aria-label="设置分类">
+          <button type="button" role="tab" data-ui-tab="themes" aria-selected="true" class="is-active">主题画卷</button>
+          <button type="button" role="tab" data-ui-tab="quality" aria-selected="false">画质与流畅</button>
+          <button type="button" role="tab" data-ui-tab="reading" aria-selected="false">排版与简洁度</button>
+          <button type="button" role="tab" data-ui-tab="presets" aria-selected="false">一键预设</button>
+        </div>
+      </div>
+
+      <div class="ui-settings-body">
+        <section class="ui-tab-pane" data-ui-pane="themes" role="tabpanel">
+          <p class="ui-pane-lead">切换主题会同时换背景和界面配色。主站、人物故事、讲解石与《越过宫门》共用你的选择。</p>
+          <fieldset class="ui-theme-options">
+            <legend>选择主题（共 9 款）</legend>
+            <div class="ui-theme-grid">${allThemeCards}</div>
+          </fieldset>
+          <div class="ui-inline-controls">
+            ${segGroup('bgIntensity', '背景画卷显色浓度', [
+              ['subtle', '清雅留白', '弱化底图更护眼'],
+              ['normal', '标准展陈', '画卷与纸色平衡'],
+              ['vivid', '浓墨重彩', '突显山水与宫阙细节']
+            ])}
+            ${segGroup('texture', '宣纸纤维与装裱肌理', [
+              ['on', '开启纸纹', '保留矿物宣纸质感'],
+              ['off', '纯净平滑', '无纹理纯色净面']
+            ])}
+          </div>
+        </section>
+
+        <section class="ui-tab-pane" data-ui-pane="quality" role="tabpanel" hidden>
+          <p class="ui-pane-lead">调节全站背景画卷精度、矢量插画抗锯齿、光影层次以及《越过宫门》画布超采样倍率。</p>
+          <fieldset class="ui-quality-options">
+            <legend>画质高度与渲染档位</legend>
+            <div class="ui-quality-grid">
+              ${QUALITY_TIERS.map(q => `
+                <label class="ui-quality-card">
+                  <input type="radio" name="qi-pref-quality" data-pref-key="quality" value="${q.id}">
+                  <span class="ui-quality-head">
+                    <strong>${q.name}</strong>
+                    <em>${q.tag}</em>
+                  </span>
+                  <small>${q.desc}</small>
+                </label>`).join('')}
+            </div>
+          </fieldset>
+          ${segGroup('motion', '界面动效与视差响应', [
+            ['full', '灵动展陈', '画卷微倾、转场与揭示'],
+            ['calm', '克制微动', '仅保留基础柔和过渡'],
+            ['off', '静态阅读', '关闭界面装饰性动画']
+          ])}
+        </section>
+
+        <section class="ui-tab-pane" data-ui-pane="reading" role="tabpanel" hidden>
+          <p class="ui-pane-lead">自定义信息呈现密度、正文字号与书刻字体，让长文与史料对照更轻松。</p>
+          ${segGroup('density', '浏览简洁度（信息密度）', [
+            ['concise', '凝练速览', '收起次要批注，紧凑清爽'],
+            ['standard', '均衡展陈', '标准章节节奏与留白'],
+            ['immersive', '沉浸书卷', '宽舒行距，专注正文精读']
+          ])}
+          ${segGroup('fontScale', '全站字号大小', [
+            ['compact', '紧凑 94%', '同屏容纳更多内容'],
+            ['normal', '标准 100%', '默认均衡字号'],
+            ['comfort', '舒适 108%', '长文阅读更省力'],
+            ['large', '大字 118%', '高可读放大版']
+          ])}
+          ${segGroup('fontStyle', '正文字体气质', [
+            ['editorial', '人文混排', '宋题黑文，层次分明'],
+            ['classic', '宋刻书卷', '全站典雅衬线古籍感'],
+            ['modern', '现代清晰', '全站利落无衬线体']
+          ])}
+          <div class="ui-inline-controls">
+            ${segGroup('contrast', '文字与边框对比度', [
+              ['natural', '温润纸墨', '柔和低眩光'],
+              ['high', '锐利增强', '加深墨色与栏线']
+            ])}
+            ${segGroup('annotations', '正文词条与人物标线', [
+              ['dotted', '显示标线', '虚线提示可点按释义'],
+              ['clean', '洁净正文', '隐藏下划线仍可点查']
+            ])}
+          </div>
+        </section>
+
+        <section class="ui-tab-pane" data-ui-pane="presets" role="tabpanel" hidden>
+          <p class="ui-pane-lead">一键切换针对不同场景调校好的组合方案，之后仍可单独微调任意选项。</p>
+          <div class="ui-preset-grid">
+            ${PRESETS.map(p => `
+              <button type="button" class="ui-preset-card" data-ui-preset="${p.id}">
+                <span class="ui-preset-icon" aria-hidden="true">${p.icon}</span>
+                <span>
+                  <strong>${p.name}</strong>
+                  <small>${p.desc}</small>
+                </span>
+              </button>`).join('')}
+          </div>
+          <div class="ui-Quick-tips">
+            <h3>快捷操作提示</h3>
+            <ul>
+              <li>按 <kbd>/</kbd> 快速聚焦史料搜索框；详情弹窗内按 <kbd>[</kbd> <kbd>]</kbd> 切换上下条材料。</li>
+              <li>电脑端可拖动左侧边栏右缘调整宽度，双击分隔线恢复默认宽度。</li>
+              <li>所有偏好自动保存在当前浏览器本地，跨页面即时同步。</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="ui-settings-footer">
+        <p class="ui-settings-status" role="status" aria-live="polite">设置自动保存在当前浏览器。</p>
+        <div class="ui-settings-actions">
+          <button type="button" data-ui-reset>恢复全部默认</button>
+          <button type="button" data-ui-done>完成</button>
+        </div>
+      </div>`;
+
+    document.body.append(panel);
+
+    let opener = null;
+    const statusEl = panel.querySelector('.ui-settings-status');
+    const summaryEl = panel.querySelector('[data-ui-summary]');
+
+    function switchTab(tabId) {
+      panel.querySelectorAll('[data-ui-tab]').forEach(btn => {
+        const active = btn.dataset.uiTab === tabId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      panel.querySelectorAll('[data-ui-pane]').forEach(pane => {
+        pane.hidden = pane.dataset.uiPane !== tabId;
+      });
+    }
+
+    function syncControls() {
+      panel.querySelectorAll('[data-pref-key]').forEach(input => {
+        const key = input.dataset.prefKey;
+        input.checked = state[key] === input.value;
+      });
+      summaryEl.textContent = qualitySummaryText();
+    }
+
+    function notifyOpen(open) {
+      root.classList.toggle('ui-settings-open', open);
+      document.dispatchEvent(new CustomEvent('ui-settings-toggle', {detail: {open}}));
+    }
+
+    function openDialog(trigger, initialTab = null) {
+      opener = trigger || document.activeElement;
+      if (initialTab) switchTab(initialTab);
+      syncControls();
+      if (!panel.open) {
+        panel.showModal();
+        notifyOpen(true);
+      }
+      const focusTarget = panel.querySelector('.ui-tab-pane:not([hidden]) input:checked') || panel.querySelector('.ui-settings-tabs .is-active');
+      focusTarget?.focus({preventScroll: true});
+    }
+
+    document.addEventListener('click', event => {
+      const trigger = event.target.closest?.('[data-ui-settings]');
+      if (trigger) {
+        event.preventDefault();
+        openDialog(trigger, trigger.dataset.uiSettingsTab || null);
+        return;
+      }
+      const conciseBtn = event.target.closest?.('[data-concise-toggle]');
+      if (conciseBtn) {
+        event.preventDefault();
+        const nextDensity = state.density === 'concise' ? 'standard' : 'concise';
+        update({density: nextDensity});
+        syncControls();
+        return;
+      }
+      const vividBtn = event.target.closest?.('[data-vivid-toggle]');
+      if (vividBtn) {
+        event.preventDefault();
+        const nextBg = state.bgIntensity === 'vivid' ? 'normal' : 'vivid';
+        const patch = {bgIntensity: nextBg};
+        if (nextBg === 'vivid' && state.quality === 'saver') patch.quality = 'high';
+        if (nextBg === 'vivid' && state.motion === 'off') patch.motion = 'full';
+        update(patch);
+        syncControls();
+        return;
+      }
+      const textBtn = event.target.closest?.('[data-text-size]');
+      if (textBtn) {
+        // Keep two-way sync with app.js large-text toggle
+        requestAnimationFrame(() => {
+          const isLarge = root.classList.contains('reading-large');
+          const targetScale = isLarge ? 'large' : 'normal';
+          if (state.fontScale !== targetScale) {
+            state.fontScale = targetScale;
+            root.dataset.uiFontScale = targetScale;
+            persistState();
+            syncControls();
+            emitChange(['fontScale']);
+          }
+        });
+      }
+    });
+
+    document.querySelectorAll('[data-ui-settings]').forEach(button => {
+      button.setAttribute('aria-haspopup', 'dialog');
+    });
+
+    panel.querySelector('.ui-settings-tabs').addEventListener('click', event => {
+      const tab = event.target.closest('[data-ui-tab]');
+      if (tab) switchTab(tab.dataset.uiTab);
+    });
+
+    panel.querySelector('.ui-settings-tabs').addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      const tabs = [...panel.querySelectorAll('[data-ui-tab]')];
+      const idx = tabs.findIndex(t => t.classList.contains('is-active'));
+      if (idx < 0) return;
+      event.preventDefault();
+      const next = tabs[(idx + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      switchTab(next.dataset.uiTab);
+      next.focus();
+    });
+
+    panel.addEventListener('change', event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.dataset.prefKey) return;
+      const {saved} = update({[input.dataset.prefKey]: input.value});
+      syncControls();
+      statusEl.textContent = saved
+        ? `已应用：${qualitySummaryText()}`
+        : '已应用当前窗口（浏览器限制了本地存储，刷新后恢复默认）。';
+    });
+
+    panel.addEventListener('click', event => {
+      const presetBtn = event.target.closest('[data-ui-preset]');
+      if (presetBtn) {
+        const preset = PRESETS.find(item => item.id === presetBtn.dataset.uiPreset);
+        if (!preset) return;
+        const {saved} = update(preset.patch);
+        syncControls();
+        statusEl.textContent = `已切换至「${preset.name}」预设${saved ? '并保存' : ''}。`;
+        return;
+      }
+      if (event.target === panel) {
+        const r = panel.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) {
+          panel.close();
+        }
+      }
+    });
+
+    panel.querySelector('.ui-settings-close').addEventListener('click', () => panel.close());
+    panel.querySelector('[data-ui-done]').addEventListener('click', () => panel.close());
+    panel.querySelector('[data-ui-reset]').addEventListener('click', () => {
+      const {saved} = update({...DEFAULTS});
+      syncControls();
+      statusEl.textContent = saved ? '已恢复全部默认展陈与画质设置。' : '已恢复默认设置。';
+    });
+
+    panel.addEventListener('close', () => {
+      notifyOpen(false);
+      if (opener?.isConnected) opener.focus({preventScroll: true});
+    });
+
+    document.addEventListener('keydown', event => {
+      if (panel.open) event.stopPropagation();
+    }, true);
+
+    window.addEventListener('storage', event => {
+      if (![null, PREFS_KEY, THEME_KEY, LARGE_KEY].includes(event.key)) return;
+      try { if (event.storageArea !== localStorage) return; } catch { return; }
+      const prevTheme = state.theme;
+      state = loadState();
+      applyAttributes(prevTheme, false);
+      syncControls();
+      emitChange(Object.keys(VALID));
+    });
+
+    syncControls();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount, {once: true});
+  } else {
+    mount();
+  }
 })();
 ;
-/* ===== ai-help.js ===== */(() => {
+/* ===== stage-bg.js ===== */;
+/* ===== Dynamic Scenic Stage Engine (stage-bg.js) =====
+ * Multi-layer panoramic scroll + real-time 2D sprite-cached atmospheric & light physics
+ * for all 9 equal-peer exhibition themes. Automatically adapts to quality tiers
+ * (ultra / high / balanced / saver), motion settings, and tab visibility.
+ */
+(() => {
+  'use strict';
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  const root = document.documentElement;
+
+  const THEME_SPECS = {
+    mural: {
+      mode: 'palace-embers',
+      rays: ['rgba(238, 188, 108, 0.13)', 'rgba(196, 92, 62, 0.08)'],
+      emberColors: ['rgba(255, 196, 104, 1)', 'rgba(236, 112, 68, 1)', 'rgba(255, 228, 158, 1)'],
+      moteColor: 'rgba(232, 192, 116, 1)',
+      baseCount: 68,
+      silhouette: 'palace'
+    },
+    paper: {
+      mode: 'ink-geese',
+      rays: ['rgba(120, 98, 74, 0.07)', 'rgba(255, 248, 232, 0.10)'],
+      moteColor: 'rgba(92, 74, 58, 0.85)',
+      seedColor: 'rgba(255, 250, 240, 0.95)',
+      baseCount: 46,
+      silhouette: 'watchtower'
+    },
+    jade: {
+      mode: 'bamboo-rain',
+      rays: ['rgba(180, 232, 206, 0.12)', 'rgba(46, 120, 92, 0.07)'],
+      rainColor: 'rgba(210, 242, 228, 0.34)',
+      leafColors: ['#2d6e53', '#3f8666', '#1f533e'],
+      moteColor: 'rgba(198, 242, 220, 1)',
+      baseCount: 64,
+      silhouette: 'none'
+    },
+    blue: {
+      mode: 'cobalt-mist',
+      rays: ['rgba(162, 198, 242, 0.14)', 'rgba(66, 108, 168, 0.08)'],
+      moteColor: 'rgba(210, 230, 255, 1)',
+      glintColor: 'rgba(130, 178, 236, 1)',
+      baseCount: 54,
+      silhouette: 'none'
+    },
+    night: {
+      mode: 'palace-lanterns',
+      rays: ['rgba(188, 210, 255, 0.09)', 'rgba(235, 189, 132, 0.08)'],
+      lanternColors: ['rgba(255, 196, 118, 1)', 'rgba(255, 158, 88, 1)', 'rgba(255, 226, 168, 1)'],
+      starColor: 'rgba(226, 236, 255, 1)',
+      baseCount: 66,
+      silhouette: 'palace-dark'
+    },
+    amber: {
+      mode: 'ginkgo-wind',
+      rays: ['rgba(255, 204, 112, 0.16)', 'rgba(188, 112, 42, 0.09)'],
+      leafColors: ['#e2a83b', '#d48b28', '#f0c45a', '#b96f22'],
+      moteColor: 'rgba(255, 216, 136, 1)',
+      baseCount: 52,
+      silhouette: 'palace'
+    },
+    frost: {
+      mode: 'plum-snow',
+      rays: ['rgba(255, 242, 250, 0.15)', 'rgba(164, 96, 128, 0.07)'],
+      petalColors: ['#b84a6e', '#cf6688', '#963556'],
+      snowColor: 'rgba(255, 252, 255, 1)',
+      baseCount: 74,
+      silhouette: 'none'
+    },
+    cyber: {
+      mode: 'neon-pulse',
+      rays: ['rgba(103, 227, 239, 0.12)', 'rgba(250, 118, 188, 0.11)'],
+      neonColors: ['rgba(103, 227, 239, 1)', 'rgba(250, 118, 188, 1)', 'rgba(162, 132, 255, 1)'],
+      rainColor: 'rgba(138, 236, 255, 0.28)',
+      baseCount: 72,
+      silhouette: 'none'
+    },
+    pets: {
+      mode: 'cozy-bokeh',
+      rays: ['rgba(255, 214, 188, 0.18)', 'rgba(232, 152, 164, 0.10)'],
+      bokehColors: ['rgba(255, 186, 162, 1)', 'rgba(255, 218, 152, 1)', 'rgba(232, 146, 168, 1)'],
+      baseCount: 44,
+      silhouette: 'none'
+    }
+  };
+
+  function makeGlowSprite(rgba, size = 64) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    const r = size / 2;
+    const grd = g.createRadialGradient(r, r, 0, r, r, r);
+    grd.addColorStop(0, rgba);
+    grd.addColorStop(0.28, rgba.replace(/[\d.]+\)$/, '0.46)'));
+    grd.addColorStop(0.68, rgba.replace(/[\d.]+\)$/, '0.12)'));
+    grd.addColorStop(1, rgba.replace(/[\d.]+\)$/, '0)'));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function buildPalaceSvg() {
+    // Stylized Northern Dynasties sweeping palace eaves with Chiwei (鸱尾) ridge ornaments & distant watchtower
+    return `<svg class="qi-stage-palace-svg" viewBox="0 0 1440 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="qi-mt-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="qi-palace-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0.06"/>
+        </linearGradient>
+        <radialGradient id="qi-win-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffdca0" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#ffdca0" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M0 320 Q220 250 430 288 T860 236 T1240 198 L1440 226 L1440 420 L0 420 Z" fill="url(#qi-mt-far)"/>
+      <g transform="translate(860, 118)" fill="url(#qi-palace-body)">
+        <!-- Distant Tongque Watchtower (铜雀高台) -->
+        <path d="M40 156 Q118 134 196 156 L184 164 Q118 148 52 164 Z"/>
+        <path d="M36 154 L28 140 L44 148 Z M200 154 L208 140 L192 148 Z"/>
+        <rect x="64" y="164" width="108" height="36"/>
+        <path d="M22 200 Q118 176 214 200 L200 210 Q118 192 36 210 Z"/>
+        <path d="M48 210 L188 210 L206 302 L30 302 Z"/>
+        <!-- Main Imperial Hall with Chiwei (北齐正殿重檐与鸱尾) -->
+        <path d="M236 96 Q380 58 524 96 L504 110 Q380 80 256 110 Z"/>
+        <path d="M236 96 C224 80 220 66 232 62 C240 60 244 74 250 88 Z"/>
+        <path d="M524 96 C536 80 540 66 528 62 C520 60 516 74 510 88 Z"/>
+        <rect x="272" y="110" width="216" height="42"/>
+        <path d="M204 152 Q380 112 556 152 L536 168 Q380 136 224 168 Z"/>
+        <path d="M204 152 C192 138 188 124 198 120 C206 118 212 132 218 146 Z"/>
+        <path d="M556 152 C568 138 572 124 562 120 C554 118 548 132 542 146 Z"/>
+        <rect x="246" y="168" width="268" height="96"/>
+        <path d="M216 264 L544 264 L568 302 L192 302 Z"/>
+      </g>
+      <!-- Warm Palace Lattice Windows (宫灯暖窗) -->
+      <g class="qi-palace-windows" opacity="0.72">
+        <circle cx="1210" cy="312" r="24" fill="url(#qi-win-glow)"/>
+        <circle cx="1270" cy="312" r="24" fill="url(#qi-win-glow)"/>
+        <circle cx="978" cy="296" r="18" fill="url(#qi-win-glow)"/>
+        <rect x="1202" y="302" width="16" height="22" rx="1.5" fill="#ffdfa6" fill-opacity="0.52"/>
+        <rect x="1226" y="302" width="16" height="22" rx="1.5" fill="#ffdfa6" fill-opacity="0.44"/>
+        <rect x="1258" y="302" width="16" height="22" rx="1.5" fill="#ffdfa6" fill-opacity="0.52"/>
+        <rect x="972" y="288" width="12" height="16" rx="1" fill="#ffdfa6" fill-opacity="0.45"/>
+      </g>
+    </svg>`;
+  }
+
+  function mountStage() {
+    if (document.getElementById('qi-scenic-stage')) return;
+    // Skip mounting full-bleed stage inside survival.html's dedicated arena only if saver
+    const stage = document.createElement('div');
+    stage.id = 'qi-scenic-stage';
+    stage.className = 'qi-scenic-stage';
+    stage.setAttribute('aria-hidden', 'true');
+    stage.innerHTML = `
+      <div class="qi-stage-art"></div>
+      <div class="qi-stage-rays"></div>
+      <div class="qi-stage-silhouette">${buildPalaceSvg()}</div>
+      <div class="qi-stage-mist qi-stage-mist-a"></div>
+      <div class="qi-stage-mist qi-stage-mist-b"></div>
+      <canvas class="qi-stage-canvas"></canvas>
+      <div class="qi-stage-vignette"></div>
+    `;
+    document.body.prepend(stage);
+
+    const canvas = stage.querySelector('.qi-stage-canvas');
+    const ctx = canvas.getContext('2d', {alpha: true});
+    if (!ctx) return;
+
+    let W = 0;
+    let H = 0;
+    let DPR = 1;
+    let raf = 0;
+    let running = false;
+    let lastTs = 0;
+    let curTheme = '';
+    let particles = [];
+    let flock = [];
+    let sprites = {};
+
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    function currentSettings() {
+      const ds = root.dataset;
+      return {
+        theme: ds.uiTheme || 'mural',
+        quality: ds.uiQuality || 'high',
+        motion: ds.uiMotion || 'full',
+        bg: ds.uiBg || 'normal'
+      };
+    }
+
+    function shouldAnimate() {
+      if (document.hidden) return false;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      const s = currentSettings();
+      if (s.quality === 'saver' || s.motion === 'off') return false;
+      return true;
+    }
+
+    function buildSprites(spec) {
+      sprites = {};
+      if (spec.moteColor) sprites.mote = makeGlowSprite(spec.moteColor, 48);
+      if (spec.glintColor) sprites.glint = makeGlowSprite(spec.glintColor, 56);
+      if (spec.snowColor) sprites.snow = makeGlowSprite(spec.snowColor, 44);
+      if (spec.starColor) sprites.star = makeGlowSprite(spec.starColor, 36);
+      if (spec.emberColors) sprites.embers = spec.emberColors.map(c => makeGlowSprite(c, 56));
+      if (spec.lanternColors) sprites.lanterns = spec.lanternColors.map(c => makeGlowSprite(c, 72));
+      if (spec.neonColors) sprites.neons = spec.neonColors.map(c => makeGlowSprite(c, 64));
+      if (spec.bokehColors) sprites.bokehs = spec.bokehColors.map(c => makeGlowSprite(c, 80));
+    }
+
+    function spawnParticles() {
+      const s = currentSettings();
+      const spec = THEME_SPECS[s.theme] || THEME_SPECS.mural;
+      curTheme = s.theme;
+      buildSprites(spec);
+
+      const scale = s.quality === 'ultra' ? 1.35 : s.quality === 'high' ? 1.0 : 0.52;
+      const densityBoost = s.bg === 'vivid' ? 1.22 : s.bg === 'subtle' ? 0.65 : 1.0;
+      const count = Math.max(14, Math.round(spec.baseCount * scale * densityBoost * Math.min(1.3, Math.max(0.65, W / 1360))));
+
+      particles = [];
+      flock = [];
+
+      for (let i = 0; i < count; i++) {
+        if (spec.mode === 'palace-embers') {
+          const isEmber = i < count * 0.46;
+          particles.push({
+            kind: isEmber ? 'ember' : 'gold',
+            x: isEmber ? rnd(W * 0.38, W * 1.02) : rnd(0, W),
+            y: rnd(0, H),
+            vx: isEmber ? rnd(-16, -4) : rnd(-8, 8),
+            vy: isEmber ? rnd(-42, -16) : rnd(-12, -3),
+            r: isEmber ? rnd(2.2, 5.4) : rnd(1.4, 3.2),
+            ph: rnd(0, Math.PI * 2),
+            sp: rnd(1.2, 3.2),
+            a: isEmber ? rnd(0.45, 0.92) : rnd(0.28, 0.72),
+            ci: i % spec.emberColors.length
+          });
+        } else if (spec.mode === 'ginkgo-wind') {
+          const isLeaf = i < count * 0.58;
+          particles.push({
+            kind: isLeaf ? 'ginkgo' : 'mote',
+            x: rnd(0, W),
+            y: rnd(0, H),
+            vx: isLeaf ? rnd(-34, -12) : rnd(-10, 6),
+            vy: isLeaf ? rnd(22, 52) : rnd(-10, 10),
+            sz: isLeaf ? rnd(8, 16) : rnd(2, 4),
+            rot: rnd(0, Math.PI * 2),
+            vrot: rnd(-1.8, 1.8),
+            tilt: rnd(0, Math.PI * 2),
+            vtilt: rnd(1.5, 3.6),
+            color: spec.leafColors[i % spec.leafColors.length],
+            a: rnd(0.55, 0.92)
+          });
+        } else if (spec.mode === 'plum-snow') {
+          const isPetal = i < count * 0.22;
+          const depth = Math.random();
+          particles.push({
+            kind: isPetal ? 'petal' : 'snow',
+            x: rnd(0, W),
+            y: rnd(0, H),
+            vx: isPetal ? rnd(-32, -14) : rnd(-18, -4) * (0.5 + depth),
+            vy: isPetal ? rnd(26, 48) : rnd(18, 56) * (0.45 + depth),
+            sz: isPetal ? rnd(5.5, 10) : rnd(2.2, 7.5) * (0.45 + depth),
+            rot: rnd(0, Math.PI * 2),
+            vrot: rnd(-2.1, 2.1),
+            ph: rnd(0, Math.PI * 2),
+            color: spec.petalColors[i % spec.petalColors.length],
+            a: isPetal ? rnd(0.65, 0.92) : rnd(0.32, 0.86)
+          });
+        } else if (spec.mode === 'bamboo-rain') {
+          const isLeaf = i < count * 0.24;
+          particles.push({
+            kind: isLeaf ? 'bamboo' : 'rain',
+            x: rnd(0, W + 120),
+            y: rnd(0, H),
+            vx: isLeaf ? rnd(-46, -20) : -72,
+            vy: isLeaf ? rnd(18, 40) : rnd(340, 520),
+            len: rnd(16, 32),
+            sz: rnd(7, 13),
+            rot: rnd(-0.6, 0.4),
+            vrot: rnd(-1.4, 1.4),
+            color: spec.leafColors[i % spec.leafColors.length],
+            a: isLeaf ? rnd(0.55, 0.88) : rnd(0.16, 0.38)
+          });
+        } else if (spec.mode === 'palace-lanterns') {
+          const isLantern = i < count * 0.34;
+          particles.push({
+            kind: isLantern ? 'lantern' : 'star',
+            x: isLantern ? rnd(W * 0.22, W * 0.98) : rnd(0, W),
+            y: isLantern ? rnd(0, H) : rnd(0, H * 0.68),
+            vx: isLantern ? rnd(-10, 8) : 0,
+            vy: isLantern ? rnd(-26, -10) : 0,
+            sz: isLantern ? rnd(8, 18) : rnd(1.5, 3.6),
+            ph: rnd(0, Math.PI * 2),
+            sp: rnd(0.8, 2.4),
+            ci: i % spec.lanternColors.length,
+            a: isLantern ? rnd(0.55, 0.95) : rnd(0.25, 0.85)
+          });
+        } else if (spec.mode === 'neon-pulse') {
+          const roll = Math.random();
+          const kind = roll < 0.22 ? 'streak' : roll < 0.72 ? 'cyber-rain' : 'bokeh';
+          particles.push({
+            kind,
+            x: rnd(0, W),
+            y: rnd(0, H),
+            vx: kind === 'streak' ? rnd(160, 360) * (Math.random() < 0.5 ? 1 : -1) : kind === 'cyber-rain' ? -48 : rnd(-12, 12),
+            vy: kind === 'streak' ? 0 : kind === 'cyber-rain' ? rnd(380, 620) : rnd(-18, -5),
+            len: kind === 'streak' ? rnd(70, 190) : rnd(14, 28),
+            sz: rnd(4, 14),
+            ci: i % spec.neonColors.length,
+            ph: rnd(0, Math.PI * 2),
+            a: kind === 'streak' ? rnd(0.45, 0.88) : rnd(0.2, 0.62)
+          });
+        } else if (spec.mode === 'ink-geese') {
+          particles.push({
+            kind: i % 3 === 0 ? 'ink' : 'seed',
+            x: rnd(0, W),
+            y: rnd(0, H),
+            vx: rnd(-28, -8),
+            vy: rnd(-8, 12),
+            sz: rnd(2, 5.5),
+            ph: rnd(0, Math.PI * 2),
+            a: rnd(0.24, 0.68)
+          });
+        } else if (spec.mode === 'cobalt-mist') {
+          particles.push({
+            kind: i % 2 === 0 ? 'glint' : 'mote',
+            x: rnd(0, W),
+            y: rnd(0, H),
+            vx: rnd(-14, 14),
+            vy: rnd(-12, 6),
+            sz: rnd(2.2, 6.5),
+            ph: rnd(0, Math.PI * 2),
+            sp: rnd(0.9, 2.2),
+            a: rnd(0.28, 0.78)
+          });
+        } else {
+          // cozy-bokeh (pets)
+          particles.push({
+            kind: i % 4 === 0 ? 'sparkle' : 'bubble',
+            x: rnd(0, W),
+            y: rnd(0, H),
+            vx: rnd(-10, 10),
+            vy: rnd(-20, -6),
+            sz: i % 4 === 0 ? rnd(5, 9) : rnd(10, 26),
+            ph: rnd(0, Math.PI * 2),
+            sp: rnd(1.0, 2.5),
+            ci: i % spec.bokehColors.length,
+            a: rnd(0.25, 0.65)
+          });
+        }
+      }
+
+      if (spec.mode === 'ink-geese') {
+        const originX = W * 0.88;
+        const originY = H * 0.20;
+        for (let k = 0; k < 7; k++) {
+          const side = k % 2 === 0 ? 1 : -1;
+          const rank = Math.ceil(k / 2);
+          flock.push({
+            ox: rank * 22,
+            oy: side * rank * 11,
+            ph: k * 0.55
+          });
+        }
+        flock.cx = originX;
+        flock.cy = originY;
+      }
+    }
+
+    function resize() {
+      const s = currentSettings();
+      const rawDpr = window.devicePixelRatio || 1;
+      DPR = s.quality === 'ultra' ? Math.min(rawDpr, 2.0) : s.quality === 'high' ? Math.min(rawDpr, 1.5) : 1.0;
+      W = window.innerWidth || document.documentElement.clientWidth || 1280;
+      H = window.innerHeight || document.documentElement.clientHeight || 800;
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      spawnParticles();
+    }
+
+    function drawGinkgoLeaf(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.max(0.28, Math.abs(Math.cos(p.tilt))));
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.color;
+      const r = p.sz;
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.65);
+      ctx.quadraticCurveTo(-r * 0.95, r * 0.1, -r * 0.85, -r * 0.55);
+      ctx.quadraticCurveTo(-r * 0.25, -r * 0.82, -r * 0.06, -r * 0.32);
+      ctx.lineTo(0, -r * 0.55);
+      ctx.quadraticCurveTo(r * 0.32, -r * 0.82, r * 0.85, -r * 0.55);
+      ctx.quadraticCurveTo(r * 0.95, r * 0.1, 0, r * 0.65);
+      ctx.fill();
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.62);
+      ctx.lineTo(0, r * 1.08);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPlumPetal(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.sz * 0.72, p.sz * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBambooLeaf(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(-p.sz * 1.2, 0);
+      ctx.quadraticCurveTo(0, -p.sz * 0.34, p.sz * 1.2, 0);
+      ctx.quadraticCurveTo(0, p.sz * 0.34, -p.sz * 1.2, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSparkle(x, y, sz, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#fff9ee';
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.quadraticCurveTo(sz * 0.18, -sz * 0.18, sz, 0);
+      ctx.quadraticCurveTo(sz * 0.18, sz * 0.18, 0, sz);
+      ctx.quadraticCurveTo(-sz * 0.18, sz * 0.18, -sz, 0);
+      ctx.quadraticCurveTo(-sz * 0.18, -sz * 0.18, 0, -sz);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderFrame(ts) {
+      if (!running) return;
+      raf = requestAnimationFrame(renderFrame);
+
+      const s = currentSettings();
+      const minInterval = s.quality === 'balanced' || s.motion === 'calm' ? 42 : 16;
+      if (ts - lastTs < minInterval) return;
+      const dt = Math.min(0.065, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+
+      if (s.theme !== curTheme) spawnParticles();
+      const spec = THEME_SPECS[s.theme] || THEME_SPECS.mural;
+      const motionMul = s.motion === 'calm' ? 0.42 : 1.0;
+      const t = ts * 0.001;
+
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      for (const p of particles) {
+        if (p.kind === 'ember') {
+          p.x += (p.vx + Math.sin(t * p.sp + p.ph) * 18) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          if (p.y < -30 || p.x < -30) {
+            p.x = rnd(W * 0.35, W * 1.04);
+            p.y = H + rnd(6, 40);
+          }
+          const flicker = 0.65 + 0.35 * Math.sin(t * p.sp * 2.2 + p.ph);
+          const g = p.r * 5.2;
+          ctx.globalAlpha = p.a * flicker;
+          ctx.drawImage(sprites.embers[p.ci], p.x - g, p.y - g, g * 2, g * 2);
+        } else if (p.kind === 'gold' || p.kind === 'mote') {
+          p.x += (p.vx + Math.cos(t * 0.9 + p.ph) * 8) * dt * motionMul;
+          p.y += (p.vy + Math.sin(t * 0.7 + p.ph) * 5) * dt * motionMul;
+          if (p.y < -20) p.y = H + 20;
+          if (p.y > H + 20) p.y = -20;
+          if (p.x < -20) p.x = W + 20;
+          if (p.x > W + 20) p.x = -20;
+          const shimmer = 0.45 + 0.55 * Math.max(0, Math.sin(t * (p.sp || 1.6) + p.ph));
+          const r = (p.r || p.sz || 2.5) * 3.8;
+          ctx.globalAlpha = p.a * shimmer;
+          if (sprites.mote) ctx.drawImage(sprites.mote, p.x - r, p.y - r, r * 2, r * 2);
+        } else if (p.kind === 'ginkgo') {
+          p.x += (p.vx + Math.sin(t * 1.3 + p.tilt) * 22) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          p.rot += p.vrot * dt * motionMul;
+          p.tilt += p.vtilt * dt * motionMul;
+          if (p.y > H + 30 || p.x < -40) {
+            p.x = rnd(W * 0.1, W + 60);
+            p.y = -24;
+          }
+          drawGinkgoLeaf(p);
+        } else if (p.kind === 'snow') {
+          p.x += (p.vx + Math.sin(t * 1.1 + p.ph) * 14) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          if (p.y > H + 24) { p.y = -18; p.x = rnd(0, W + 40); }
+          if (p.x < -24) p.x = W + 18;
+          const g = p.sz * 2.1;
+          ctx.globalAlpha = p.a;
+          ctx.drawImage(sprites.snow, p.x - g, p.y - g, g * 2, g * 2);
+        } else if (p.kind === 'petal') {
+          p.x += (p.vx + Math.cos(t * 1.6 + p.ph) * 20) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          p.rot += p.vrot * dt * motionMul;
+          if (p.y > H + 24 || p.x < -30) { p.y = -18; p.x = rnd(W * 0.15, W + 40); }
+          drawPlumPetal(p);
+        } else if (p.kind === 'rain' || p.kind === 'cyber-rain') {
+          p.x += p.vx * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          if (p.y > H + 30 || p.x < -40) {
+            p.y = -28;
+            p.x = rnd(0, W + 140);
+          }
+          ctx.globalAlpha = p.a;
+          ctx.strokeStyle = spec.rainColor;
+          ctx.lineWidth = p.kind === 'cyber-rain' ? 1.15 : 1.0;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + (p.vx / p.vy) * p.len, p.y + p.len);
+          ctx.stroke();
+        } else if (p.kind === 'bamboo') {
+          p.x += (p.vx + Math.sin(t * 1.4 + p.rot) * 14) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          p.rot += p.vrot * dt * 0.35 * motionMul;
+          if (p.y > H + 24 || p.x < -40) { p.y = rnd(-20, H * 0.35); p.x = W + 24; }
+          drawBambooLeaf(p);
+        } else if (p.kind === 'lantern') {
+          p.x += (p.vx + Math.sin(t * p.sp + p.ph) * 10) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          if (p.y < -40) { p.y = H + 30; p.x = rnd(W * 0.25, W * 0.98); }
+          const pulse = 0.78 + 0.22 * Math.sin(t * p.sp * 1.8 + p.ph);
+          const halo = p.sz * 2.8;
+          ctx.globalAlpha = p.a * pulse;
+          ctx.drawImage(sprites.lanterns[p.ci], p.x - halo, p.y - halo, halo * 2, halo * 2);
+          ctx.globalAlpha = p.a * 0.85;
+          ctx.fillStyle = '#ffefc8';
+          ctx.fillRect(p.x - p.sz * 0.24, p.y - p.sz * 0.32, p.sz * 0.48, p.sz * 0.64);
+        } else if (p.kind === 'star') {
+          const tw = 0.25 + 0.75 * Math.max(0, Math.sin(t * p.sp + p.ph));
+          const g = p.sz * 2.4;
+          ctx.globalAlpha = p.a * tw;
+          ctx.drawImage(sprites.star, p.x - g, p.y - g, g * 2, g * 2);
+        } else if (p.kind === 'streak') {
+          p.x += p.vx * dt * motionMul;
+          if (p.vx > 0 && p.x - p.len > W) { p.x = -20; p.y = rnd(H * 0.08, H * 0.82); }
+          if (p.vx < 0 && p.x + p.len < 0) { p.x = W + 20; p.y = rnd(H * 0.08, H * 0.82); }
+          const tailX = p.x - Math.sign(p.vx) * p.len;
+          const grad = ctx.createLinearGradient(tailX, p.y, p.x, p.y);
+          const col = spec.neonColors[p.ci];
+          grad.addColorStop(0, col.replace(/[\d.]+\)$/, '0)'));
+          grad.addColorStop(1, col);
+          ctx.globalAlpha = p.a;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tailX, p.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.drawImage(sprites.neons[p.ci], p.x - 14, p.y - 14, 28, 28);
+        } else if (p.kind === 'bokeh' || p.kind === 'bubble') {
+          p.x += (p.vx + Math.sin(t * 0.8 + p.ph) * 8) * dt * motionMul;
+          p.y += p.vy * dt * motionMul;
+          if (p.y < -40) { p.y = H + 36; p.x = rnd(0, W); }
+          const spList = sprites.neons || sprites.bokehs;
+          if (spList) {
+            const g = p.sz * 2.2;
+            ctx.globalAlpha = p.a * (0.7 + 0.3 * Math.sin(t * 1.4 + p.ph));
+            ctx.drawImage(spList[p.ci % spList.length], p.x - g, p.y - g, g * 2, g * 2);
+          }
+        } else if (p.kind === 'sparkle') {
+          p.y += p.vy * 0.5 * dt * motionMul;
+          if (p.y < -20) { p.y = H + 20; p.x = rnd(0, W); }
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * p.sp + p.ph));
+          drawSparkle(p.x, p.y, p.sz * tw, p.a * tw);
+        } else if (p.kind === 'glint') {
+          p.x += Math.sin(t * 0.6 + p.ph) * 6 * dt;
+          const tw = Math.max(0, Math.sin(t * p.sp + p.ph));
+          if (tw > 0.2 && sprites.glint) {
+            const g = p.sz * 3.2;
+            ctx.globalAlpha = p.a * tw;
+            ctx.drawImage(sprites.glint, p.x - g, p.y - g, g * 2, g * 2);
+          }
+        } else {
+          // seed / ink
+          p.x += (p.vx + Math.sin(t + p.ph) * 10) * dt * motionMul;
+          p.y += (p.vy + Math.cos(t * 0.8 + p.ph) * 6) * dt * motionMul;
+          if (p.x < -20) p.x = W + 20;
+          if (p.y > H + 20) p.y = -20;
+          if (p.y < -20) p.y = H + 20;
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = p.kind === 'ink' ? 'rgba(68, 54, 42, 0.32)' : 'rgba(255, 250, 240, 0.78)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.sz * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Distant wild geese V-formation in 'paper' theme
+      if (spec.mode === 'ink-geese' && flock.length) {
+        flock.cx -= 18 * dt * motionMul;
+        flock.cy -= 2.2 * dt * motionMul;
+        if (flock.cx < -180 || flock.cy < -60) {
+          flock.cx = W + 80;
+          flock.cy = rnd(H * 0.14, H * 0.30);
+        }
+        ctx.save();
+        ctx.strokeStyle = 'rgba(58, 46, 36, 0.46)';
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = 'round';
+        for (const bird of flock) {
+          const bx = flock.cx + bird.ox;
+          const by = flock.cy + bird.oy + Math.sin(t * 3.4 + bird.ph) * 2.2;
+          const wing = Math.sin(t * 4.6 + bird.ph) * 3.6;
+          ctx.beginPath();
+          ctx.moveTo(bx - 6, by - wing);
+          ctx.quadraticCurveTo(bx - 2, by - 2, bx, by);
+          ctx.quadraticCurveTo(bx + 2, by - 2, bx + 6, by - wing);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    function start() {
+      if (running || !shouldAnimate()) return;
+      running = true;
+      resize();
+      lastTs = 0;
+      raf = requestAnimationFrame(renderFrame);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function sync() {
+      const s = currentSettings();
+      const spec = THEME_SPECS[s.theme] || THEME_SPECS.mural;
+      stage.dataset.silhouette = spec.silhouette || 'none';
+      stage.style.setProperty('--qi-ray-a', spec.rays[0]);
+      stage.style.setProperty('--qi-ray-b', spec.rays[1]);
+      if (shouldAnimate()) {
+        if (!running) start();
+        else resize();
+      } else {
+        stop();
+      }
+    }
+
+    // Subtle scroll & pointer depth parallax (GPU transform variables only, zero layout reads)
+    let scrollTick = false;
+    window.addEventListener('scroll', () => {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(() => {
+        scrollTick = false;
+        const s = currentSettings();
+        if (s.quality === 'saver' || s.motion === 'off') return;
+        const shift = Math.max(-36, Math.min(36, -(window.scrollY || 0) * 0.018));
+        stage.style.setProperty('--qi-scroll-y', shift.toFixed(1) + 'px');
+      });
+    }, {passive: true});
+
+    if (window.matchMedia('(hover: hover)').matches) {
+      let ptrTick = false;
+      let px = 0;
+      let py = 0;
+      window.addEventListener('pointermove', e => {
+        px = (e.clientX / Math.max(1, W) - 0.5) * -14;
+        py = (e.clientY / Math.max(1, H) - 0.5) * -10;
+        if (ptrTick) return;
+        ptrTick = true;
+        requestAnimationFrame(() => {
+          ptrTick = false;
+          const s = currentSettings();
+          if (s.quality === 'saver' || s.motion !== 'full') return;
+          stage.style.setProperty('--qi-ptr-x', px.toFixed(1) + 'px');
+          stage.style.setProperty('--qi-ptr-y', py.toFixed(1) + 'px');
+        });
+      }, {passive: true});
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (running) resize(); }, 140);
+    }, {passive: true});
+
+    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('ui-settings-change', sync);
+    document.addEventListener('ui-theme-change', sync);
+    new MutationObserver(sync).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-ui-theme', 'data-ui-quality', 'data-ui-motion', 'data-ui-bg']
+    });
+
+    sync();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountStage, {once: true});
+  } else {
+    mountStage();
+  }
+})();
+;
+/* ===== ai-help.js ===== */;
+(() => {
  'use strict';
  const standalone=document.body.hasAttribute('data-ai-standalone'),preset=new URLSearchParams(standalone?location.hash.slice(1):'');
  const directModuleURL=new URL('ai-direct.js?v=20261112bm25',document.currentScript?.src||location.href);
@@ -1220,7 +2459,7 @@ window.RESEARCH = {
   if(sources.length){const refs=document.createElement('div');refs.className='ai-help-sources';const title=document.createElement('p');title.textContent='检索命中的材料（不等于每条都被答案引用）';refs.append(title);for(const source of sources){if(source.chunk_id&&source.url){let url;try{url=new URL(source.url);if(url.protocol!=='https:')continue;}catch{continue;}const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='原典候选 ['+source.chunk_id+'] '+[source.book,source.juan,source.chapter,source.title].filter(Boolean).join(' · ');refs.append(a);continue;}if(!/^[ED]\d{2}$/.test(source.id))continue;const a=document.createElement('a');a.href=main+'#event='+encodeURIComponent(source.id);a.textContent='['+source.id+'] '+source.title;a.addEventListener('click',()=>panel.close());refs.append(a);}entry.append(refs);}
   log.append(entry);entry.scrollIntoView({block:'nearest'});
  }
- function addLauncher(target){if(!target||target.querySelector('[data-ai-help]'))return;for(const [value,label] of [['personal','自备API答疑'],['server','站长API答疑（需VPN）']]){const button=document.createElement('button');button.type='button';button.dataset.aiHelp='';button.dataset.aiMode=value;button.className='ai-help-launch';button.textContent=label;button.setAttribute('aria-haspopup','dialog');target.append(button);}}
+ function addLauncher(target){if(!target||target.querySelector('[data-ai-help]'))return;const inSidebar=target.matches?.('.site-header nav');const host=inSidebar?Object.assign(document.createElement('div'),{className:'sidebar-ai-row'}):target;for(const [value,label,shortLabel] of [['personal','自备API答疑','AI答疑·自备'],['server','站长API答疑（需VPN）','AI答疑·站长']]){const button=document.createElement('button');button.type='button';button.dataset.aiHelp='';button.dataset.aiMode=value;button.className='ai-help-launch';button.textContent=inSidebar?shortLabel:label;button.title=label;button.setAttribute('aria-haspopup','dialog');host.append(button);}if(inSidebar)target.append(host);}
  addLauncher(document.querySelector('.site-header nav')||document.querySelector('.companion-nav div'));
  const detail=document.querySelector('#dialog-body');if(detail){addLauncher(detail.querySelector('.event-actions'));new MutationObserver(()=>addLauncher(detail.querySelector('.event-actions'))).observe(detail,{childList:true});}
  addLauncher(document.querySelector('.story-keyboard-help'));
@@ -1378,17 +2617,29 @@ window.RESEARCH = {
 ;
 /* ===== sidebar.js ===== */;
 (()=>{'use strict';const body=document.body;if(!body.classList.contains('has-sidebar'))return;const toggle=document.querySelector('.sidebar-toggle'),panel=document.querySelector('#site-sidebar'),backdrop=document.querySelector('.sidebar-backdrop');const mobile=matchMedia('(max-width:1100px)');
-const menuItems = panel.querySelectorAll('nav > a, nav > button, nav > .music-control > [data-music-toggle]');
-menuItems.forEach((item, index) => {
+const nav=panel.querySelector('nav');
+const navLinks=[...nav.querySelectorAll(':scope > a')];
+navLinks.forEach((item, index) => {
   const badge = document.createElement('span');
   badge.className = 'sidebar-item-number';
   badge.setAttribute('aria-hidden', 'true');
-  badge.textContent = String(index + 1);
+  badge.textContent = String(index + 1).padStart(2, '0');
   item.prepend(badge);
 });
+const toolButtons=['[data-text-size]','[data-concise-toggle]','[data-ui-sfx]','[data-open-method]','[data-ui-settings]']
+  .map(sel=>nav.querySelector(sel)).filter(Boolean);
+if(toolButtons.length){
+  const dock=document.createElement('div');
+  dock.className='sidebar-tools-dock';
+  dock.setAttribute('role','group');
+  dock.setAttribute('aria-label','阅读与画质工具');
+  const musicBox=nav.querySelector('.music-control');
+  if(musicBox)musicBox.after(dock);else nav.append(dock);
+  toolButtons.forEach(btn=>dock.append(btn));
+}
 function setOpen(open,restore=false){body.classList.toggle('sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;if(mobile.matches)panel.inert=!open;else panel.inert=false;if(open)panel.querySelector('a')?.focus();else if(restore)toggle.focus();}
 toggle.addEventListener('click',()=>setOpen(!body.classList.contains('sidebar-open')));backdrop.addEventListener('click',()=>setOpen(false,true));document.addEventListener('keydown',e=>{if(!body.classList.contains('sidebar-open'))return;if(e.key==='Escape'){setOpen(false,true);return;}if(e.key==='Tab'&&mobile.matches){const list=[...panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled])')].filter(el=>el.getClientRects().length);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
-panel.addEventListener('click',e=>{if(e.target.closest('nav>a')&&mobile.matches)setOpen(false);if(e.target.closest('[data-ui-settings],[data-open-method],[data-ai-help]')&&mobile.matches)setOpen(false);});mobile.addEventListener('change',()=>setOpen(false));setOpen(false);
+panel.addEventListener('click',e=>{if(e.target.closest('nav>a')&&mobile.matches)setOpen(false);if(e.target.closest('[data-ui-settings],[data-open-method],[data-ai-help],[data-concise-toggle]')&&mobile.matches)setOpen(false);});mobile.addEventListener('change',()=>setOpen(false));setOpen(false);
 // Desktop resizing uses one width token shared by the panel, content and progress bar.
 const grip=document.createElement('div');grip.className='sidebar-resizer';grip.tabIndex=0;grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','vertical');grip.setAttribute('aria-label','调整侧边栏宽度');grip.title='拖动调整宽度；双击恢复默认；方向键微调';grip.setAttribute('aria-valuemin','220');grip.setAttribute('aria-valuemax','420');body.append(grip);
 let width=256,drag=null;function applyWidth(value,save=false){width=Math.min(420,Math.max(220,value));body.style.setProperty('--sidebar-width',width+'px');grip.setAttribute('aria-valuenow',String(width));grip.setAttribute('aria-valuetext',width+'像素');if(save)try{localStorage.setItem('qi-sidebar-width',String(width));}catch{}}
@@ -1400,7 +2651,7 @@ const links=[...panel.querySelectorAll('nav>a[href^="#"]')];
 if('IntersectionObserver'in window){
   const sections=links.map(link=>document.getElementById(link.hash.slice(1))).filter(Boolean);
   const visible=new Set();
-  let current=null, observer;
+  let current=null, observer, resizeTimer=0;
   function updateCurrent(entries){
     for(const entry of entries){
       if(entry.isIntersecting)visible.add(entry.target.id);
@@ -1425,7 +2676,7 @@ if('IntersectionObserver'in window){
     sections.forEach(section=>observer.observe(section));
   }
   watchSections();
-  window.addEventListener('resize',watchSections);
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(watchSections,150);},{passive:true});
 }
 })();
 ;
@@ -1449,7 +2700,7 @@ if('IntersectionObserver'in window){
   function render() {
     if (!toggle) return;
     toggle.setAttribute('aria-pressed', String(enabled));
-    if (label) label.textContent = enabled ? '交互音效：开' : '交互音效：关';
+    if (label) label.textContent = enabled ? '音效：开' : '音效：关';
   }
 
   function setup() {
@@ -1560,7 +2811,8 @@ if('IntersectionObserver'in window){
 (() => {
   'use strict';
   if (!('IntersectionObserver' in window)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const motionSetting = document.documentElement.dataset.uiMotion;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || motionSetting === 'off' || motionSetting === 'calm') return;
   const targets = [...document.querySelectorAll(
     '.has-sidebar :is(.visit-guide,.orientation,.case-preview,.chapter,.family-stories,.survival-launch,.sources)'
   )];
@@ -1740,13 +2992,34 @@ if('IntersectionObserver'in window){
   }
 })();
 
-/* Hero painting: slight tilt and pan following the pointer. */
+/* Hero painting: slight tilt and pan following the pointer, plus Chapter 3 mural ink relation scene. */
 (() => {
   'use strict';
+  const brotherBox = document.querySelector('.has-sidebar .brother-scene');
+  if (brotherBox && window.RESEARCH?.sceneFigure) {
+    brotherBox.innerHTML = `<svg class="brother-ink-svg" viewBox="0 0 340 215" role="img" aria-hidden="true">
+      <defs>
+        <radialGradient id="bro-glow" cx="50%" cy="46%" r="54%">
+          <stop offset="0" stop-color="#d8ad6e" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#d8ad6e" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="170" cy="112" rx="150" ry="86" fill="url(#bro-glow)"/>
+      <path d="M26 178H314" stroke="#c9a46a" stroke-opacity=".28"/>
+      <g transform="translate(102 174) scale(.92)">${window.RESEARCH.sceneFigure(0, 0, 'ruler', 'none')}</g>
+      <g transform="translate(238 174) scale(.84)">${window.RESEARCH.sceneFigure(0, 0, 'victim', 'none')}</g>
+      <path d="M170 44V176" stroke="#b95745" stroke-width="1.6" stroke-dasharray="4 5"/>
+      <text x="102" y="198" text-anchor="middle" fill="#eadcc0" font-size="13" font-family="Noto Serif SC,Songti SC,serif">君 · 高纬</text>
+      <text x="238" y="198" text-anchor="middle" fill="#d9ccb2" font-size="13" font-family="Noto Serif SC,Songti SC,serif">弟 · 高俨</text>
+    </svg><small>人物关系示意</small>`;
+  }
+
   const fig = document.querySelector('.has-sidebar .court-hero');
   if (!fig || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(hover: hover)').matches) return;
   let frame = 0;
   fig.addEventListener('pointermove', event => {
+    const rootData = document.documentElement.dataset;
+    if (rootData.uiMotion === 'off' || rootData.uiMotion === 'calm' || rootData.uiQuality === 'saver') return;
     const box = fig.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - .5, y = (event.clientY - box.top) / box.height - .5;
     cancelAnimationFrame(frame);

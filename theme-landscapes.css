@@ -1,6 +1,6 @@
 /* A landscape, reading sheet and accent system for each exhibit theme. */
 :root[data-ui-theme] {
-  --ui-landscape: url("assets/mineral-paper.webp");
+  --ui-landscape: url("assets/theme-ye-palace.webp");
   --ui-edge: #b17a3c;
   --ui-secondary: #27606a;
   --ui-radius: 5px;
@@ -226,10 +226,7 @@
     background-position:right center;
   }
   .ui-theme-preview[data-theme-preview=mural] {
-    background-image:radial-gradient(ellipse at 100% 0%,#c89a4866,transparent 60%),
-      radial-gradient(ellipse at 0% 100%,#24566240,transparent 62%),url("assets/mineral-paper.webp");
-    background-blend-mode:normal,normal,multiply;
-    background-color:#eedcba;
+    background-image:url("assets/theme-ye-palace-thumb.webp");
   }
   .ui-theme-preview[data-theme-preview=paper] { background-image:url("assets/theme-ink-watchtower-thumb.webp"); }
   .ui-theme-preview[data-theme-preview=jade] { background-image:url("assets/theme-bamboo-river-thumb.webp"); }
@@ -468,7 +465,7 @@
 
 /* Wide artwork is reserved for large viewports and high-density screens. */
 @media screen and (min-width:1660px), screen and (min-width:960px) and (min-resolution:1.5dppx) {
-  :root[data-ui-theme=mural] { --ui-landscape:url("assets/mineral-paper-wide.webp"); }
+  :root[data-ui-theme=mural] { --ui-landscape:url("assets/theme-ye-palace-wide.webp"); }
   :root[data-ui-theme=paper] { --ui-landscape:url("assets/theme-ink-watchtower-wide.webp"); }
   :root[data-ui-theme=jade] { --ui-landscape:url("assets/theme-bamboo-river-wide.webp"); }
   :root[data-ui-theme=blue] { --ui-landscape:url("assets/theme-cobalt-ridges-wide.webp"); }
