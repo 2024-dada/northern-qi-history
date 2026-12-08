@@ -7,18 +7,18 @@
   <meta name="theme-color" content="#15221d">
   <meta name="description" content="《越过宫门》：受北齐史料启发的非写实生存闯关游戏。">
   <title>越过宫门 · 北齐生存闯关</title>
-  <link rel="stylesheet" href="survival.css?v=20261208main">
-  <link rel="stylesheet" href="theme.css?v=20261208main">
-  <link rel="stylesheet" href="theme-landscapes.css?v=20261208main">
-  <link rel="stylesheet" href="polish.css?v=20261208main">
-  <link rel="stylesheet" href="stage-bg.css?v=20261208main">
-  <script src="theme.js?v=20261208main"></script>
-  <script src="stage-bg.js?v=20261208main" defer></script>
-  <script src="survival-game-data.js?v=20261208main" defer></script>
-  <script src="survival-engine.js?v=20261208main" defer></script>
-  <script src="survival-hazards.js?v=20261208main" defer></script>
-  <script src="survival-audio.js?v=20261208main" defer></script>
-  <script src="survival.js?v=20261208main" defer></script>
+  <link rel="stylesheet" href="survival.css?v=20261208b">
+  <link rel="stylesheet" href="theme.css?v=20261208b">
+  <link rel="stylesheet" href="theme-landscapes.css?v=20261208b">
+  <link rel="stylesheet" href="polish.css?v=20261208b">
+  <link rel="stylesheet" href="stage-bg.css?v=20261208b">
+  <script src="theme.js?v=20261208b"></script>
+  <script src="stage-bg.js?v=20261208b" defer></script>
+  <script src="survival-game-data.js?v=20261208b" defer></script>
+  <script src="survival-engine.js?v=20261208b" defer></script>
+  <script src="survival-hazards.js?v=20261208b" defer></script>
+  <script src="survival-audio.js?v=20261208b" defer></script>
+  <script src="survival.js?v=20261208b" defer></script>
 </head>
 <body class="survival-page">
   <header class="survival-header">
@@ -52,7 +52,7 @@
           <span><small>弓箭</small><b data-hud-arrows>0</b></span>
           <span data-hud-strength hidden><small>攻击加成</small><b></b></span>
           <span data-hud-mutiny hidden><small>宫门兵变</small><b></b></span>
-          <span class="survival-health"><small>体力</small><b data-hud-hp>100 / 100</b><i><span data-hud-health-fill></span></i></span>
+          <span class="survival-health"><small>体力</small><b data-hud-hp>125 / 125</b><i><span data-hud-health-fill></span></i></span>
           <div class="survival-sound" role="group" aria-label="游戏声音">
             <button type="button" class="survival-pause" data-game-sound aria-pressed="true">音效开</button>
             <button type="button" class="survival-pause" data-game-music-toggle aria-pressed="true">配乐开</button>
@@ -89,7 +89,7 @@
               <button type="button" data-game-action="start" class="survival-primary">开始闯关</button>
               </div>
               <details class="survival-rules"><summary>完整规则：身法、武器、敌阵、奇遇与难度</summary>
-              <p>未探索区域会被黑雾遮住，走到附近才会显现。WASD 或方向键移动，靠近敌人自动挥砍或射箭；按 <kbd>空格</kbd> 或 <kbd>Shift</kbd>（手机点右下角“疾闪”）快速闪身并获极短无敌帧——必须在敌军红线或挥砍落下的<strong>毫厘瞬间</strong>闪开才能触发<strong>极限闪避</strong>（2 秒攻速与伤害提升）。按 <kbd>Q</kbd> 召唤义军突入助战 12 秒（冷却 18 秒）；靠近地上另一把兵器可按 <kbd>E</kbd> 交换。</p>
+              <p>未探索区域会被黑雾遮住，走到附近才会显现。WASD 或方向键移动，靠近敌人自动挥砍或射箭；按 <kbd>空格</kbd> 或 <kbd>Shift</kbd>（手机点右下角“疾闪”）快速闪身并获极短无敌帧——必须在敌军红线或挥砍落下的<strong>毫厘瞬间</strong>闪开才能触发<strong>极限闪避</strong>（2 秒攻速与伤害提升）。按 <kbd>Q</kbd> 召唤义军突入助战 12 秒（人数为<strong>当前关卡数 + 2</strong>，冷却 18 秒）；靠近地上另一把兵器可按 <kbd>E</kbd> 交换。</p>
               <p>九种近战各有攻击形状：宝剑（18 伤害 / 0.5s，精准单体）、双刀（13 伤害 / 0.32s，连斩两人，绕背与破绽 +25%）、长剑（26 伤害 / 0.75s，120° 扇面）、长柄斧（35 伤害 / 1.15s，180° 半圆重劈）、铁锏（36 伤害 / 1.16s，无视盾牌并砸晕 0.7 秒）、流星锤（25 伤害 / 1.02s，360° 旋风震退）。第三层起还会出现长枪（直线贯穿两人）、戟（宽刃贯穿三人并击退）和连弩（远射贯穿三人且不耗箭）。宫苑中的<strong>虎贲战鼓</strong>与<strong>军资铜匣</strong>收益可观，但开启时会惊动附近巡逻队并引来<strong>禁军伏兵</strong>围堵！</p>
               <p>敌军移速迅猛且会联动包抄：第二层盾兵（正面减伤 60%，挥盾后短暂停顿），第三层弓手（根据你的移动方向<strong>预判瞄准</strong>），第四层枪兵（预判直线突刺），将领会挥出重戟扇面斩。第五层起由大将军统领三阵镇守，大将军会施展破军冲刺与三连戟芒——且<strong>大将军存活时，虎符会为皇帝额外减免四成伤害</strong>！</p>
               <p>皇帝从第一层起便具备落点封锁与半血追袭能力，开战时会吹角召集附近禁军合围。回血药每 9.5 秒才刷新一个（场上最多存 2 个，修罗难度开局无药），过关不自动回血，步步皆需谨慎。</p>

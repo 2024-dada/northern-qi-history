@@ -215,16 +215,22 @@
   }
 
   function formationPoint(run, center, occupied) {
-    for (let attempt = 0; attempt < 20; attempt++) {
+    const extraSpan = occupied.length >= 5 ? Math.min(occupied.length - 4, 16) * 5 : 0;
+    for (let attempt = 0; attempt < 24; attempt++) {
       const angle = run.random() * Math.PI * 2;
-      const radius = 28 + run.random() * 48;
+      const radius = 28 + run.random() * (48 + extraSpan);
       const point = {
         x: clamp(center.x + Math.cos(angle) * radius, WORLD.margin + 38, WORLD.width - WORLD.margin - 38),
         y: clamp(center.y + Math.sin(angle) * radius, WORLD.margin + 38, WORLD.height - WORLD.margin - 38)
       };
       if (occupied.every(item => distance(point, item) >= 27)) return point;
     }
-    return {x: center.x + 35, y: center.y + 25};
+    const fbAngle = occupied.length * 2.399963;
+    const fbRadius = 36 + Math.min(occupied.length, 18) * 3;
+    return {
+      x: clamp(center.x + Math.cos(fbAngle) * fbRadius, WORLD.margin + 38, WORLD.width - WORLD.margin - 38),
+      y: clamp(center.y + Math.sin(fbAngle) * fbRadius, WORLD.margin + 38, WORLD.height - WORLD.margin - 38)
+    };
   }
 
   function addFormation(run, center, {general = false, soldiers = 0, units = null, marshal = false, leaderId = null, friendly = false} = {}) {
@@ -439,8 +445,8 @@
       upgradeChoices: [], nextAttackAt: 0, combatCues: [], projectileEffects: [], telegraphs: [], bursts: [], hitEvents: [],
       enemySequence: 1, groupSequence: 1, telegraphSequence: 1, lastHitAt: -Infinity, lastContactAt: -Infinity, flashUntil: 0,
       player: {
-        x: WORLD.width / 2, y: WORLD.height / 2, vx: 0, vy: 0, radius: 16, hp: 100, maxHp: 100,
-        speed: 128, dodge: 0, hasWeapon: false, meleeWeapon: null, bowAmmo: 0,
+        x: WORLD.width / 2, y: WORLD.height / 2, vx: 0, vy: 0, radius: 16, hp: 125, maxHp: 125,
+        speed: 142, dodge: 0, hasWeapon: false, meleeWeapon: null, bowAmmo: 0,
         facing: -Math.PI / 2, swingStartedAt: null, swingResolved: false,
         invulnerableUntil: 0, regenRemainder: 0, perfectUntil: 0, drumUntil: 0
       },
@@ -1302,12 +1308,16 @@
     if (distance(emperor, target) > emperor.attackRange * .8) moveToward(emperor, target, emperor.speed, dt);
   }
 
+  function rebellionCount(layer = 1) {
+    return Math.max(1, Math.floor(layer || 1)) + 2;
+  }
+
   function summonRebellion(run) {
     if (run.phase !== 'playing' || run.elapsed < run.nextRebellionAt) return false;
     run.nextRebellionAt = run.elapsed + 18;
     pruneDead(run);
     const group = addFormation(run, run.player, {friendly: true});
-    const count = 2 + Math.floor((run.layer - 1) / 4);
+    const count = rebellionCount(run.layer);
     let monarchs = 0;
     for (let i = 0; i < count; i++) {
       const roll = run.random();
@@ -1643,6 +1653,6 @@
 
   return Object.freeze({
     WORLD, FOG, DIFFICULTIES, MELEE_WEAPONS, MELEE_POOL_LATE, ENEMY_TYPES, TALENT_CARDS, SCENES, SWAP_RADIUS, BOW_RANGE,
-    createRun, advance, chooseUpgrade, rerollUpgrades, performDash, summonRebellion, hazardState, damageBonus, inShape, isOpen
+    createRun, advance, chooseUpgrade, rerollUpgrades, performDash, summonRebellion, rebellionCount, hazardState, damageBonus, inShape, isOpen
   });
 });

@@ -275,11 +275,18 @@ ok(idleWins === 0, `idle never clears late emperor (${idleWins}/6)`);
   const dmgWithoutMarshal = hp1 - mw.emperor.hp;
   ok(dmgWithMarshal > 0 && dmgWithoutMarshal > dmgWithMarshal, `marshal tiger-tally reduces boss damage (${dmgWithMarshal} vs ${dmgWithoutMarshal})`);
 
-  // timed rebellion allies expire after 12s
+  // timed rebellion allies expire after 12s, and rebel count = layer + 2; boosted initial player stats
   const rb = bare(99); rb.nextRebellionAt = 0;
+  ok(rb.player.hp === 125 && rb.player.maxHp === 125 && rb.player.speed === 142, 'player starts with boosted 125 HP and 142 speed');
   ok(E.summonRebellion(rb), 'summon rebellion fires when ready');
+  ok(rb.enemies.filter(e => e.friendly && e.alive).length === 3, 'layer 1 spawns layer + 2 = 3 rebels');
   ok(rb.enemies.some(e => e.friendly && e.alive && e.expiresAt > rb.elapsed), 'rebel allies have finite lifespan');
   for (let i = 0; i < 280; i++) E.advance(rb, {x: 0, y: 0}, .05);
   ok(!rb.enemies.some(e => e.friendly && e.alive), 'rebel allies expire after duration');
+
+  for (const testLayer of [4, 7]) {
+    const rl = bare(100 + testLayer); rl.layer = testLayer; rl.nextRebellionAt = 0;
+    ok(E.summonRebellion(rl) && rl.enemies.filter(e => e.friendly && e.alive).length === testLayer + 2, `layer ${testLayer} spawns ${testLayer + 2} rebels`);
+  }
 }
 console.log('passed', pass);

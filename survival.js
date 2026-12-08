@@ -264,7 +264,7 @@
   let lastDashHud = '';
 
   function updateSkillSlot() {
-    const count = run ? 2 + Math.floor((run.layer - 1) / 4) : 2;
+    const count = run ? engine.rebellionCount(run.layer) : engine.rebellionCount(1);
     const remaining = run ? Math.max(0, Math.ceil(run.nextRebellionAt - run.elapsed)) : 0;
     const disabled = mode !== 'playing' || run?.phase !== 'playing' || remaining > 0;
     const key = `${count}|${remaining}|${disabled}`;
@@ -361,7 +361,7 @@
     $('[data-hud-arrows]').textContent = '0';
     $('[data-hud-strength]').hidden = true;
     $('[data-hud-mutiny]').hidden = true;
-    $('[data-hud-hp]').textContent = '100 / 100';
+    $('[data-hud-hp]').textContent = '125 / 125';
     $('[data-hud-health-fill]').style.width = '100%';
     lastHud = '';
   }
