@@ -7,6 +7,9 @@
   const slider = document.querySelector('[data-music-volume]');
   const output = document.querySelector('[data-music-volume-output]');
   const state = document.querySelector('[data-music-state]');
+  if (!toggle || !slider || !output || !state) return;
+
+  const trackTitle = music.dataset.trackTitle || '《桃花》';
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   let enabled = true, volume = Number(slider.value), graph, blocked = false;
 
@@ -19,9 +22,17 @@
   function render() {
     const active = enabled && !music.paused;
     toggle.setAttribute('aria-pressed', String(enabled));
-    toggle.setAttribute('aria-label', enabled && blocked ? '播放古琴背景音乐' : enabled ? '关闭古琴背景音乐' : '开启古琴背景音乐');
+    toggle.setAttribute('aria-label', enabled && blocked ? '播放古风背景音乐' : enabled ? '关闭古风背景音乐' : '开启古风背景音乐');
     output.textContent = volume + '%';
-    state.textContent = music.error ? '古琴载入失败' : !enabled ? '古琴已关' : active ? '《酒狂》·播放中' : blocked ? '《酒狂》·轻点页面播放' : '古琴《酒狂》';
+    state.textContent = music.error
+      ? '音乐载入失败'
+      : !enabled
+        ? '古风乐已关'
+        : active
+          ? trackTitle + ' · 播放中'
+          : blocked
+            ? trackTitle + ' · 轻点播放'
+            : '古风雅乐 ' + trackTitle;
     toggle.classList.toggle('is-playing', active);
     toggle.classList.toggle('is-pending', enabled && !active);
   }
@@ -50,7 +61,6 @@
     } catch { /* Media-element volume is still available. */ }
   }
 
-  // Fade in on start and out on stop, so the guqin never cuts in or off abruptly.
   function fadeTo(level, seconds) {
     if (!graph) return;
     const gain = graph.gain.gain, now = graph.context.currentTime;
@@ -74,7 +84,7 @@
     graph?.context.resume().catch(() => {});
     const wasPaused = music.paused;
     if (graph && wasPaused) { graph.gain.gain.cancelScheduledValues(graph.context.currentTime); graph.gain.gain.setValueAtTime(0, graph.context.currentTime); }
-    music.play().then(() => { blocked = false; if (graph) fadeTo(volume / 100, wasPaused ? 2.4 : .3); render(); }).catch(error => {
+    music.play().then(() => { blocked = false; if (graph) fadeTo(volume / 100, wasPaused ? 2.0 : .3); render(); }).catch(error => {
       if (error.name === 'NotAllowedError') blocked = true;
       render();
     });
