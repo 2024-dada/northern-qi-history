@@ -22,8 +22,19 @@
     --qi-ray-b: rgba(196, 92, 62, 0.08);
   }
 
+  /* Saver mode should still show the selected theme's landscape as a static backdrop.
+     Hiding the whole stage also removed the legacy ::before layer above, leaving only
+     the theme's flat background color. Keep the artwork and turn off costly effects. */
   html[data-ui-quality=saver] .qi-scenic-stage {
+    display: block !important;
+  }
+  html[data-ui-quality=saver] :is(.qi-stage-rays, .qi-stage-silhouette, .qi-stage-mist, .qi-stage-canvas) {
     display: none !important;
+  }
+  html[data-ui-quality=saver] .qi-stage-art {
+    animation: none !important;
+    transform: none;
+    will-change: auto;
   }
 
   /* 1. Panoramic Scroll Artwork Layer */
