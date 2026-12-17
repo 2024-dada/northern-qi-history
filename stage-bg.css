@@ -199,20 +199,25 @@
   }
 
   /* 6. Asymmetric Exhibition Vignette + Paper Grain Overlay */
+  /* Paper is opaque. Blend it separately so it cannot mask the panorama. */
+  .qi-stage-vignette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--paper-grain, none) repeat 0 0 / var(--qi-grain-size, 512px);
+    opacity: .065;
+  }
   .qi-stage-vignette {
     position: absolute;
     inset: 0;
     background-image:
-      var(--paper-grain, none),
       linear-gradient(104deg,
         color-mix(in srgb, var(--ui-bg) 76%, transparent) 0%,
         color-mix(in srgb, var(--ui-bg) 42%, transparent) 42%,
         color-mix(in srgb, var(--ui-bg) 10%, transparent) 74%,
         color-mix(in srgb, var(--ui-bg) 22%, transparent) 100%),
       radial-gradient(125% 110% at 62% 46%, transparent 58%, color-mix(in srgb, var(--ui-bg) 46%, #00000018) 100%);
-    background-size: var(--qi-grain-size, 512px), 100% 100%, 100% 100%;
-    background-repeat: repeat, no-repeat, no-repeat;
-    background-blend-mode: multiply, normal, normal;
+    background-size: cover;
   }
   html:is([data-ui-theme=night], [data-ui-theme=cyber]) .qi-stage-vignette {
     background-image:
@@ -233,7 +238,6 @@
   }
   html[data-ui-bg=subtle] .qi-stage-vignette {
     background-image:
-      var(--paper-grain, none),
       linear-gradient(104deg,
         color-mix(in srgb, var(--ui-bg) 94%, transparent) 0%,
         color-mix(in srgb, var(--ui-bg) 82%, transparent) 65%,
@@ -244,12 +248,29 @@
   }
   html[data-ui-bg=vivid] .qi-stage-vignette {
     background-image:
-      var(--paper-grain, none),
       linear-gradient(104deg,
         color-mix(in srgb, var(--ui-bg) 58%, transparent) 0%,
         color-mix(in srgb, var(--ui-bg) 24%, transparent) 42%,
         transparent 74%,
         color-mix(in srgb, var(--ui-bg) 14%, transparent) 100%);
+  }
+
+  /* Keep both faces in the visible margin beside the centered atlas. */
+  @media (min-width: 1280px) {
+    html[data-ui-theme=pets] .qi-companion .qi-scenic-stage {
+      background: var(--ui-bg) var(--ui-landscape) center / cover no-repeat;
+    }
+    html[data-ui-theme=pets] .qi-companion .qi-stage-art {
+      inset: 0;
+      animation: none;
+      transform: none;
+      --pet-width: max(360px, calc(75vw - 760px));
+      background-size: var(--pet-width) auto;
+      background-position: right center;
+      --pet-fade: radial-gradient(ellipse 65% 50% at 65% 50%, black 65%, transparent);
+      -webkit-mask: var(--pet-fade) right center / var(--pet-width) calc(var(--pet-width) * .66) no-repeat;
+      mask: var(--pet-fade) right center / var(--pet-width) calc(var(--pet-width) * .66) no-repeat;
+    }
   }
 
   /* 7. Silk-Scroll Translucent Reading Surfaces: let the living panorama breathe behind & around cards */
