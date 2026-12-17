@@ -255,16 +255,32 @@
         color-mix(in srgb, var(--ui-bg) 14%, transparent) 100%);
   }
 
-  /* Keep both faces in the visible margin beside the centered atlas. */
-  @media (min-width: 1280px) {
-    html[data-ui-theme=pets] .qi-companion .qi-scenic-stage {
-      background: var(--ui-bg) var(--ui-landscape) center / cover no-repeat;
+  /* The stage owns the pet illustration. Reading cards inherit only the wash. */
+  html[data-ui-theme=pets] .qi-companion > :not(.qi-scenic-stage) {
+    --ui-landscape: none;
+  }
+  html[data-ui-theme=pets] .qi-companion .qi-scenic-stage {
+    background: linear-gradient(135deg, var(--ui-bg), var(--ui-tint));
+  }
+  @media (width < 1180px) {
+    html[data-ui-theme=pets] .qi-companion .qi-stage-art { display: none; }
+    html[data-ui-theme=pets] .qi-companion {
+      --pet-original: var(--ui-landscape);
     }
+    html[data-ui-theme=pets] .qi-companion .wrap::before {
+      content: "";
+      display: block;
+      height: 132px;
+      background: var(--pet-original) center / auto 145px no-repeat;
+      mask-image: radial-gradient(ellipse 108px 66px at 50% 50%, black 60%, transparent);
+    }
+  }
+  @media (min-width: 1180px) {
     html[data-ui-theme=pets] .qi-companion .qi-stage-art {
       inset: 0;
       animation: none;
       transform: none;
-      --pet-width: max(360px, calc(75vw - 760px));
+      --pet-width: min(115vh, calc(70vw - 612px));
       background-size: var(--pet-width) auto;
       background-position: right center;
       --pet-fade: radial-gradient(ellipse 65% 50% at 65% 50%, black 65%, transparent);
