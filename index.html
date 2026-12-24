@@ -839,8 +839,19 @@
 <script src="music.js?v=20261208b" defer></script>
 <script src="ui-sound.js?v=20261208b" defer></script>
 <script src="sources-compendium.js?v=20261208b" defer></script>
+<link rel="stylesheet" href="atlas-help.css?v=1">
+<script type="module" src="atlas-help.js?v=1"></script>
 </head>
 <body class="qi-companion">
+<dialog id="atlas-help" aria-labelledby="atlas-title">
+  <header><strong id="atlas-title"></strong><button type="button" data-close>关闭</button></header>
+  <main><div id="atlas-log"></div></main>
+  <form>
+    <output aria-live="off"></output>
+    <div><textarea maxlength="1000" rows="2" required aria-label="问题" placeholder="提问或追问，Shift + Enter 换行"></textarea>
+    <button type="submit">发送</button><button type="button" data-stop hidden>停止</button></div>
+  </form>
+</dialog>
 
 <header class="site-top-shell">
   <nav class="companion-nav" aria-label="站点导航">
@@ -887,6 +898,8 @@
         <span aria-hidden="true">◐</span>主题与设置
       </button>
       <button type="button" class="qi-tool-btn apikey-btn" id="apikey-btn">API Key</button>
+      <button type="button" class="qi-tool-btn" data-help="own">自备 API 答疑</button>
+      <button type="button" class="qi-tool-btn" data-help="host">站长 API 答疑（需 VPN）</button>
     </div>
   </div>
 </div>
